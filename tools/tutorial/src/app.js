@@ -159,7 +159,10 @@
   $('#notes-prev').addEventListener('click', () => show(cur - 1));
   $('#notes-next').addEventListener('click', () => show(cur + 1));
   $('#zh-toggle').addEventListener('change', ev => setZh(ev.target.checked));
-  $('#fullscreen').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* not available */ } });
+  $('#fullscreen').addEventListener('click', () => {
+    try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
+    catch (e) { /* full screen is not available here */ }
+  });
 
   document.addEventListener('keydown', ev => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
@@ -188,9 +191,17 @@
   window.addEventListener('hashchange', () => { const [id, mode] = location.hash.slice(1).split('/'); const k = S.findIndex(s => s.id === id); if (k >= 0 && k !== cur) show(k, { keepHash: true }); if (mode === 'review' && !notesOpen) openNotes(); });
 
   buildTrail(); setZh(showZh);
-  const [id0, mode0] = location.hash.slice(1).split('/'), k0 = S.findIndex(s => s.id === id0);
-  show(k0 >= 0 ? k0 : 0, { keepHash: true });
-  if (mode0 === 'review') openNotes();
+  /* Start on the slide named in the address, or on the one the host page hands back after a reload. */
+  const start = saved => {
+    const [id0, mode0] = location.hash.slice(1).split('/');
+    let k0 = S.findIndex(s => s.id === id0), review = mode0 === 'review';
+    if (k0 < 0 && saved && saved.slide) { k0 = S.findIndex(s => s.id === saved.slide); review = !!saved.review; }
+    show(k0 >= 0 ? k0 : 0, { keepHash: true });
+    if (review) openNotes();
+  };
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ slide: S[cur].id, review: notesOpen }));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { resizers.forEach(fn => fn()); const f = $('.formula'); if (f) fitFormula(f); });
   window.__deck = { show, openNotes, closeNotes, openIndex, closeIndex, count: N };
 })();
