@@ -1,0 +1,495 @@
+# Multi-word technical terms for the EN-ZH print edition.
+# Format: phrase <TAB> Chinese term [<TAB> subjects]   (subjects: SE,AI,OS,ALG,SEC,CA; empty = all)
+# Hyphens, en dashes and spaces are interchangeable when matching; a trailing plural "s" is accepted.
+# ---- Operating Systems ----
+context switch	上下文切换
+process control block	进程控制块
+ready queue	就绪队列
+critical section	临界区
+race condition	竞态条件
+mutual exclusion	互斥
+bounded waiting	有限等待
+busy waiting	忙等待
+priority inversion	优先级反转
+priority inheritance	优先级继承
+condition variable	条件变量
+memory barrier	内存屏障
+compare-and-swap	比较并交换
+dining philosophers	哲学家就餐
+bounded buffer	有界缓冲区
+readers-writers	读者—写者
+resource-allocation graph	资源分配图
+safe state	安全状态
+safe sequence	安全序列
+banker's algorithm	银行家算法
+wait-for graph	等待图
+circular wait	循环等待
+hold and wait	占有并等待
+address binding	地址绑定
+logical address	逻辑地址
+physical address	物理地址
+internal fragmentation	内部碎片
+external fragmentation	外部碎片
+first-fit	首次适应
+best-fit	最佳适应
+worst-fit	最差适应
+page table	页表
+page fault	缺页
+demand paging	请求分页
+copy-on-write	写时复制
+page replacement	页面置换
+working set	工作集
+inverted page table	反置页表
+memory-mapped file	内存映射文件
+buddy system	伙伴系统
+load balancing	负载均衡
+processor affinity	处理器亲和性
+time quantum	时间片
+convoy effect	护航效应
+round robin	轮转
+turnaround time	周转时间
+waiting time	等待时间
+response time	响应时间
+thread pool	线程池
+thread-local storage	线程局部存储
+message passing	消息传递
+shared memory	共享内存
+named pipe	命名管道
+remote procedure call	远程过程调用
+cascading termination	级联终止
+dispatch latency	分派延迟
+interrupt latency	中断延迟
+exponential averaging	指数平均
+degree of multiprogramming	多道程序度
+reference bit	引用位
+dirty bit	脏位
+frame allocation	帧分配
+valid-invalid bit	有效—无效位
+address space	地址空间
+backing store	后备存储
+system call	系统调用
+kernel thread	内核线程
+user thread	用户线程
+effective access time	有效访问时间
+admission control	准入控制
+proportional share	比例份额
+# ---- Algorithms ----
+loop invariant	循环不变式
+master theorem	主定理
+recursion tree	递归树
+substitution method	代入法
+indicator random variable	指示器随机变量
+linearity of expectation	期望的线性性
+lower bound	下界
+upper bound	上界
+order statistic	顺序统计量
+median of medians	中位数的中位数
+load factor	装载因子
+open addressing	开放寻址
+linear probing	线性探查
+quadratic probing	二次探查
+double hashing	双重哈希
+universal hashing	全域哈希
+primary clustering	一次聚集
+secondary clustering	二次聚集
+binary search tree	二叉搜索树
+red-black tree	红黑树
+black-height	黑高
+interval tree	区间树
+divide-and-conquer	分治
+dynamic programming	动态规划
+optimal substructure	最优子结构
+overlapping subproblems	重叠子问题
+greedy choice	贪心选择
+exchange argument	交换论证
+activity selection	活动选择
+matrix-chain multiplication	矩阵链乘法
+longest common subsequence	最长公共子序列
+rod cutting	钢条切割
+prefix-free code	前缀码
+amortized analysis	摊还分析
+aggregate method	聚合分析法
+accounting method	记账法
+potential method	势能法
+dynamic table	动态表
+binary counter	二进制计数器
+adjacency list	邻接表
+adjacency matrix	邻接矩阵
+breadth-first	广度优先
+depth-first	深度优先
+topological sort	拓扑排序
+strongly connected component	强连通分量
+minimum spanning tree	最小生成树
+cut property	切割性质
+light edge	轻边
+shortest path	最短路径
+negative cycle	负环
+maximum flow	最大流
+max-flow	最大流
+min-cut	最小割
+residual network	残存网络
+residual graph	残存图
+augmenting path	增广路径
+bipartite matching	二分图匹配
+transitive closure	传递闭包
+modular inverse	模逆元
+Chinese remainder theorem	中国剩余定理
+repeated squaring	反复平方
+primitive root	原根
+polynomial time	多项式时间
+pseudo-polynomial	伪多项式
+NP-complete	NP 完全
+NP-hard	NP 难
+vertex cover	顶点覆盖
+independent set	独立集
+Hamiltonian cycle	哈密顿回路
+set cover	集合覆盖
+subset sum	子集和
+decision problem	判定问题
+worst case	最坏情况
+average case	平均情况
+random permutation	随机排列
+hiring problem	雇用问题
+counting sort	计数排序
+radix sort	基数排序
+bucket sort	桶排序
+insertion sort	插入排序
+merge sort	归并排序
+path compression	路径压缩
+fractional knapsack	分数背包
+simple path	简单路径
+back edge	后向边
+cross edge	横向边
+forward edge	前向边
+stack property	栈性质
+growth hierarchy	增长率层次
+polynomial-time reduction	多项式时间归约
+decision tree	决策树
+# ---- Artificial Intelligence ----
+rational agent	理性智能体
+performance measure	性能度量
+fully observable	完全可观测
+partially observable	部分可观测
+branching factor	分支因子
+uniform-cost search	一致代价搜索
+iterative deepening	迭代加深
+best-first	最佳优先
+hill climbing	爬山法
+simulated annealing	模拟退火
+local beam search	局部束搜索
+beam search	束搜索
+genetic algorithm	遗传算法
+evaluation function	评估函数
+alpha-beta pruning	α–β 剪枝
+move ordering	着法排序
+horizon effect	地平线效应
+transposition table	置换表
+zero-sum	零和
+chance node	机会节点
+normal equation	正规方程
+ridge regression	岭回归
+cross-validation	交叉验证
+data leakage	数据泄漏
+confusion matrix	混淆矩阵
+decision boundary	决策边界
+logistic regression	逻辑回归
+linear regression	线性回归
+cross-entropy	交叉熵
+naive Bayes	朴素贝叶斯
+naïve Bayes	朴素贝叶斯
+conditional independence	条件独立
+conditionally independent	条件独立的
+prior probability	先验概率
+gradient descent	梯度下降
+learning rate	学习率
+activation function	激活函数
+vanishing gradient	梯度消失
+exploding gradient	梯度爆炸
+weight decay	权重衰减
+early stopping	早停
+skip connection	跳跃连接
+receptive field	感受野
+weight sharing	权重共享
+feature map	特征图
+support vector	支持向量
+kernel trick	核技巧
+soft margin	软间隔
+hinge loss	合页损失
+information gain	信息增益
+random forest	随机森林
+out-of-bag	袋外
+weak learner	弱学习器
+decision stump	决策树桩
+principal component	主成分
+curse of dimensionality	维数灾难
+nearest neighbor	最近邻
+saddle point	鞍点
+local minimum	局部极小
+local maxima	局部极大
+global optimum	全局最优
+convex optimization	凸优化
+line search	线搜索
+self-attention	自注意力
+fine-tuning	微调
+mode collapse	模式坍塌
+latent space	隐空间
+state space	状态空间
+goal test	目标测试
+path cost	路径代价
+relaxed problem	松弛问题
+pattern database	模式数据库
+feature scaling	特征缩放
+dual problem	对偶问题
+Lagrange multiplier	拉格朗日乘子
+hierarchical clustering	层次聚类
+covariance matrix	协方差矩阵
+constraint satisfaction	约束满足
+Bayesian network	贝叶斯网络
+knowledge distillation	知识蒸馏
+self-organizing map	自组织映射
+soft clustering	软聚类
+loss function	损失函数
+training error	训练误差
+generalization error	泛化误差
+class imbalance	类别不平衡
+feature selection	特征选择
+ground truth	真实标签
+maximum likelihood	最大似然
+# ---- Software Engineering ----
+software process	软件过程
+incremental development	增量开发
+incremental delivery	增量交付
+throwaway prototype	抛弃式原型
+pair programming	结对编程
+test-driven development	测试驱动开发
+continuous integration	持续集成
+product backlog	产品待办列表
+sprint backlog	冲刺待办列表
+user story	用户故事
+acceptance criteria	验收标准
+functional requirement	功能需求
+non-functional requirement	非功能需求
+requirements elicitation	需求获取
+traceability matrix	追踪矩阵
+change control board	变更控制委员会
+change impact analysis	变更影响分析
+use case	用例	SE
+data flow diagram	数据流图
+context diagram	上下文图
+activity diagram	活动图
+sequence diagram	顺序图
+state machine	状态机
+class diagram	类图
+model-driven engineering	模型驱动工程
+architectural pattern	架构模式
+pipe-and-filter	管道—过滤器
+client-server	客户端—服务器
+quality attribute	质量属性
+trade-off	权衡取舍
+design pattern	设计模式
+configuration management	配置管理
+equivalence partitioning	等价类划分
+boundary value analysis	边界值分析
+statement coverage	语句覆盖
+branch coverage	分支覆盖
+path coverage	路径覆盖
+cyclomatic complexity	圈复杂度
+control flow graph	控制流图
+regression testing	回归测试
+acceptance testing	验收测试
+release testing	发布测试
+stress testing	压力测试
+legacy system	遗留系统
+reverse engineering	逆向工程
+software product line	软件产品线
+inversion of control	控制反转
+off-the-shelf	现成的（商用现货）
+component model	组件模型
+glue code	胶水代码
+thin client	瘦客户端
+fat client	胖客户端
+peer-to-peer	对等
+multi-tenancy	多租户
+master-slave	主从
+compensating transaction	补偿事务
+concept drift	概念漂移
+data drift	数据漂移
+single point of failure	单点故障
+vendor lock-in	厂商锁定
+gold-plating	镀金（画蛇添足）
+scope creep	范围蔓延
+definition of done	“完成”的定义
+product owner	产品负责人
+feasibility study	可行性研究
+weak entity	弱实体
+foreign key	外键
+associative entity	关联实体
+test case	测试用例
+test data	测试数据
+basis path	基本路径
+domain model	领域模型
+risk analysis	风险分析
+plan-driven	计划驱动的
+safety-critical	安全攸关的
+black-box	黑盒
+white-box	白盒
+big-bang	一次性集成
+top-down	自顶向下
+bottom-up	自底向上
+# ---- Security ----
+attack surface	攻击面
+attack tree	攻击树
+residual risk	残余风险
+non-repudiation	不可否认性
+traffic analysis	流量分析
+replay attack	重放攻击
+denial of service	拒绝服务
+least privilege	最小特权
+separation of privilege	特权分离
+complete mediation	完全仲裁
+fail-safe default	失效安全默认
+defense-in-depth	纵深防御
+substitution cipher	代换密码
+one-time pad	一次一密
+frequency analysis	频率分析
+known-plaintext attack	已知明文攻击
+block cipher	分组密码
+stream cipher	流密码
+initialization vector	初始向量
+meet-in-the-middle	中间相遇
+finite field	有限域
+public key	公钥
+private key	私钥
+digital signature	数字签名
+hash function	哈希函数
+collision resistance	抗碰撞性
+second-preimage	第二原像
+length-extension attack	长度扩展攻击
+certificate authority	证书颁发机构
+chain of trust	信任链
+forward secrecy	前向保密
+man-in-the-middle	中间人
+discrete logarithm	离散对数
+elliptic curve	椭圆曲线
+key exchange	密钥交换
+side-channel	侧信道
+timing attack	计时攻击
+padding oracle	填充预言机
+buffer overflow	缓冲区溢出
+stack frame	栈帧
+return address	返回地址
+stack canary	栈金丝雀
+format string	格式化字符串
+integer overflow	整数溢出
+control-flow integrity	控制流完整性
+memory-safe	内存安全的
+SQL injection	SQL 注入
+parameterized query	参数化查询
+cross-site scripting	跨站脚本
+cross-site request forgery	跨站请求伪造
+same-origin policy	同源策略
+path traversal	路径遍历
+access control	访问控制
+role-based	基于角色的
+inference attack	推断攻击
+differential privacy	差分隐私
+rainbow table	彩虹表
+key stretching	密钥拉伸
+dictionary attack	字典攻击
+brute force	暴力穷举
+brute-force	暴力穷举
+credential stuffing	撞库
+single sign-on	单点登录
+challenge-response	挑战—应答
+logic bomb	逻辑炸弹
+Trojan horse	特洛伊木马
+command and control	命令与控制
+zero-day	零日
+false positive	误报
+false negative	漏报
+base rate	基础比率
+packet filter	包过滤
+stateful inspection	状态检测
+rule shadowing	规则遮蔽
+default-deny	默认拒绝
+screened subnet	屏蔽子网
+intrusion detection	入侵检测
+intrusion prevention	入侵防御
+ingress filtering	入口过滤
+shared responsibility	责任共担
+air gap	物理隔离（气隙）
+security association	安全关联
+tunnel mode	隧道模式
+transport mode	传输模式
+cipher suite	密码套件
+master secret	主密钥
+pre-master secret	预主密钥
+trusted path	可信路径
+web of trust	信任网
+avalanche effect	雪崩效应
+drive-by download	路过式下载
+social engineering	社会工程
+# ---- Computer Architecture ----
+memory hierarchy	存储层次
+temporal locality	时间局部性
+spatial locality	空间局部性
+cache line	缓存行
+direct-mapped	直接映射
+set-associative	组相联
+fully associative	全相联
+fully-associative	全相联
+miss penalty	缺失代价
+miss rate	缺失率
+hit time	命中时间
+victim cache	牺牲缓存
+write buffer	写缓冲
+write-back	写回
+write-through	写直达
+write-allocate	写分配
+false sharing	伪共享
+loop interchange	循环交换
+cache pollution	缓存污染
+pipeline register	流水线寄存器
+data hazard	数据冒险
+control hazard	控制冒险
+structural hazard	结构冒险
+branch prediction	分支预测
+branch target buffer	分支目标缓冲
+saturating counter	饱和计数器
+register renaming	寄存器重命名
+reorder buffer	重排序缓冲
+reservation station	保留站
+out-of-order	乱序
+precise exception	精确异常
+issue width	发射宽度
+cache coherence	缓存一致性
+multiply-accumulate	乘累加
+guard bit	保护位
+saturating arithmetic	饱和运算
+bank conflict	存储体冲突
+memory-mapped I/O	内存映射 I/O
+address decoding	地址译码
+watchdog timer	看门狗定时器
+scatter-gather	分散—聚集
+worst-case execution time	最坏情况执行时间
+response time analysis	响应时间分析
+rate monotonic	速率单调
+deadline monotonic	截止期单调
+priority ceiling	优先级天花板
+critical instant	临界时刻
+hard real-time	硬实时
+soft real-time	软实时
+firm real-time	准实时
+release jitter	释放抖动
+cyclic executive	循环执行体
+chained blocking	链式阻塞
+row buffer	行缓冲
+sense amplifier	灵敏放大器
+way prediction	路预测
+clock skew	时钟偏斜
+speculative execution	推测执行
+load-use	取数—使用
+thread-level parallelism	线程级并行
+data-level parallelism	数据级并行
+virtual memory	虚拟内存
+main memory	主存

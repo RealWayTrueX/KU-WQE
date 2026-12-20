@@ -706,8 +706,8 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
 <h3><span class="en">1.5 Main Memory (DRAM), Interleaving, Virtual Memory, TLB &amp; VIPT</span><span class="zh">1.5 主存（DRAM）、交叉存储、虚拟内存、TLB 与 VIPT</span></h3>
 <ul>
 <li><div class="bi">
-<span class="en"><strong>DRAM Organization &amp; Row Buffer:</strong> Each DRAM cell uses 1 transistor + 1 capacitor (1T1C). Reading a cell is <em>destructive</em> (discharges the capacitor), so sense amplifiers latch an entire row into the <strong>Row Buffer</strong> and write it back on precharge. Capacitors leak charge and require periodic <strong>Refresh</strong> (every ~64 ms), consuming memory bandwidth. Under an <em>Open-Page</em> policy, a <strong>Row-Buffer Hit</strong> needs only column access (\(t_{\text{CAS}}\)), whereas a <strong>Row-Buffer Conflict (Miss)</strong> pays precharge + row activation + column access (\(t_{\text{RP}} + t_{\text{RCD}} + t_{\text{CAS}}\)).</span>
-<span class="zh"><strong>DRAM 组织与行缓冲器：</strong>DRAM 存储单元由 1 个晶体管和 1 个电容（1T1C）构成。读取会破坏电容电荷（破坏性读），因此灵敏放大器将整行读入<strong>行缓冲器（Row Buffer）</strong>并在预充电时写回。电容漏电需要周期性<strong>刷新（Refresh，约每 64 ms）</strong>，占用部分主存带宽。在开页策略下，<strong>行缓冲命中</strong>仅需列选通延迟（\(t_{\text{CAS}}\)），而<strong>行缓冲冲突</strong>须付出预充电 + 行激活 + 列选通之和（\(t_{\text{RP}} + t_{\text{RCD}} + t_{\text{CAS}}\)）。</span>
+<span class="en"><strong>DRAM Organization &amp; Row Buffer:</strong> Each DRAM cell uses 1 transistor + 1 capacitor (1T1C). Reading a cell is <em>destructive</em> (discharges the capacitor), so sense amplifiers latch an entire row into the <strong>Row Buffer</strong> and write it back on precharge. Capacitors leak charge and require periodic <strong>Refresh</strong> (every ~64 ms), consuming memory bandwidth. (Row-buffer hit and conflict timing is given in the next bullet.)</span>
+<span class="zh"><strong>DRAM 组织与行缓冲器：</strong>DRAM 存储单元由 1 个晶体管和 1 个电容（1T1C）构成。读取会破坏电容电荷（破坏性读），因此灵敏放大器将整行读入<strong>行缓冲器（Row Buffer）</strong>并在预充电时写回。电容漏电需要周期性<strong>刷新（Refresh，约每 64 ms）</strong>，占用部分主存带宽。（行缓冲命中与冲突的时序见下一条。）</span>
 </div></li>
 <li><div class="bi">
 <span class="en"><strong>DRAM Physical Hierarchy, Page Policies &amp; DDR Clocking:</strong> Modern main memory is structured hierarchically as <strong>Channel \(\to\) DIMM \(\to\) Rank \(\to\) Bank \(\to\) Row Buffer</strong> (separate channels run independent memory controllers; DIMMs hold one or more ranks sharing a channel bus; multiple banks inside each rank operate concurrently for bank-level parallelism). An <strong>Open-Page</strong> policy keeps the active row latched in the row buffer to maximize sequential row hits (paying only <strong>CAS latency</strong> \(t_{\text{CAS}}\); a conflict pays <strong>Precharge</strong> \(t_{\text{RP}}\) + <strong>Activate</strong> \(t_{\text{RCD}}\) + <strong>CAS</strong> \(t_{\text{CAS}}\)), whereas a <strong>Closed-Page</strong> policy precharges immediately after each transfer—ideal for random or multicore workloads with low row locality (paying \(t_{\text{RCD}} + t_{\text{CAS}}\), avoiding \(t_{\text{RP}}\) on the critical path). Periodic <strong>Refresh overhead</strong> temporarily blocks banks and lowers effective DRAM bandwidth. <strong>DDR (Double Data Rate)</strong> SDRAM transfers data on <em>both</em> rising and falling clock edges (dual-edge clocking), doubling I/O transfer bandwidth without doubling bus clock frequency.</span>
@@ -1314,12 +1314,12 @@ Global L2 miss rate on data references: \(m_{2,\text{global},D} = 0.06 \times 0.
 <br>• <strong>全前递：</strong><code>I1 (LW) -&gt; I2</code> 为 Load-Use 冒险，必插 <strong>1 拍气泡</strong>（C4），C5 初通过 <code>MEM/WB -&gt; EX</code> 前递 <code>R1</code>（<code>I2</code> 在 C7 完成）；<code>I3</code> 在 C6 经 <code>EX/MEM</code> 获取 <code>R2</code>（0 停顿，C8 完成）；<code>I4</code> 在 C7 分别经 <code>EX/MEM</code> 与 <code>MEM/WB</code> 获取 <code>R4, R2</code>（0 停顿，C9 完成）；<code>I5</code> 在 C8 经 <code>EX/MEM</code> 获取 <code>R6</code>、从寄存器堆读 <code>R1</code>（0 停顿，<strong>C10</strong> 完成）。总计 <strong>10 拍</strong>（1 拍停顿）。</span>
 </div></li>
 <li><div class="bi">
-<span class="en"><strong>Branch Prediction &amp; Hazard CPI:</strong> On <code>(T,T,T,N) x 3</code> (12 branches):
-• <strong>1-bit (init N):</strong> mispredicts entry AND exit of every loop \(\implies \mathbf{6/12}\) mispredictions (\(50.0\%\) accuracy).
+<span class="en"><strong>Branch Prediction &amp; Hazard CPI:</strong> On <code>(T,T,T,N) x 3</code> (12 branches):<br>
+• <strong>1-bit (init N):</strong> mispredicts entry AND exit of every loop \(\implies \mathbf{6/12}\) mispredictions (\(50.0\%\) accuracy).<br>
 • <strong>2-bit (init WNT):</strong> 1st iter mispredicts entry (<code>WNT-&gt;WT</code>) &amp; exit (<code>ST-&gt;WT</code>), then stays in <code>WT/ST</code> for iters 2 &amp; 3 (only exit misses!) \(\implies \mathbf{4/12}\) mispredictions (\(66.7\%\) accuracy); in steady state (init <code>ST</code>), only \(\mathbf{3/12}\) miss (\(75.0\%\) accuracy)!
 \[\text{CPI}_{\text{pipe}} = 1 + (0.12 \times 1) + (0.20 \times 0.15 \times 2) = 1.18, \qquad S_{\text{steady}} = \frac{850}{1.18 \times 250} = 2.881\times\]</span>
-<span class="zh"><strong>分支预测与冒险 CPI：</strong>对 <code>(T,T,T,N) x 3</code> 共 12 次分支：
-• <strong>1-bit（初态 N）：</strong>每轮进入与退出各错 1 次 \(\implies\) <strong>6/12 误预测</strong>（准确率 \(50.0\%\)）。
+<span class="zh"><strong>分支预测与冒险 CPI：</strong>对 <code>(T,T,T,N) x 3</code> 共 12 次分支：<br>
+• <strong>1-bit（初态 N）：</strong>每轮进入与退出各错 1 次 \(\implies\) <strong>6/12 误预测</strong>（准确率 \(50.0\%\)）。<br>
 • <strong>2-bit（初态 WNT）：</strong>首轮进出各错 1 次（<code>WNT-&gt;WT-&gt;ST-&gt;ST-&gt;WT</code>），第 2、3 轮仅退出时错 1 次 \(\implies\) <strong>4/12 误预测</strong>（准确率 \(66.7\%\)）；若稳态初态为 <code>ST</code>，则仅 <strong>3/12 误预测</strong>（准确率 \(75.0\%\)）！
 \[\text{CPI}_{\text{pipe}} = 1 + 0.12 \times 1 + 0.20 \times 0.15 \times 2 = 1.18, \qquad S_{\text{steady}} = \frac{850}{1.18 \times 250} = 2.881\times\]</span>
 </div></li>
@@ -1702,15 +1702,15 @@ void dma_rx_complete_handler(void) {
 <li><div class="bi">
 <span class="en"><strong>DSP FIR Bandwidth &amp; Guard Bits:</strong>
 • With 2 reads/cycle: \(R_{\text{MAC}} = \min(2,\; 2/2) = \mathbf{1\text{ MAC/cyc}}\) (memory-bank bound!).
-\(C_{\text{sample}} = 6 + \lceil 64/1 \rceil = \mathbf{70\text{ cycles}}\), so \(f_{s,\max} = 200\text{ MHz}/70 = \mathbf{2.857\text{ MHz}}\).
+\(C_{\text{sample}} = 6 + \lceil 64/1 \rceil = \mathbf{70\text{ cycles}}\), so \(f_{s,\max} = 200\text{ MHz}/70 = \mathbf{2.857\text{ MHz}}\).<br>
 • With 4 reads/cycle: \(R_{\text{MAC}} = \min(2,\; 4/2) = \mathbf{2\text{ MAC/cyc}}\).
-\(C_{\text{sample}} = 6 + \lceil 64/2 \rceil = \mathbf{38\text{ cycles}}\), so \(f_{s,\max} = 200\text{ MHz}/38 = \mathbf{5.263\text{ MHz}}\) (\(1.84\times\) faster!).
+\(C_{\text{sample}} = 6 + \lceil 64/2 \rceil = \mathbf{38\text{ cycles}}\), so \(f_{s,\max} = 200\text{ MHz}/38 = \mathbf{5.263\text{ MHz}}\) (\(1.84\times\) faster!).<br>
 • Guard bits for \(M=64\): \(g = \lceil \log_2 64 \rceil = \mathbf{6\text{ bits}}\). Minimum accumulator width \(= 16 + 16 + 6 = \mathbf{38\text{ bits}}\) (standard 40-bit DSP accumulator suffices!).</span>
 <span class="zh"><strong>DSP FIR 带宽与保护位：</strong>
 • 每拍 2 次读：\(R_{\text{MAC}} = \min(2,\; 2/2) = \mathbf{1\text{ MAC/cyc}}\)（受存储带宽瓶颈限制！），
-\(C_{\text{sample}} = 6 + 64 = \mathbf{70}\) 拍，\(f_{s,\max} = 200\text{ MHz}/70 = \mathbf{2.857\text{ MHz}}\)。
+\(C_{\text{sample}} = 6 + 64 = \mathbf{70}\) 拍，\(f_{s,\max} = 200\text{ MHz}/70 = \mathbf{2.857\text{ MHz}}\)。<br>
 • 每拍 4 次读：\(R_{\text{MAC}} = \min(2,\; 4/2) = \mathbf{2\text{ MAC/cyc}}\)，
-\(C_{\text{sample}} = 6 + 32 = \mathbf{38}\) 拍，\(f_{s,\max} = 200\text{ MHz}/38 = \mathbf{5.263\text{ MHz}}\)（提速 \(1.84\times\)！）。
+\(C_{\text{sample}} = 6 + 32 = \mathbf{38}\) 拍，\(f_{s,\max} = 200\text{ MHz}/38 = \mathbf{5.263\text{ MHz}}\)（提速 \(1.84\times\)！）。<br>
 • 保护位数：\(g = \lceil \log_2 64 \rceil = \mathbf{6}\) 位；最小累加器位宽 \(= 32 + 6 = \mathbf{38}\) 位（采用标准 40 位累加器即可防溢出）。</span>
 </div></li>
 <li><div class="bi">
@@ -1756,12 +1756,12 @@ Undecoded middle bits: <code>A[13:8]</code> \(= 6\) don't-care bits \(\implies 2
 </div></li>
 <li><div class="bi">
 <span class="en"><strong>Polling vs. Interrupt vs. DMA CPU Load (@ 100 MHz):</strong>
-• <strong>Polling:</strong> \((10^6 \times 40) / 10^8 = \mathbf{40.0\%}\) CPU.
-• <strong>Byte Interrupts:</strong> \((500{,}000 \times 120) / 10^8 = \mathbf{60.0\%}\) CPU (at very high byte rates, ISR save/restore overhead exceeds polling!).
+• <strong>Polling:</strong> \((10^6 \times 40) / 10^8 = \mathbf{40.0\%}\) CPU.<br>
+• <strong>Byte Interrupts:</strong> \((500{,}000 \times 120) / 10^8 = \mathbf{60.0\%}\) CPU (at very high byte rates, ISR save/restore overhead exceeds polling!).<br>
 • <strong>DMA (500 B blocks \(\implies 1{,}000\text{ blocks/s}\)):</strong> \((1{,}000 \times 400) / 10^8 = \mathbf{0.40\%}\) CPU (\(150\times\) lower than byte interrupts!).</span>
 <span class="zh"><strong>轮询 vs 中断 vs DMA 占用率（100 MHz）：</strong>
-• <strong>轮询：</strong>\((10^6 \times 40) / 10^8 = \mathbf{40.0\%}\) CPU；
-• <strong>逐字节中断：</strong>\((500{,}000 \times 120) / 10^8 = \mathbf{60.0\%}\) CPU（极高字节速率下，中断压栈/出栈开销甚至高于轮询！）；
+• <strong>轮询：</strong>\((10^6 \times 40) / 10^8 = \mathbf{40.0\%}\) CPU；<br>
+• <strong>逐字节中断：</strong>\((500{,}000 \times 120) / 10^8 = \mathbf{60.0\%}\) CPU（极高字节速率下，中断压栈/出栈开销甚至高于轮询！）；<br>
 • <strong>DMA（500 B/块 \(\implies 1{,}000\) 块/秒）：</strong>\((1{,}000 \times 400) / 10^8 = \mathbf{0.40\%}\) CPU（比逐字节中断低 \(150\times\)！）。</span>
 </div></li>
 <li><div class="bi">
@@ -2092,12 +2092,12 @@ void ADC_IRQHandler(void) {
 <summary><span class="en">Show Step-by-Step Solution</span><span class="zh">展开分步解答</span></summary>
 <ol>
 <li><div class="bi">
-<span class="en"><strong>Feasible WCET:</strong> Naive independent max-sum gives \(20 + \max(50,35) + 10\max(8,15) = 220\ \mu\text{s}\) (<strong>infeasible!</strong> <code>mode</code> cannot be simultaneously <code>FAST</code> and non-<code>FAST</code>). Evaluating the two feasible paths:
-• <code>mode == FAST</code>: \(20 + 50 + 10 \times 8 = 150\ \mu\text{s}\).
+<span class="en"><strong>Feasible WCET:</strong> Naive independent max-sum gives \(20 + \max(50,35) + 10\max(8,15) = 220\ \mu\text{s}\) (<strong>infeasible!</strong> <code>mode</code> cannot be simultaneously <code>FAST</code> and non-<code>FAST</code>). Evaluating the two feasible paths:<br>
+• <code>mode == FAST</code>: \(20 + 50 + 10 \times 8 = 150\ \mu\text{s}\).<br>
 • <code>mode != FAST</code>: \(20 + 35 + 10 \times 15 = \mathbf{205\ \mu\text{s}}\).
 True Feasible WCET \(= \max(150, 205) = \mathbf{205\ \mu\text{s}}\)!</span>
-<span class="zh"><strong>可行路径 WCET：</strong>朴素逐块取最大之和为 \(20 + 50 + 10 \times 15 = 220\ \mu\text{s}\)（<strong>不可行！</strong><code>mode</code> 无法同时既为 <code>FAST</code> 又非 <code>FAST</code>）。核算两条可行路径：
-• <code>mode == FAST</code>：\(20 + 50 + 80 = 150\ \mu\text{s}\)；
+<span class="zh"><strong>可行路径 WCET：</strong>朴素逐块取最大之和为 \(20 + 50 + 10 \times 15 = 220\ \mu\text{s}\)（<strong>不可行！</strong><code>mode</code> 无法同时既为 <code>FAST</code> 又非 <code>FAST</code>）。核算两条可行路径：<br>
+• <code>mode == FAST</code>：\(20 + 50 + 80 = 150\ \mu\text{s}\)；<br>
 • <code>mode != FAST</code>：\(20 + 35 + 150 = \mathbf{205\ \mu\text{s}}\)。
 真实可行 WCET \(= \max(150, 205) = \mathbf{205\ \mu\text{s}}\)！</span>
 </div></li>

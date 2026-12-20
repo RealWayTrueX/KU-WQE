@@ -721,8 +721,12 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       <div class="f-title"><span class="en">IDS Asymptotic Overhead, UCS Pop-Time Rule &amp; Bidirectional Search</span><span class="zh">迭代加深（IDS）冗余比例、UCS 出队判目标与双向搜索条件</span></div>
       <div class="f-math">
         \[
-          N_{\text{IDS}} = d\,b + (d-1)b^2 + \dots + 1\cdot b^d = O(b^d),
-          \qquad \frac{N_{\text{IDS}}}{N_{\text{BFS}}} \approx \frac{b+1}{b-1} \xrightarrow{b=10} 1.22\quad (\text{only } \approx 11\%\text{ extra nodes vs BFS!})
+          N_{\text{BFS}} = b + b^2 + \dots + b^d = \frac{b^{d+1} - b}{b - 1},
+          \qquad N_{\text{IDS}} = d\,b + (d-1)b^2 + \dots + 1\cdot b^d = O(b^d)
+        \]
+        \[
+          \frac{N_{\text{IDS}}}{N_{\text{BFS}}} \;\xrightarrow{\;d \text{ large}\;}\; \frac{b}{b-1} \;\xrightarrow{\;b=10\;}\; 1.11
+          \quad \big(b=10,\; d=5:\;\; 123{,}450 \text{ vs } 111{,}110 \text{ generated nodes — only } \approx 11\%\text{ extra!}\big)
         \]
         \[
           \text{Bidirectional Speedup: } 2\,b^{d/2} \ll b^d \quad\big(b=10,\; d=6:\;\; 2{,}000 \text{ vs } 1{,}000{,}000\text{ nodes}\big)
@@ -1635,6 +1639,7 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       <li><div class="bi"><span class="en"><strong>Inverted Dropout:</strong> During training, randomly zero each hidden unit with drop probability \(p\) and divide surviving activations by \((1-p)\) so expected activation stays unchanged — requiring <strong>zero rescaling at test time</strong> (all units active). Acts like an implicit exponential ensemble of thinned sub-networks.</span><span class="zh"><strong>反转 Dropout（Inverted Dropout）：</strong>训练时以概率 \(p\) 随机置零神经元，并将保留激活除以 \((1-p)\) 保持期望不变，从而<strong>测试时无需任何缩放</strong>（全网络直通）。等价于隐式集成指数级子网络。</span></div></li>
       <li><div class="bi"><span class="en"><strong>BatchNorm vs LayerNorm:</strong> Both apply \(\hat{u} = \gamma\frac{u-\mu}{\sqrt{\sigma^2+\epsilon}} + \beta\). <strong>BatchNorm</strong> normalizes across mini-batch \(B\) (and \(H,W\)) per channel — dominant in CNNs, breaks at tiny \(B\), and MUST switch to <em>running mean/variance</em> at test time. <strong>LayerNorm</strong> normalizes across all \(D\) features of <em>one single token/sample</em> — batch-size independent, identical at train and test time, and standard in Transformers &amp; RNNs.</span><span class="zh"><strong>BatchNorm 与 LayerNorm 对比：</strong>均执行 \(\hat{u}=\gamma\frac{u-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta\)。<strong>BatchNorm</strong> 沿小批量 \(B\)（及空间 \(H,W\)）按通道统计，CNN 首选，但依赖批量大小且测试时须切换为<strong>滑动均值/方差</strong>；<strong>LayerNorm</strong> 在<strong>单个样本/Token 的全部 \(D\) 维特征</strong>上归一化，无关 batch 大小、训练推理完全一致，是 Transformer 标配。</span></div></li>
       <li><div class="bi"><span class="en"><strong>ResNet Skip Connection:</strong> Learning residual \(y = x + \mathcal{F}(x)\) gives \(\frac{\partial y}{\partial x} = I + \frac{\partial \mathcal{F}}{\partial x}\). The identity term \(I\) builds an uninterrupted <strong>gradient highway</strong> back to early layers, solving the <em>degradation problem</em> (where deeper plain nets achieve worse <em>training</em> error than shallower nets — an optimization issue, not overfitting!).</span><span class="zh"><strong>ResNet 残差跳跃连接：</strong>\(y = x + \mathcal{F}(x) \implies \frac{\partial y}{\partial x} = I + \frac{\partial\mathcal{F}}{\partial x}\)。恒等项 \(I\) 打通直达浅层的<strong>梯度高速公路</strong>，根治极深网络的<strong>退化问题</strong>（注意：退化是深层网络连<strong>训练误差</strong>都变高的优化难题，而非过拟合！）。</span></div></li>
+      <li><div class="bi"><span class="en"><strong>Knowledge Distillation (Teacher–Student):</strong> a compact <em>student</em> network is trained to imitate a large pre-trained <em>teacher</em>. Besides the true labels, the student matches the teacher's <em>softened</em> output distribution (softmax at temperature \(T \gt 1\)): \(\mathcal{L} = \alpha\,\text{CE}(y, p_s) + (1-\alpha)\,T^2\,D_{\text{KL}}\!\big(p_t^{(T)} \,\Vert\, p_s^{(T)}\big)\). The soft targets show which wrong classes the teacher considers similar, so the student gets close to the teacher's accuracy with far fewer parameters. It is a model-compression technique.</span><span class="zh"><strong>知识蒸馏（教师—学生）：</strong>让一个小的<em>学生</em>网络去模仿预训练好的大<em>教师</em>网络。学生除了拟合真实标签，还要匹配教师<em>软化后</em>的输出分布（温度 \(T \gt 1\) 的 softmax）：\(\mathcal{L} = \alpha\,\text{CE}(y, p_s) + (1-\alpha)\,T^2\,D_{\text{KL}}\!\big(p_t^{(T)} \,\Vert\, p_s^{(T)}\big)\)。软标签透露了教师认为哪些错误类别彼此相近，学生因此能用少得多的参数逼近教师的精度，属于模型压缩技术。</span></div></li>
     </ul>
 
     <div class="formula-box">
@@ -2103,6 +2108,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
         </tbody>
       </table>
     </div>
+
+    <ul>
+      <li><div class="bi"><span class="en"><strong>Hard vs. Soft Clustering:</strong> hard clustering puts every point in exactly one cluster (K-Means, hierarchical). Soft clustering gives every point a <em>degree of membership</em> in each cluster. Two standard soft algorithms are the <strong>GMM</strong> (membership = posterior responsibility \(\gamma_{ik}\)) and <strong>Fuzzy C-Means</strong> (membership weights \(u_{ik} \in [0,1]\) with \(\sum_k u_{ik} = 1\)).</span><span class="zh"><strong>硬聚类与软聚类：</strong>硬聚类把每个点只归入一个簇（K-Means、层次聚类）；软聚类给出每个点对各簇的<em>隶属程度</em>。两个标准的软聚类算法是 <strong>GMM</strong>（隶属度即后验责任 \(\gamma_{ik}\)）和<strong>模糊 C 均值</strong>（隶属度 \(u_{ik} \in [0,1]\)，且 \(\sum_k u_{ik} = 1\)）。</span></div></li>
+      <li><div class="bi"><span class="en"><strong>Self-Organizing Map (SOM / Kohonen Map):</strong> an unsupervised neural network that projects high-dimensional data onto a low-dimensional (usually 2-D) grid of neurons. For each input, find the <em>best-matching unit</em> (the neuron whose weight vector is closest), then pull that neuron and its grid neighbours toward the input; the learning rate and neighbourhood radius shrink over time. Similar inputs end up on nearby neurons, so the map preserves topology and is used for visualisation and clustering.</span><span class="zh"><strong>自组织映射（SOM / Kohonen 网络）：</strong>一种无监督神经网络，把高维数据投影到低维（通常是二维）的神经元网格上。对每个输入，先找出<em>最佳匹配单元</em>（权重向量离它最近的神经元），再把该神经元及其网格邻居向输入拉近；学习率和邻域半径随训练逐渐缩小。相似的输入最终落在相邻的神经元上，因此映射保持拓扑结构，常用于可视化和聚类。</span></div></li>
+    </ul>
 
     <h4><span class="en">Choosing \(K\): Elbow Method (WCSS / SSE Kink) vs. Silhouette Score</span><span class="zh">聚类数 \(K\) 的选择：肘部法（WCSS / SSE 拐点）与轮廓系数</span></h4>
     <div class="tw">

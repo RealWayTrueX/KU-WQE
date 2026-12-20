@@ -723,7 +723,7 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
     return 0;
 }</code></pre>
     <details>
-      <summary><span class="en">Show Step-by-Step Solution (POSIX-Verified)</span><span class="zh">展开分步解析（已通过 POSIX 实测验证）</span></summary>
+      <summary><span class="en">Show Step-by-Step Solution</span><span class="zh">展开分步解析</span></summary>
       <div class="bi">
         <span class="en"><strong>Step 1 (After L1):</strong> Original process \(P_0\) forks child \(P_1\). Now 2 processes exist: \(P_0\) has <code>p1 &gt; 0</code>; \(P_1\) has <code>p1 == 0</code>.</span>
         <span class="zh"><strong>第 1 步（执行 L1 后）：</strong>初始进程 \(P_0\) 创建子进程 \(P_1\)，共 2 个进程：\(P_0\) 中 <code>p1 &gt; 0</code>，\(P_1\) 中 <code>p1 == 0</code>。</span>
@@ -940,7 +940,7 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       <span class="zh"><strong>(a)</strong> 某程序的严格串行比例为 \(S = 20\%\)（\(0.20\)），求在 \(N = 2, 4, 8, 16\) 核及 \(N \to \infty\) 时的理论最大加速比。<br><strong>(b)</strong> 若要在 \(N = 8\) 核处理器上至少获得 \(5\times\) 加速比，程序允许的<strong>最大串行比例</strong> \(S\) 是多少？</span>
     </div>
     <details>
-      <summary><span class="en">Show Step-by-Step Solution (Python-Verified)</span><span class="zh">展开分步解析（已通过 Python 验证）</span></summary>
+      <summary><span class="en">Show Step-by-Step Solution</span><span class="zh">展开分步解析</span></summary>
       <div class="bi">
         <span class="en"><strong>Part (a):</strong> Substitute \(S = 0.20\) and \(1 - S = 0.80\) into \(\text{Speedup}(N) = \dfrac{1}{S + (1-S)/N}\):</span>
         <span class="zh"><strong>第 (a) 问：</strong>将 \(S = 0.20\)、\(1 - S = 0.80\) 代入公式 \(\text{Speedup}(N) = \dfrac{1}{S + (1-S)/N}\)：</span>
@@ -1106,6 +1106,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
     <div class="f-note"><div class="bi"><span class="en"><strong>RMS</strong> assigns <em>static</em> priorities inversely proportional to period \(p_i\) (shorter period \(=\) higher priority) and is optimal among all <em>fixed-priority</em> schedulers (\(n=1: 1.00,\; n=2: 0.828,\; n=3: 0.780\)). <strong>EDF</strong> assigns <em>dynamic</em> priorities based on earliest absolute deadline and achieves up to 100% theoretical CPU utilization.</span><span class="zh"><strong>RMS</strong> 按周期倒数分配<em>静态</em>优先级（周期越短优先级越高），是所有<em>固定优先级</em>算法中的最优者（\(n=1: 1.00,\; n=2: 0.828,\; n=3: 0.780\)）。<strong>EDF</strong> 按最早绝对截止时间动态赋权，理论上可实现高达 100% 的 CPU 利用率。</span></div></div>
   </div>
 
+  <ul>
+    <li><div class="bi"><span class="en"><strong>Event Latency (OSC 5.6.1):</strong> the time from an event occurring to the moment it is serviced. Two components decide whether a real-time system can respond in time. <em>Interrupt latency</em> runs from the arrival of an interrupt to the start of its service routine, so the kernel may disable interrupts only for very short periods. <em>Dispatch latency</em> is the time the dispatcher needs to stop one process and start another; a preemptive kernel keeps it small. Its <em>conflict phase</em> covers preempting any process running in the kernel and making low-priority processes release resources the high-priority process needs.</span><span class="zh"><strong>事件延迟（OSC 5.6.1）：</strong>从事件发生到得到服务的时间。实时系统能否及时响应取决于两部分。<em>中断延迟</em>指中断到达至中断服务例程开始执行的时间，因此内核关中断的时间必须极短。<em>分派延迟</em>指调度程序停掉一个进程、启动另一个进程所需的时间，抢占式内核能把它压到很小；其中的<em>冲突阶段</em>包括抢占正在内核中运行的进程，以及让低优先级进程释放高优先级进程所需的资源。</span></div></li>
+    <li><div class="bi"><span class="en"><strong>Proportional-Share Scheduling &amp; POSIX Classes (OSC 5.6.5–5.6.6):</strong> the scheduler divides \(T\) shares among all applications; an application holding \(N\) shares is guaranteed \(N/T\) of the processor time. This needs <em>admission control</em>: a new client is admitted only if enough shares are still free. POSIX defines two real-time classes: <code>SCHED_FIFO</code> (first-come first-served with no time slicing among equal priorities) and <code>SCHED_RR</code> (the same, with time slicing).</span><span class="zh"><strong>比例份额调度与 POSIX 实时类（OSC 5.6.5–5.6.6）：</strong>调度器把 \(T\) 个份额分给所有应用，持有 \(N\) 个份额的应用保证获得 \(N/T\) 的处理器时间。这需要<em>准入控制</em>：只有剩余份额足够时才接纳新客户。POSIX 定义了两个实时调度类：<code>SCHED_FIFO</code>（同优先级之间先来先服务、不分时间片）和 <code>SCHED_RR</code>（同上，但分时间片）。</span></div></li>
+  </ul>
+
   <h3><span class="en">3.6 Algorithm Evaluation &amp; Little's Formula (OSC Ch. 5.8)</span><span class="zh">3.6 调度算法评估与利特尔法则（OSC 5.8）</span></h3>
   <div class="tw">
     <table>
@@ -1149,7 +1154,7 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       <span class="zh"><strong>(a)</strong> 设有四个进程，其到达时间 \(A_i\) 与 CPU 服务时间 \(B_i\) 分别为：\(P_1(0, 7)\)、\(P_2(2, 4)\)、\(P_3(4, 1)\)、\(P_4(5, 4)\)。请分别画出 <strong>FCFS</strong>、<strong>非抢占 SJF</strong>、<strong>SRTF</strong> 与 <strong>RR（\(q=3\)）</strong>（约定：时刻 \(t\) 新到达的进程先入就绪队列，时间片用完被抢占的进程排在其后）的甘特图，并计算平均 TAT、WT、RT。<br><strong>(b)</strong> 判断两个周期任务 \(T_1(p_1=50, t_1=25)\) 与 \(T_2(p_2=80, t_2=35)\) 在 <strong>RMS</strong> 与 <strong>EDF</strong> 下是否可调度。</span>
     </div>
     <details>
-      <summary><span class="en">Show Complete Step-by-Step Solution (Python-Verified)</span><span class="zh">展开完整分步解析（已通过 Python 验证）</span></summary>
+      <summary><span class="en">Show Complete Step-by-Step Solution</span><span class="zh">展开完整分步解析</span></summary>
       <div class="bi">
         <span class="en"><strong>Part (a) Gantt Charts:</strong></span>
         <span class="zh"><strong>(a) 各算法甘特图：</strong></span>
@@ -1502,8 +1507,8 @@ signal(rw_mutex);                    if (read_count == 1) wait(rw_mutex); /* fir
 
   <h3><span class="en">5.2 Four Coffman Necessary Conditions</span><span class="zh">5.2 死锁的四个必要条件（Coffman 条件）</span></h3>
   <div class="bi">
-    <span class="en">Deadlock can arise <strong>if and only if</strong> all four conditions hold <strong>simultaneously</strong> in a system:</span>
-    <span class="zh">死锁发生的充要前提是以下四个条件在系统中<strong>同时成立</strong>（缺一则不可能死锁）：</span>
+    <span class="en">Deadlock can arise <strong>only if</strong> all four conditions hold <strong>simultaneously</strong>. They are <em>necessary</em> conditions, not sufficient ones: when a resource type has several instances, all four can hold and the system may still escape deadlock (see 5.3).</span>
+    <span class="zh">只有以下四个条件<strong>同时成立</strong>，才可能发生死锁（缺一则不可能死锁）。它们是<em>必要</em>条件而非充分条件：资源类型有多个实例时，四个条件都满足也未必死锁（见 5.3）。</span>
   </div>
   <ol>
     <li><div class="bi"><span class="en"><strong>Mutual Exclusion:</strong> At least one resource must be held in a non-sharable mode (only one process can use it at a time).</span><span class="zh"><strong>互斥（Mutual Exclusion）：</strong>至少存在一种不可共享的资源，同一时刻只能被一个进程占用。</span></div></li>
@@ -1698,7 +1703,7 @@ signal(rw_mutex);                    if (read_count == 1) wait(rw_mutex); /* fir
       </table>
     </div>
     <details>
-      <summary><span class="en">Show Complete Step-by-Step Solution (Python-Verified)</span><span class="zh">展开完整分步解析（已通过 Python 验证）</span></summary>
+      <summary><span class="en">Show Complete Step-by-Step Solution</span><span class="zh">展开完整分步解析</span></summary>
       <div class="bi">
         <span class="en"><strong>Part (a) Initial Safety Check:</strong> Sum of <code>Allocation</code> \(= (7, 4, 6)\), so \(\text{Available} = (10, 6, 8) - (7, 4, 6) = \mathbf{(3, 2, 2)}\). Initialize \(\text{Work} = (3, 2, 2)\):</span>
         <span class="zh"><strong>(a) 初始安全性检验：</strong>已分配总和为 \((7, 4, 6)\)，故 \(\text{Available} = (10, 6, 8) - (7, 4, 6) = \mathbf{(3, 2, 2)}\)。令 \(\text{Work} = (3, 2, 2)\) 逐步扫描：</span>
@@ -1976,7 +1981,7 @@ signal(rw_mutex);                    if (read_count == 1) wait(rw_mutex); /* fir
       <span class="zh">某按字节编址系统具有 <strong>32 位逻辑地址</strong>、<strong>4 KB 页大小</strong>、<strong>4 B 页表项（PTE）</strong>与 <strong>256 MB 物理内存</strong>。<br><strong>(a)</strong> 求页号 \(p\)、页内偏移 \(d\)、物理帧号 \(f\) 的位数，以及单级页表总大小；<br><strong>(b)</strong> 设计二级页表使每张内层页表恰好占满一个 4 KB 页面，求 \((p_1, p_2, d)\) 位数划分；<br><strong>(c)</strong> 若 <code>PT[3] = 0x1A</code>（有效），将逻辑地址 <code>0x00003A2C</code> 翻译为物理地址；<br><strong>(d)</strong> 设 TLB 命中率 \(\alpha = 95\%\)，\(t_{\text{TLB}} = 10\text{ ns}\)，\(t_{\text{mem}} = 100\text{ ns}\)，分别求单级页表与二级页表的 <strong>TLB EAT</strong>。</span>
     </div>
     <details>
-      <summary><span class="en">Show Complete Step-by-Step Solution (Python-Verified)</span><span class="zh">展开完整分步解析（已通过 Python 验证）</span></summary>
+      <summary><span class="en">Show Complete Step-by-Step Solution</span><span class="zh">展开完整分步解析</span></summary>
       <div class="bi">
         <span class="en"><strong>(a) Bit widths &amp; flat PT size:</strong> Page size \(= 4\text{ KB} = 2^{12}\text{ B} \implies \mathbf{d = 12\text{ bits}}\), so \(\mathbf{p = 32 - 12 = 20\text{ bits}}\). Physical RAM \(= 256\text{ MB} = 2^{28}\text{ B} \implies\) physical address is 28 bits \(\implies \mathbf{f = 28 - 12 = 16\text{ bits}}\) (\(2^{16} = 65{,}536\) frames). Single-level page table has \(2^{20}\) entries \(\times 4\text{ B} = \mathbf{4\text{ MB}}\) per process.</span>
         <span class="zh"><strong>(a) 地址位数与单级页表大小：</strong>页大小 \(4\text{ KB} = 2^{12}\text{ B} \implies \mathbf{d = 12\text{ 位}}\)，故 \(\mathbf{p = 32 - 12 = 20\text{ 位}}\)。物理内存 \(256\text{ MB} = 2^{28}\text{ B}\)，物理地址 28 位 \(\implies \mathbf{f = 28 - 12 = 16\text{ 位}}\)。单级页表大小 \(= 2^{20} \times 4\text{ B} = \mathbf{4\text{ MB}}\)。</span>
@@ -2192,7 +2197,7 @@ signal(rw_mutex);                    if (read_count == 1) wait(rw_mutex); /* fir
       <span class="zh"><strong>(a)</strong> 设有 <strong>3 个初始为空的物理帧</strong>，页面访问串为 <code>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2</code>（共 13 次），分别计算 <strong>FIFO</strong>、<strong>OPT</strong>、<strong>LRU</strong> 与 <strong>时钟算法（Clock）</strong>的缺页次数。<br><strong>(b)</strong> 设主存访问时间 \(t_{\text{mem}} = 100\text{ ns}\)，干净页缺页耗时 \(8\text{ ms}\)，脏页缺页（含写回）耗时 \(20\text{ ms}\)，且被淘汰页中有 \(60\%\) 为脏页。为保证 \(\text{EAT} \le 200\text{ ns}\)，允许的<strong>最高缺页率 \(p\)</strong> 是多少？</span>
     </div>
     <details>
-      <summary><span class="en">Show Complete Step-by-Step Solution (Python-Verified)</span><span class="zh">展开完整分步解析（已通过 Python 验证）</span></summary>
+      <summary><span class="en">Show Complete Step-by-Step Solution</span><span class="zh">展开完整分步解析</span></summary>
       <div class="bi">
         <span class="en"><strong>Part (a) Frame-by-Frame Trace (<code>F</code> = Fault, <code>H</code> = Hit):</strong></span>
         <span class="zh"><strong>(a) 逐拍置换追踪表（<code>F</code> = 缺页，<code>H</code> = 命中）：</strong></span>
