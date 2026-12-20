@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+/* Validate the tutorial's content: every formula must render in KaTeX strict mode, no TeX may sit outside
+   math delimiters, every review item needs its Chinese gloss, and every question needs a well-formed answer.
+
+       node tools/tutorial/check.js
+*/
+const fs = require('fs'), path = require('path');
+const root = path.resolve(__dirname, '..', '..');
+const katex = require(path.join(root, 'Artificial-Intelligence/notes/assets/katex/katex.min.js'));
+const src = ['content-1.js', 'content-2.js', 'content-3.js'].map(f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8')).join('\n');
+const DECK = new Function(src + '\nreturn DECK;')();
+
+let math = 0, questions = 0, problems = 0;
+const fail = (where, msg) => { problems++; console.log(`${where}: ${msg}`); };
+const render = (tex, display, where) => {
+  math++;
+  try { katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: 'error' }); }
+  catch (e) { fail(where, `KaTeX rejects "${tex.slice(0, 70)}": ${e.message.slice(0, 110)}`); }
+};
+const scan = (str, where) => {
+  if (typeof str !== 'string') return;
+  const re = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g; let m;
+  while ((m = re.exec(str))) render(m[1] != null ? m[1] : m[2], m[1] != null, where);
+  const rest = str.replace(re, '');
+  if (/\\[a-zA-Z]+|\$/.test(rest)) fail(where, 'TeX outside math delimiters near "' + rest.match(/.{0,25}(\\[a-zA-Z]+|\$).{0,25}/)[0] + '"');
+};
+const pair = (p, where) => { if (!p[0] || !p[1]) fail(where, 'missing English or Chinese text'); p.forEach(t => scan(t, where)); };
+
+DECK.slides.forEach((s, i) => {
+  const w = `slide ${i + 1} (${s.id})`;
+  for (const k of ['id', 'part', 'vis', 'minutes', 'title', 'kicker', 'say', 'exam']) if (!s[k]) fail(w, `missing ${k}`);
+  if (!DECK.parts[s.part]) fail(w, `unknown part ${s.part}`);
+  ['title', 'kicker', 'say', 'exam'].forEach(k => scan(s[k], `${w} ${k}`));
+  if (s.formula) render(s.formula, true, `${w} formula`);
+  s.idea.forEach(p => pair(p, `${w} idea`));
+  (s.formulas || []).forEach(f => { render(f[0], true, `${w} formulas`); pair([f[1], f[2]], `${w} formula note`); });
+  if (s.example) { scan(s.example.title, `${w} example`); pair([s.example.en, s.example.zh], `${w} example`); }
+  (s.traps || []).forEach(p => pair(p, `${w} traps`));
+  if (s.table) s.table.rows.forEach(r => { if (r.length !== s.table.head.length) fail(w, 'table row length'); r.forEach(c => scan(c, `${w} table`)); });
+  s.quiz.forEach((q, j) => {
+    questions++;
+    const wq = `${w} question ${j + 1}`;
+    scan(q.q, wq); (q.options || []).forEach(o => scan(o, wq)); pair(q.why, wq);
+    if (q.type === 'mc' && !(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) fail(wq, 'answer index out of range');
+    else if (q.type === 'num' && !(typeof q.answer === 'number' && q.tol > 0)) fail(wq, 'numeric answer needs a tolerance');
+    else if (q.type === 'tf' && typeof q.answer !== 'boolean') fail(wq, 'true/false answer must be boolean');
+    else if (!['mc', 'num', 'tf'].includes(q.type)) fail(wq, `unknown type ${q.type}`);
+  });
+});
+const ids = DECK.slides.map(s => s.id);
+if (new Set(ids).size !== ids.length) fail('deck', 'duplicate slide ids');
+const total = DECK.slides.reduce((a, s) => a + s.minutes, 0), core = DECK.slides.reduce((a, s) => a + (s.optional ? 0 : s.minutes), 0);
+console.log(`${DECK.slides.length} slides, ${math} formulas, ${questions} questions, ${total} minutes (${core} without the optional slides): ${problems ? problems + ' problem(s)' : 'all good'}`);
+process.exit(problems ? 1 : 0);

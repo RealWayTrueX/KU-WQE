@@ -1,0 +1,325 @@
+/* Deck content, part 2 of 3: slides 7 to 12. */
+
+/* ---------------------------------------------------------------- 7 */
+DECK.slides.push({
+  id: 'conditioning', part: 'convex', vis: 'conditioning', minutes: 2, optional: true,
+  title: 'Narrow valleys make it zig-zag',
+  kicker: 'The condition number sets the speed of gradient descent. Newton does not notice it.',
+  formula: R`\kappa=\frac{\lambda_{\max}(H)}{\lambda_{\min}(H)},\qquad\text{error}_{k+1}\approx\frac{\kappa-1}{\kappa+1}\;\text{error}_k`,
+  exam: 'AI notes Module 02 (section 2.3, elongated ravines), Module 04 (feature-scaling checklist).',
+  say: R`Stretch the valley with the slider. Gradient descent keeps the best step size it is allowed, and still spends its time bouncing between the walls while it creeps along the floor. Newton rescales the valley into a round bowl and arrives in one step. The ratio of the steepest to the flattest curvature is the condition number, and it explains half of what follows: feature scaling, momentum and Adam are all ways of fighting it.`,
+  idea: [
+    [R`On a quadratic bowl the curvatures along the principal axes are the eigenvalues of the Hessian. One step size must serve all of them: it has to be small enough for the steepest direction, which makes it far too small for the flattest one. The ratio \(\kappa=\lambda_{\max}/\lambda_{\min}\) measures this mismatch.`,
+     R`在二次“碗”上，沿各主轴的曲率就是 Hessian 的特征值。一个步长要同时照顾所有方向：对最陡的方向必须足够小，对最平的方向就远远不够。比值 \(\kappa=\lambda_{\max}/\lambda_{\min}\)（条件数）衡量这种不匹配。`],
+    [R`With the best constant step \(\eta=2/(\lambda_{\max}+\lambda_{\min})\), every step multiplies the error by \((\kappa-1)/(\kappa+1)\). For \(\kappa=1\) (circular contours) one step is enough. For \(\kappa=100\) the factor is \(0.98\), and the path zig-zags because the steep direction overshoots at every step.`,
+     R`取最优常数步长 \(\eta=2/(\lambda_{\max}+\lambda_{\min})\) 时，每步误差乘以 \((\kappa-1)/(\kappa+1)\)。\(\kappa=1\)（等高线是圆）一步到位；\(\kappa=100\) 时因子是 0.98，而且陡方向每步都冲过头，所以路径呈锯齿形。`],
+    [R`Three cures appear in the rest of the talk. Rescale the problem: standardizing features makes the contours rounder, which is why gradient-based learners need it. Use curvature: Newton multiplies the gradient by \(H^{-1}\) and removes \(\kappa\) altogether. Approximate curvature cheaply: momentum averages out the zig-zag, and Adam rescales each coordinate separately.`,
+     R`后面会出现三种对策。重新缩放问题：特征标准化让等高线变圆，这就是基于梯度的学习器必须做标准化的原因。利用曲率：牛顿法给梯度乘上 \(H^{-1}\)，彻底消掉 \(\kappa\)。便宜地近似曲率：动量把锯齿平均掉，Adam 对每个坐标单独缩放。`]
+  ],
+  formulas: [
+    [R`\eta^\star=\frac{2}{\lambda_{\max}+\lambda_{\min}},\qquad\rho_{\text{GD}}=\frac{\kappa-1}{\kappa+1}`,
+     R`Best constant step and the resulting contraction factor on a quadratic.`, R`二次函数上的最优常数步长与对应的收缩因子。`],
+    [R`\rho_{\text{momentum}}=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}`,
+     R`With optimally tuned momentum the condition number is replaced by its square root.`, R`动量调到最优时，条件数被换成它的平方根。`]
+  ],
+  example: {
+    title: R`How many steps for six digits when \(\kappa=100\)?`,
+    en: R`Gradient descent contracts by \(99/101\approx0.980\) per step, so reducing the error by \(10^{-6}\) takes \(\ln(10^{-6})/\ln(0.980)\approx691\) steps. With optimal momentum the factor is \(9/11\approx0.818\) and \(69\) steps suffice. Newton's method needs one.`,
+    zh: R`梯度下降每步乘 0.980，误差降到 10⁻⁶ 要约 691 步；最优动量每步乘 0.818，只要约 69 步；牛顿法 1 步。`
+  },
+  traps: [
+    [R`A smaller learning rate does not fix bad conditioning. It removes the zig-zag and makes the crawl along the valley floor even slower.`,
+     R`把学习率调小治不了病态条件：锯齿是没了，但沿谷底的爬行更慢。`],
+    [R`Feature scaling matters for gradient descent, ridge and lasso, SVM, k-NN, k-means and PCA. Unregularized least squares solved in closed form, decision trees and naive Bayes do not care.`,
+     R`需要标准化的：梯度下降、岭/Lasso、SVM、k-NN、k-means、PCA。闭式解的普通最小二乘、决策树、朴素贝叶斯对尺度不敏感。`]
+  ],
+  quiz: [
+    { type: 'num', q: R`A quadratic has Hessian \(\operatorname{diag}(2,\,50)\). With the best constant step, by what factor does gradient descent shrink the error each step? Give two decimals.`, answer: 0.92, tol: 0.006,
+      why: [R`\(\kappa=50/2=25\), so the factor is \((25-1)/(25+1)=24/26\approx0.92\).`, R`\(\kappa=25\)，因子为 \(24/26\approx0.92\)。`] },
+    { type: 'mc', q: R`Which change does not improve the conditioning of the problem gradient descent sees?`,
+      options: ['Standardizing the input features', R`Multiplying the gradient by \(H^{-1}\)`, 'Giving each coordinate its own step size, as Adam does', 'Using a smaller learning rate'], answer: 3,
+      why: [R`A smaller learning rate rescales every direction equally and leaves \(\kappa\) unchanged. The other three reshape the problem so that directions become comparable.`,
+            R`学习率调小是所有方向等比例缩放，\(\kappa\) 不变；另外三种都在改变问题的形状，让各方向可比。`] },
+    { type: 'mc', q: R`In a linear regression, feature \(x_1\) ranges over \([0,1]\) and feature \(x_2\) over \([0,1000]\). What does gradient descent do before the features are standardized?`,
+      options: ['It converges in one step', 'It needs a tiny step size and makes slow progress along one direction', 'It finds a different minimizer than the normal equation', 'It cannot be applied'], answer: 1,
+      why: [R`The curvature along \(w_2\) is about a million times larger than along \(w_1\), so the stable step size is tiny and \(w_1\) barely moves. The minimizer itself is the same; only the path to it is slow.`,
+            R`沿 \(w_2\) 的曲率比沿 \(w_1\) 大约一百万倍，稳定步长极小，\(w_1\) 几乎不动。最小点本身不变，只是走过去很慢。`] }
+  ]
+});
+
+/* ---------------------------------------------------------------- 8 */
+DECK.slides.push({
+  id: 'classics', part: 'convex', vis: 'classics', minutes: 3,
+  title: 'Two classics from convex country',
+  kicker: 'Least squares has a closed-form answer. Logistic regression is just as convex but has none, so it has to walk.',
+  formula: R`\hat\theta=(X^\top X)^{-1}X^\top y\qquad\quad\nabla\mathcal L_{\text{logistic}}=\tfrac1n X^\top(\hat p-y)`,
+  exam: 'AI notes Module 04 (section 4.1, normal equations, ridge and lasso), Module 05 (section 5.1, logistic and softmax gradients).',
+  say: R`Here is a real regression problem. On the left the data and the current line; on the right the loss as a function of intercept and slope. It is a bowl, so there is one answer. The normal equation jumps to it in one move, and gradient descent walks to the same point. Logistic regression has the same kind of bowl, but no formula for its bottom, and that is the moment iterative optimization stops being optional.`,
+  idea: [
+    [R`Least squares. The loss \(\tfrac1n\lVert y-X\theta\rVert^2\) has gradient \(\tfrac2nX^\top(X\theta-y)\) and Hessian \(\tfrac2nX^\top X\succeq0\). Setting the gradient to zero gives the normal equations \(X^\top X\,\theta=X^\top y\): the minimum of a convex quadratic is the solution of a linear system.`,
+     R`最小二乘：损失 \(\tfrac1n\lVert y-X\theta\rVert^2\) 的梯度是 \(\tfrac2nX^\top(X\theta-y)\)，Hessian 是 \(\tfrac2nX^\top X\succeq0\)。令梯度为零得到正规方程 \(X^\top X\theta=X^\top y\)：凸二次函数的最小点就是一个线性方程组的解。`],
+    [R`Closed form or iterations? The normal equation costs about \(O(np^2+p^3)\) for \(n\) examples and \(p\) features. Gradient descent costs \(O(np)\) per pass. With a few hundred features, solve; with millions of features or examples that do not fit in memory, walk.`,
+     R`闭式解还是迭代？正规方程代价约 \(O(np^2+p^3)\)（\(n\) 个样本、\(p\) 个特征），梯度下降每遍 \(O(np)\)。几百个特征就直接解；特征上百万或数据放不进内存，就迭代。`],
+    [R`Ridge and lasso. Ridge adds \(\lambda\lVert\theta\rVert_2^2\): still a quadratic, still closed form, and now strongly convex even when \(X^\top X\) is singular. Lasso adds \(\lambda\lVert\theta\rVert_1\): convex but not differentiable at zero, so it has no closed form and is solved by coordinate descent or proximal steps. That kink is what produces exact zeros.`,
+     R`岭回归与 Lasso：岭回归加 \(\lambda\lVert\theta\rVert_2^2\)，仍是二次、仍有闭式解，而且即使 \(X^\top X\) 奇异也是强凸的。Lasso 加 \(\lambda\lVert\theta\rVert_1\)，凸但在零点不可导，没有闭式解，要用坐标下降或近端方法；正是这个尖点带来了精确的零。`],
+    [R`Logistic regression. The cross-entropy loss is convex in \(w\), so a global minimum is guaranteed. But the stationarity condition \(X^\top(\sigma(Xw)-y)=0\) is nonlinear in \(w\) and has no closed-form solution. We iterate: gradient descent with the gradient on the slide, or Newton's method, whose Hessian is \(\tfrac1nX^\top SX\) with \(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\).`,
+     R`逻辑回归：交叉熵对 \(w\) 是凸的，全局最小有保证；但驻点方程 \(X^\top(\sigma(Xw)-y)=0\) 对 \(w\) 是非线性的，没有闭式解，只能迭代——用幻灯片上的梯度做梯度下降，或用牛顿法（Hessian 为 \(\tfrac1nX^\top SX\)，\(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)）。`]
+  ],
+  formulas: [
+    [R`\hat\theta_{\text{ridge}}=(X^\top X+\lambda I')^{-1}X^\top y`,
+     R`Ridge solution. \(I'\) is the identity with a zero in the intercept position: the intercept is not penalized.`,
+     R`岭回归的解。\(I'\) 是把截距位置置零的单位阵：截距不参与惩罚。`],
+    [R`\frac{\partial\mathcal L_{\text{CE}}}{\partial z_k}=p_k-y_k`,
+     R`Softmax with cross-entropy: the gradient with respect to the logits is prediction minus target. The same expression drives the output layer of every neural classifier.`,
+     R`softmax 配交叉熵：对 logits 的梯度就是“预测减目标”。所有神经网络分类器的输出层用的都是这个式子。`]
+  ],
+  example: {
+    title: 'Normal equation, ridge, and one gradient step',
+    en: R`Data \((x,y)\): \((-2,1),\,(0,2),\,(2,9)\) with an intercept column. Then \(X^\top X=\operatorname{diag}(3,8)\) and \(X^\top y=(12,16)^\top\), so \(\hat\theta=(4,\,2)\). Ridge with \(\lambda=2\) on the slope only gives slope \(16/(8+2)=1.6\) and leaves the intercept at \(4\). Gradient descent on \(\tfrac12\lVert y-X\theta\rVert^2\) from \(\theta=0\) with \(\eta=0.1\): the gradient is \(-X^\top y=(-12,-16)\), so \(\theta_1=(1.2,\,1.6)\).`,
+    zh: R`\(X^\top X=\operatorname{diag}(3,8)\)，\(X^\top y=(12,16)\)，所以 \(\hat\theta=(4,2)\)。只惩罚斜率的岭回归（\(\lambda=2\)）把斜率压到 1.6，截距仍是 4。从零出发走一步梯度下降（\(\eta=0.1\)）到 \((1.2,1.6)\)。`
+  },
+  traps: [
+    [R`Convex does not mean closed form. Logistic regression is the standard example of a convex problem that must be solved iteratively.`,
+     R`凸不等于有闭式解：逻辑回归就是“凸但必须迭代求解”的标准例子。`],
+    [R`Sigmoid output with squared error is non-convex in the weights and its gradient vanishes when the model is confidently wrong. Use cross-entropy.`,
+     R`sigmoid 输出配平方误差对权重是非凸的，而且在“自信地错”时梯度消失；应该用交叉熵。`],
+    [R`\(X^\top X\) is not invertible when features are collinear or when there are more features than examples. Ridge repairs this.`,
+     R`特征共线或特征数多于样本数时 \(X^\top X\) 不可逆；岭回归可以修复。`]
+  ],
+  quiz: [
+    { type: 'mc', q: R`Fit \(y=\theta_0+\theta_1x\) by least squares to the points \((-1,0),\,(0,1),\,(1,4)\). What are \((\theta_0,\theta_1)\)?`,
+      options: [R`\((1,\;2)\)`, R`\((\tfrac53,\;2)\)`, R`\((\tfrac53,\;4)\)`, R`\((1,\;4)\)`], answer: 1,
+      why: [R`\(X^\top X=\operatorname{diag}(3,2)\) and \(X^\top y=(0+1+4,\;0+0+4)=(5,4)\), so \(\theta_0=5/3\) and \(\theta_1=2\).`,
+            R`\(X^\top X=\operatorname{diag}(3,2)\)，\(X^\top y=(5,4)\)，所以 \(\theta_0=5/3,\ \theta_1=2\)。`] },
+    { type: 'mc', q: R`Why is logistic regression trained iteratively?`,
+      options: ['Its loss is non-convex', 'Setting its gradient to zero gives equations with no closed-form solution', 'Its Hessian does not exist', 'The normal equation would overfit'], answer: 1,
+      why: [R`The loss is convex, so iterations do reach the global minimum. They are needed only because \(X^\top(\sigma(Xw)-y)=0\) cannot be solved in closed form.`,
+            R`损失是凸的，所以迭代确实能到全局最小；需要迭代只是因为 \(X^\top(\sigma(Xw)-y)=0\) 解不出闭式。`] },
+    { type: 'mc', q: R`Logistic regression, one example \(x=(1,2)\), \(y=1\), current weights \(w=(0,0)\), \(\eta=0.2\). What is \(w\) after one gradient step?`,
+      options: [R`\((0.1,\;0.2)\)`, R`\((-0.1,\;-0.2)\)`, R`\((0.2,\;0.4)\)`, R`\((0.5,\;1)\)`], answer: 0,
+      why: [R`\(\hat p=\sigma(0)=0.5\), gradient \((\hat p-y)\,x=(-0.5,\,-1)\), so \(w=(0,0)-0.2\,(-0.5,-1)=(0.1,\,0.2)\).`,
+            R`\(\hat p=0.5\)，梯度 \((\hat p-y)x=(-0.5,-1)\)，所以 \(w=(0.1,0.2)\)。`] },
+    { type: 'tf', q: R`True or false: a sigmoid output trained with squared error gives a convex training problem.`, answer: false,
+      why: [R`False. Squared error composed with the sigmoid is not convex in \(w\). Cross-entropy is the loss that pairs with the sigmoid to give a convex problem.`,
+            R`错。平方误差与 sigmoid 复合后对 \(w\) 不是凸的；与 sigmoid 配对得到凸问题的是交叉熵。`] }
+  ]
+});
+
+/* ---------------------------------------------------------------- 9 */
+DECK.slides.push({
+  id: 'kkt', part: 'convex', vis: 'svm', minutes: 3, optional: true,
+  title: 'Constraints become prices',
+  kicker: 'A Lagrange multiplier is the price of a constraint. In the SVM only the points on the margin pay.',
+  formula: R`\min_{w,b}\;\tfrac12\lVert w\rVert^2\quad\text{s.t.}\quad y_i\,(w^\top x_i+b)\ge 1`,
+  credit: 'Karush 1939, Kuhn and Tucker 1951',
+  exam: 'AI notes Module 07 (section 7.1, margin, primal and dual, KKT table, kernels), Module 02 (constrained optimization and linear programming).',
+  say: R`So far nothing stopped us from walking anywhere. Real problems have constraints, and the convex answer is to give each constraint a price. The support vector machine is the cleanest example in the course: maximize the margin subject to every point being on the right side. Click the points. Only the ones touching the margin have a non-zero price, and they alone decide the boundary.`,
+  idea: [
+    [R`The Lagrangian adds each constraint to the objective with a multiplier: \(\mathcal L(x,\lambda)=f(x)+\sum_i\lambda_i\,g_i(x)\) for constraints \(g_i(x)\le0\) and \(\lambda_i\ge0\). Minimizing over \(x\) gives the dual function, which is a lower bound on the optimal value. For convex problems that satisfy a mild condition (Slater's), the best lower bound equals the optimum: strong duality.`,
+     R`拉格朗日函数把每个约束乘上一个乘子加进目标：对约束 \(g_i(x)\le0\)，\(\mathcal L(x,\lambda)=f(x)+\sum_i\lambda_ig_i(x)\)，\(\lambda_i\ge0\)。对 \(x\) 取最小得到对偶函数，它是最优值的下界。满足一个温和条件（Slater 条件）的凸问题，最好的下界就等于最优值，即强对偶。`],
+    [R`The KKT conditions describe the optimum: stationarity of the Lagrangian, feasibility of the primal variables, non-negative multipliers, and complementary slackness \(\lambda_i\,g_i(x)=0\). The last one says a constraint either holds with equality or has price zero. For a convex problem any point that satisfies them is optimal, and under Slater's condition every optimum satisfies them.`,
+     R`KKT 条件刻画最优解：拉格朗日函数的驻点条件、原始可行、乘子非负、互补松弛 \(\lambda_ig_i(x)=0\)。最后一条的意思是：约束要么取等号，要么价格为零。对凸问题，满足这些条件的点一定最优；在 Slater 条件下，最优点也一定满足它们。`],
+    [R`The SVM is a convex quadratic program. Its margin is \(2/\lVert w\rVert\), so maximizing the margin is minimizing \(\tfrac12\lVert w\rVert^2\). Stationarity gives \(w=\sum_i\alpha_iy_ix_i\); complementary slackness gives \(\alpha_i>0\) only for points with \(y_i(w^\top x_i+b)=1\). Those are the support vectors. Every other point can be deleted without moving the boundary.`,
+     R`SVM 是凸二次规划。间隔是 \(2/\lVert w\rVert\)，最大化间隔就是最小化 \(\tfrac12\lVert w\rVert^2\)。驻点条件给出 \(w=\sum_i\alpha_iy_ix_i\)；互补松弛说明只有满足 \(y_i(w^\top x_i+b)=1\) 的点才有 \(\alpha_i>0\)——这些就是支持向量，其余点删掉也不会改变边界。`],
+    [R`Why the dual matters. In the dual problem the data appear only through inner products \(x_i^\top x_j\). Replacing them by a kernel \(K(x_i,x_j)\) fits a nonlinear boundary while the optimization problem stays convex. With slack variables and a penalty \(C\) the same machinery gives the soft-margin SVM, where \(0\le\alpha_i\le C\).`,
+     R`对偶为什么重要：对偶问题里数据只以内积 \(x_i^\top x_j\) 的形式出现，把它换成核函数 \(K(x_i,x_j)\) 就能拟合非线性边界，而优化问题仍然是凸的。加上松弛变量和惩罚系数 \(C\) 就是软间隔 SVM，此时 \(0\le\alpha_i\le C\)。`]
+  ],
+  formulas: [
+    [R`\nabla f(x^\star)+\sum_i\lambda_i\nabla g_i(x^\star)=0,\quad g_i(x^\star)\le0,\quad\lambda_i\ge0,\quad\lambda_i\,g_i(x^\star)=0`,
+     R`The four KKT conditions for inequality constraints.`, R`不等式约束下的四条 KKT 条件。`],
+    [R`\max_{\alpha}\;\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jy_iy_j\,K(x_i,x_j)\quad\text{s.t.}\;\;0\le\alpha_i\le C,\;\;\sum_i\alpha_iy_i=0`,
+     R`Soft-margin SVM dual. Concave objective, linear constraints.`, R`软间隔 SVM 的对偶：目标是凹的，约束是线性的。`],
+    [R`\alpha_i=0:\ \text{outside the margin}\qquad 0<\alpha_i<C:\ \text{on the margin}\qquad\alpha_i=C:\ \text{inside or misclassified}`,
+     R`Reading the multipliers of a soft-margin SVM.`, R`软间隔 SVM 中乘子的含义。`]
+  ],
+  example: {
+    title: 'Complementary slackness in one line',
+    en: R`Minimize \(x^2\) subject to \(x\ge1\), written as \(g(x)=1-x\le0\). The Lagrangian is \(x^2+\lambda(1-x)\). Stationarity gives \(2x=\lambda\); slackness gives \(\lambda(1-x)=0\). If \(\lambda=0\) then \(x=0\), which is infeasible, so the constraint is active: \(x^\star=1\) and \(\lambda^\star=2>0\). Change the constraint to \(x\ge-1\) and the unconstrained minimum \(x=0\) is feasible, so \(\lambda^\star=0\): an inactive constraint costs nothing.`,
+    zh: R`约束 \(x\ge1\) 起作用，所以 \(x^\star=1,\ \lambda^\star=2\)；若约束改成 \(x\ge-1\)，无约束最小点 \(x=0\) 本来就可行，\(\lambda^\star=0\)——不起作用的约束价格为零。`
+  },
+  traps: [
+    [R`Maximizing the margin \(2/\lVert w\rVert\) and minimizing \(\tfrac12\lVert w\rVert^2\) are the same problem. Examiners like to ask for the margin from a given \(w\).`,
+     R`最大化间隔 \(2/\lVert w\rVert\) 与最小化 \(\tfrac12\lVert w\rVert^2\) 是同一个问题；常考“给定 \(w\) 求间隔”。`],
+    [R`Large \(C\) punishes margin violations heavily: narrow margin, low bias, high variance. Small \(C\) does the opposite.`,
+     R`\(C\) 大则重罚越界：间隔窄、偏差低、方差高；\(C\) 小则相反。`]
+  ],
+  quiz: [
+    { type: 'num', q: R`A trained linear SVM has \(w=(3,4)\). What is the width of its margin?`, answer: 0.4, tol: 0.005,
+      why: [R`\(\lVert w\rVert=5\), so the margin is \(2/5=0.4\).`, R`\(\lVert w\rVert=5\)，间隔为 \(2/5=0.4\)。`] },
+    { type: 'mc', q: R`A training point has \(\alpha_i=0\) in the SVM solution. You delete it and retrain. What happens to the decision boundary?`,
+      options: ['It does not change', 'It moves towards the deleted point', 'It moves away from the deleted point', 'It rotates by an unpredictable amount'], answer: 0,
+      why: [R`\(w=\sum_i\alpha_iy_ix_i\) only involves the support vectors. A point with \(\alpha_i=0\) lies outside the margin and contributes nothing.`,
+            R`\(w=\sum_i\alpha_iy_ix_i\) 只含支持向量；\(\alpha_i=0\) 的点在间隔之外，没有任何贡献。`] },
+    { type: 'mc', q: R`Minimize \(x^2+y^2\) subject to \(x+y=2\). What is the optimal point?`,
+      options: [R`\((2,\,0)\)`, R`\((1,\,1)\)`, R`\((0,\,0)\)`, R`\((\sqrt2,\,\sqrt2)\)`], answer: 1,
+      why: [R`Stationarity of \(x^2+y^2+\nu(x+y-2)\) gives \(2x=2y=-\nu\), so \(x=y\); the constraint then gives \(x=y=1\) with optimal value \(2\).`,
+            R`由 \(x^2+y^2+\nu(x+y-2)\) 的驻点条件得 \(x=y\)，代入约束得 \(x=y=1\)，最优值为 2。`] },
+    { type: 'mc', q: R`In a soft-margin SVM a point has \(0<\alpha_i<C\). Where is it?`,
+      options: ['Strictly outside the margin', 'Exactly on the margin boundary', 'Inside the margin but correctly classified', 'Misclassified'], answer: 1,
+      why: [R`A multiplier strictly between \(0\) and \(C\) means zero slack and an active margin constraint: \(y_if(x_i)=1\). Such free support vectors are the ones used to compute \(b\).`,
+            R`乘子严格介于 0 与 \(C\) 之间，说明松弛为零且间隔约束取等号：\(y_if(x_i)=1\)。计算 \(b\) 用的就是这类自由支持向量。`] }
+  ]
+});
+
+/* ---------------------------------------------------------------- 10 */
+DECK.slides.push({
+  id: 'sgd', part: 'scale', vis: 'sgd', minutes: 3,
+  title: 'SGD: do not read all the data before every step',
+  kicker: 'A small random batch gives a noisy but unbiased gradient at a fraction of the cost.',
+  formula: R`\theta_{t+1}=\theta_t-\eta_t\,\frac{1}{|B_t|}\sum_{i\in B_t}\nabla\ell_i(\theta_t)`,
+  credit: 'Robbins and Monro, 1951',
+  exam: 'AI notes Module 06 (gradient descent for neural networks, SGD update in the backprop example), Module 04 (early stopping).',
+  say: R`The loss is an average over the data, so its gradient is too. With a million examples one exact step costs a million gradient evaluations. Stochastic gradient descent estimates the gradient from a handful of examples and steps immediately. Set the batch size to all 200 points: five passes through the data buy five steps. Set it to four: the same five passes buy 250 steps. The path is drunk, but it gets there. This trade is the foundation of deep learning.`,
+  idea: [
+    [R`The objective is a finite sum, \(f(\theta)=\frac1n\sum_i\ell_i(\theta)\). A mini-batch \(B\) drawn at random gives the estimate \(g=\frac{1}{|B|}\sum_{i\in B}\nabla\ell_i\). It is unbiased, \(\mathbb E[g]=\nabla f\), and its variance falls like \(1/|B|\). The cost of a step falls from \(n\) gradient evaluations to \(|B|\).`,
+     R`目标是有限和 \(f(\theta)=\frac1n\sum_i\ell_i(\theta)\)。随机抽一个小批量 \(B\)，得到估计 \(g=\frac1{|B|}\sum_{i\in B}\nabla\ell_i\)。它是无偏的（\(\mathbb E[g]=\nabla f\)），方差按 \(1/|B|\) 下降；每步的代价从 \(n\) 次梯度计算降到 \(|B|\) 次。`],
+    [R`Vocabulary that exams ask for. One iteration is one parameter update. One epoch is one pass over the whole training set, that is \(\lceil n/|B|\rceil\) iterations. Batch gradient descent uses \(|B|=n\); stochastic gradient descent in the strict sense uses \(|B|=1\); everything in between is mini-batch.`,
+     R`考试常问的术语：一次迭代（iteration）是一次参数更新；一个 epoch 是把训练集完整过一遍，即 \(\lceil n/|B|\rceil\) 次迭代。批量梯度下降 \(|B|=n\)，严格意义的随机梯度下降 \(|B|=1\)，介于两者之间的叫小批量。`],
+    [R`The noise has a price. With a constant step size the iterates do not settle; they hover in a region around the minimum whose size grows with \(\eta\) and shrinks with \(|B|\). To converge exactly, the step size must decay: the Robbins–Monro conditions ask for \(\sum_t\eta_t=\infty\) and \(\sum_t\eta_t^2<\infty\), for example \(\eta_t\propto1/t\).`,
+     R`噪声是有代价的：步长不变时迭代点不会停下来，而是在最小点附近徘徊，范围随 \(\eta\) 增大、随 \(|B|\) 减小。要精确收敛，步长必须衰减：Robbins–Monro 条件要求 \(\sum_t\eta_t=\infty\) 且 \(\sum_t\eta_t^2<\infty\)，例如 \(\eta_t\propto1/t\)。`],
+    [R`Rates. Per iteration SGD is slower than gradient descent: \(O(1/\sqrt k)\) for convex problems and \(O(1/k)\) for strongly convex ones. Per unit of computation it is usually far faster, because each iteration is \(n/|B|\) times cheaper. The noise is also useful past the divide: it helps the iterate leave saddle points and narrow minima.`,
+     R`速率：按迭代次数算，SGD 比梯度下降慢——凸问题 \(O(1/\sqrt k)\)，强凸 \(O(1/k)\)；按计算量算通常快得多，因为每次迭代便宜 \(n/|B|\) 倍。过了分水岭，噪声还有用处：帮助迭代点离开鞍点和狭窄的极小点。`]
+  ],
+  formulas: [
+    [R`\mathbb E\big[g_B(\theta)\big]=\nabla f(\theta),\qquad\operatorname{Var}\big[g_B\big]\propto\frac{1}{|B|}`,
+     R`Unbiased, with variance inversely proportional to the batch size.`, R`无偏；方差与批量大小成反比。`],
+    [R`\text{iterations per epoch}=\Big\lceil\frac{n}{|B|}\Big\rceil`, R`Bookkeeping for training runs.`, R`训练过程的计数关系。`],
+    [R`\sum_{t}\eta_t=\infty,\qquad\sum_{t}\eta_t^2<\infty`,
+     R`Robbins–Monro step-size conditions: far enough to reach the minimum, small enough to average out the noise.`,
+     R`Robbins–Monro 步长条件：总步长足以走到最小点，同时小到能把噪声平均掉。`]
+  ],
+  example: {
+    title: 'Counting updates',
+    en: R`A training set of \(n=50{,}000\) images with batch size \(100\) gives \(500\) iterations per epoch. Twenty epochs are \(10{,}000\) parameter updates. Batch gradient descent would have made \(20\) updates with the same number of gradient evaluations.`,
+    zh: R`5 万张图、批量 100：每个 epoch 500 次迭代，20 个 epoch 共 1 万次更新；同样的计算量，批量梯度下降只能更新 20 次。`
+  },
+  traps: [
+    [R`“Stochastic” does not mean the method ignores the gradient. On average each step follows it exactly; only the individual steps are noisy.`,
+     R`“随机”不是说不看梯度：平均而言每一步都精确沿着梯度，只是单步带噪声。`],
+    [R`Shuffle the data every epoch. If the batches are not random, the estimate is biased and the argument above fails.`,
+     R`每个 epoch 都要打乱数据；批次不随机，梯度估计就有偏，上面的论证就不成立。`]
+  ],
+  quiz: [
+    { type: 'num', q: R`A dataset has \(60{,}000\) examples and the batch size is \(128\). How many iterations make one epoch, counting the final smaller batch?`, answer: 469, tol: 0.4,
+      why: [R`\(60000/128=468.75\), so \(469\) iterations: \(468\) full batches and one of \(96\) examples.`, R`\(60000/128=468.75\)，向上取整为 469：468 个满批加一个 96 条的小批。`] },
+    { type: 'mc', q: R`The mini-batch gradient is ____ of the full gradient, and doubling the batch size ____ its variance.`,
+      options: ['a biased estimate; halves', 'an unbiased estimate; halves', 'an unbiased estimate; leaves unchanged', 'a biased estimate; doubles'], answer: 1,
+      why: [R`Averaging \(|B|\) independent unbiased terms keeps the mean and divides the variance by \(|B|\).`, R`对 \(|B|\) 个独立无偏项取平均：均值不变，方差除以 \(|B|\)。`] },
+    { type: 'mc', q: R`With a constant learning rate, what does SGD do on a convex problem after many iterations?`,
+      options: ['It converges exactly to the minimizer', 'It keeps moving inside a region around the minimizer whose size depends on the learning rate', 'It diverges', 'It returns to the starting point'], answer: 1,
+      why: [R`The gradient noise never vanishes, so the iterates fluctuate. A decaying learning rate or iterate averaging removes the fluctuation.`,
+            R`梯度噪声不会消失，所以迭代点一直抖动；让学习率衰减或对迭代点取平均才能消除抖动。`] },
+    { type: 'mc', q: R`Linear model, loss \(\tfrac12(w^\top x-y)^2\), one example \(x=(1,2)\), \(y=3\), \(w=(0,0)\), \(\eta=0.1\). What is \(w\) after one SGD step?`,
+      options: [R`\((0.3,\;0.6)\)`, R`\((-0.3,\;-0.6)\)`, R`\((0.1,\;0.2)\)`, R`\((3,\;6)\)`], answer: 0,
+      why: [R`The gradient is \((w^\top x-y)\,x=(-3)(1,2)=(-3,-6)\), so \(w=(0,0)+0.1\,(3,6)=(0.3,\,0.6)\).`, R`梯度为 \((w^\top x-y)x=(-3,-6)\)，所以 \(w=(0.3,0.6)\)。`] }
+  ]
+});
+
+/* ---------------------------------------------------------------- 11 */
+DECK.slides.push({
+  id: 'momentum', part: 'scale', vis: 'momentum', minutes: 2,
+  title: 'Momentum: give the walker inertia',
+  kicker: 'Averaging past gradients cancels the zig-zag across the valley and builds speed along it.',
+  formula: R`v_{t+1}=\beta\,v_t+\nabla f(\theta_t),\qquad\theta_{t+1}=\theta_t-\eta\,v_{t+1}`,
+  credit: 'Polyak 1964, Nesterov 1983',
+  exam: 'AI notes Module 06 (section 6.2, SGD with momentum).',
+  say: R`Plain gradient descent has no memory, so in a narrow valley it makes the same mistake at every step. Momentum remembers. Gradients that keep flipping sign across the valley cancel; gradients that agree along the valley add up. Raise beta and the red path straightens and speeds up. Raise it too far and the walker overshoots the bottom and has to come back.`,
+  idea: [
+    [R`The heavy-ball method keeps a velocity \(v\) that is an exponentially weighted sum of past gradients. With decay \(\beta\) the velocity remembers roughly the last \(1/(1-\beta)\) gradients: about 10 for \(\beta=0.9\) and about 100 for \(\beta=0.99\).`,
+     R`重球法维护一个速度 \(v\)，它是过去梯度的指数加权和。衰减系数为 \(\beta\) 时，速度大约记住最近 \(1/(1-\beta)\) 个梯度：\(\beta=0.9\) 约 10 个，\(\beta=0.99\) 约 100 个。`],
+    [R`Why it helps. Across a narrow valley successive gradients point in opposite directions and cancel in the average. Along the valley they agree, and a constant gradient \(g\) builds up to a velocity \(g/(1-\beta)\). The flat direction gets an effective step size \(1/(1-\beta)\) times larger without destabilizing the steep one.`,
+     R`为什么有用：横跨狭谷时，相邻两步的梯度方向相反，取平均就抵消了；沿着谷底时方向一致，恒定梯度 \(g\) 会累积成速度 \(g/(1-\beta)\)。于是平坦方向的有效步长放大 \(1/(1-\beta)\) 倍，而陡峭方向不会因此失稳。`],
+    [R`On quadratics, optimally tuned momentum improves the contraction factor from \((\kappa-1)/(\kappa+1)\) to \((\sqrt\kappa-1)/(\sqrt\kappa+1)\). Nesterov's variant evaluates the gradient at the look-ahead point \(\theta_t-\eta\beta v_t\) and achieves the \(O(1/k^2)\) rate, which is the best any first-order method can do on smooth convex functions.`,
+     R`在二次函数上，调到最优的动量把收缩因子从 \((\kappa-1)/(\kappa+1)\) 改进到 \((\sqrt\kappa-1)/(\sqrt\kappa+1)\)。Nesterov 变体在“前瞻点” \(\theta_t-\eta\beta v_t\) 处计算梯度，达到 \(O(1/k^2)\) 的速率——这是一阶方法在光滑凸函数上的最优速率。`],
+    [R`In deep learning, SGD with momentum \(0.9\) was the default optimizer of the convolutional-network era, including AlexNet in 2012 and ResNet in 2015, and it is still a strong baseline in vision.`,
+     R`在深度学习里，动量 0.9 的 SGD 是卷积网络时代的默认优化器（2012 年的 AlexNet、2015 年的 ResNet 都用它），至今仍是视觉任务的强基线。`]
+  ],
+  formulas: [
+    [R`v_\infty=\frac{g}{1-\beta}`, R`Terminal velocity under a constant gradient \(g\).`, R`恒定梯度 \(g\) 下的极限速度。`],
+    [R`\tilde g_t=\nabla f(\theta_t-\eta\beta v_t),\qquad v_{t+1}=\beta v_t+\tilde g_t`,
+     R`Nesterov momentum: look ahead, then correct.`, R`Nesterov 动量：先前瞻，再修正。`],
+    [R`m_t=\beta\,m_{t-1}+(1-\beta)\,g_t`,
+     R`The other common convention, an exponential moving average. It differs from the heavy-ball form only by a rescaling of the learning rate.`,
+     R`另一种常见写法（指数滑动平均），与重球写法只差学习率的一个缩放。`]
+  ],
+  example: {
+    title: 'Terminal velocity',
+    en: R`Let every gradient equal \(1\) and \(\beta=0.9\). The velocity is \(1,\;1.9,\;2.71,\;3.44,\dots\) and tends to \(1/(1-0.9)=10\). On a long, gentle slope momentum ends up taking steps ten times longer than plain gradient descent with the same learning rate.`,
+    zh: R`梯度恒为 1、\(\beta=0.9\) 时，速度依次为 1、1.9、2.71、3.44……趋于 10：在又长又缓的坡上，动量的步子是同学习率下普通梯度下降的十倍。`
+  },
+  traps: [
+    [R`More momentum is not always better. With \(\beta\) close to one the iterate overshoots the minimum and oscillates along the valley before settling.`,
+     R`动量不是越大越好：\(\beta\) 接近 1 时会冲过最小点，沿着山谷来回摆动才慢慢停下。`],
+    [R`Check which convention a question uses before computing: with the factor \((1-\beta)\) or without it.`,
+     R`计算前先看题目用哪种写法：带不带 \((1-\beta)\) 因子。`]
+  ],
+  quiz: [
+    { type: 'num', q: R`Heavy-ball momentum with \(\beta=0.9\), \(\eta=0.1\), \(v_0=0\). The first two gradients are both \(2\). How far has the parameter moved in total after two steps?`, answer: 0.58, tol: 0.006,
+      why: [R`\(v_1=2\), step \(0.2\). \(v_2=0.9\cdot2+2=3.8\), step \(0.38\). Total \(0.58\); plain gradient descent would have moved \(0.4\).`,
+            R`\(v_1=2\)，走 0.2；\(v_2=0.9\times2+2=3.8\)，走 0.38；合计 0.58。普通梯度下降只走 0.4。`] },
+    { type: 'mc', q: R`With \(\beta=0.99\), roughly how many past gradients does the velocity average over?`,
+      options: ['About 1', 'About 10', 'About 100', 'About 1000'], answer: 2,
+      why: [R`The weights decay like \(\beta^k\), whose effective length is \(1/(1-\beta)=100\).`, R`权重按 \(\beta^k\) 衰减，有效长度为 \(1/(1-\beta)=100\)。`] },
+    { type: 'mc', q: R`On a quadratic with \(\kappa=100\), optimally tuned momentum changes the per-step contraction factor from about \(0.98\) to about`,
+      options: [R`\(0.96\)`, R`\(0.82\)`, R`\(0.50\)`, R`\(0.10\)`], answer: 1,
+      why: [R`\((\sqrt{100}-1)/(\sqrt{100}+1)=9/11\approx0.82\). The condition number is effectively replaced by its square root.`, R`\((10-1)/(10+1)=9/11\approx0.82\)：条件数相当于被开了平方。`] }
+  ]
+});
+
+/* ---------------------------------------------------------------- 12 */
+DECK.slides.push({
+  id: 'adam', part: 'scale', vis: 'adam', minutes: 2, optional: true,
+  title: 'Adam: every coordinate gets its own step size',
+  kicker: 'Momentum chooses the direction. A running average of squared gradients sets the scale of each coordinate.',
+  formula: R`\theta_t=\theta_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`,
+  credit: 'AdaGrad 2011, RMSProp 2012, Adam 2014, AdamW 2017',
+  exam: 'AI notes Module 06 (section 6.2, the Adam and AdamW formula box and why AdamW beats Adam with an L2 penalty).',
+  say: R`Momentum fixes the direction, but one learning rate still has to fit every weight. Adaptive methods divide each coordinate's step by the typical size of its own gradient, so steep coordinates take small steps and flat ones take large steps. Make the valley flatter with the slider: gradient descent and momentum slow down, while Adam needs about the same number of steps every time. Now tick the box that rotates the valley and the advantage disappears, because Adam only knows how to rescale along the coordinate axes.`,
+  idea: [
+    [R`Three steps lead to Adam. AdaGrad divides each coordinate's step by the square root of the sum of all its past squared gradients, so frequently updated coordinates slow down. RMSProp replaces the sum by an exponential moving average so the step size does not decay to zero. Adam adds momentum and a bias correction on top of RMSProp.`,
+     R`三步走到 Adam：AdaGrad 把每个坐标的步长除以它历史平方梯度之和的平方根，更新频繁的坐标会慢下来；RMSProp 把“求和”换成指数滑动平均，步长不再衰减到零；Adam 在 RMSProp 上再加动量和偏差修正。`],
+    [R`Bias correction. Both averages start at zero, so the early estimates are too small: \(\mathbb E[m_t]=(1-\beta_1^t)\,\mathbb E[g]\). Dividing by \(1-\beta_1^t\) and \(1-\beta_2^t\) removes the bias. A consequence worth remembering: the first Adam step has size \(\eta\) in every coordinate, whatever the scale of the gradient.`,
+     R`偏差修正：两个滑动平均都从零开始，早期估计偏小：\(\mathbb E[m_t]=(1-\beta_1^t)\mathbb E[g]\)。除以 \(1-\beta_1^t\) 和 \(1-\beta_2^t\) 就消除了偏差。一个值得记住的推论：Adam 的第一步在每个坐标上的大小都是 \(\eta\)，与梯度的量级无关。`],
+    [R`Adam as a cheap preconditioner. Dividing by \(\sqrt{\hat v}\) is a diagonal approximation of what Newton does with \(H^{-1}\): it equalizes the scales of the coordinates. It costs \(O(n)\) memory. It cannot undo a valley that runs diagonally across the coordinates, because a diagonal matrix cannot rotate.`,
+     R`把 Adam 看作便宜的预条件：除以 \(\sqrt{\hat v}\) 相当于对牛顿法 \(H^{-1}\) 的对角近似，把各坐标的尺度拉齐，只需 \(O(n)\) 内存。但它对付不了斜着穿过坐标轴的山谷，因为对角矩阵不能旋转。`],
+    [R`AdamW. Adding an \(L_2\) penalty to the loss puts \(\lambda\theta\) inside the gradient, where it is divided by \(\sqrt{\hat v}\); weights with large gradients are then barely regularized. AdamW applies the decay directly to the weights, outside the adaptive scaling. It is the standard optimizer for Transformers.`,
+     R`AdamW：把 \(L_2\) 惩罚加进损失，\(\lambda\theta\) 就进了梯度、会被 \(\sqrt{\hat v}\) 除，梯度大的权重几乎没被正则化。AdamW 把衰减直接作用在权重上，放在自适应缩放之外；它是 Transformer 的标准优化器。`]
+  ],
+  formulas: [
+    [R`m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2`,
+     R`First and second moment estimates. Defaults: \(\beta_1=0.9\), \(\beta_2=0.999\), \(\epsilon=10^{-8}\).`,
+     R`一阶、二阶矩估计。默认 \(\beta_1=0.9,\ \beta_2=0.999,\ \epsilon=10^{-8}\)。`],
+    [R`\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad\hat v_t=\frac{v_t}{1-\beta_2^t}`, R`Bias correction.`, R`偏差修正。`],
+    [R`\text{AdamW:}\quad\theta_t=(1-\eta\lambda)\,\theta_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`,
+     R`Decoupled weight decay.`, R`解耦的权重衰减。`]
+  ],
+  example: {
+    title: 'The first two Adam steps',
+    en: R`Let \(g_1=4\) and \(g_2=1\) with the default \(\beta\)s. Step 1: \(m_1=0.4\), \(v_1=0.016\); after correction \(\hat m_1=4\), \(\hat v_1=16\), so the step is \(\eta\cdot4/4=\eta\). Step 2: \(m_2=0.9\cdot0.4+0.1=0.46\), \(\hat m_2=0.46/0.19=2.42\); \(v_2=0.016984\), \(\hat v_2=0.016984/0.001999=8.50\); the step is \(\eta\cdot2.42/2.92=0.83\,\eta\).`,
+    zh: R`第一步无论梯度多大，步长都是 \(\eta\)；第二步是 \(0.83\,\eta\)。Adam 的步长由 \(\eta\) 决定，而不是由梯度的量级决定。`
+  },
+  traps: [
+    [R`Adam is not automatically better. With a constant learning rate it hovers around the minimum at a scale set by \(\eta\), so it still needs a schedule, and in some vision tasks SGD with momentum generalizes better.`,
+     R`Adam 并不总是更好：学习率不变时它会在最小点附近以 \(\eta\) 的量级徘徊，所以仍然需要学习率调度；在一些视觉任务上，带动量的 SGD 泛化更好。`],
+    [R`Adam with an \(L_2\) penalty is not AdamW. Only under plain SGD are an \(L_2\) penalty and weight decay the same thing.`,
+     R`Adam 加 \(L_2\) 惩罚不等于 AdamW；只有在普通 SGD 下，\(L_2\) 惩罚和权重衰减才是一回事。`]
+  ],
+  quiz: [
+    { type: 'mc', q: R`Adam with \(\eta=0.001\) and default \(\beta\)s takes its first step with gradient \(g_1=-250\). By how much does the parameter change?`,
+      options: [R`\(+0.001\)`, R`\(+0.25\)`, R`\(+250\)`, R`\(+0.0001\)`], answer: 0,
+      why: [R`After bias correction \(\hat m_1=g_1\) and \(\hat v_1=g_1^2\), so the update is \(-\eta\,g_1/|g_1|=+0.001\). The size of the gradient cancels.`,
+            R`偏差修正后 \(\hat m_1=g_1,\ \hat v_1=g_1^2\)，更新量为 \(-\eta\,g_1/|g_1|=+0.001\)，梯度的大小被约掉了。`] },
+    { type: 'mc', q: R`Why does Adam need bias correction?`,
+      options: ['To keep the learning rate positive', 'Because the moving averages start at zero and are biased towards zero in early steps', 'To make the method invariant to rotations', 'To remove the gradient noise'], answer: 1,
+      why: [R`With \(m_0=v_0=0\), \(m_t\) underestimates the mean gradient by the factor \(1-\beta_1^t\), and similarly for \(v_t\). Dividing by these factors corrects it.`,
+            R`\(m_0=v_0=0\) 时，\(m_t\) 低估平均梯度，差一个因子 \(1-\beta_1^t\)，\(v_t\) 同理；除以这些因子即可修正。`] },
+    { type: 'mc', q: R`How does AdamW differ from Adam with an \(L_2\) penalty added to the loss?`,
+      options: ['It uses a larger learning rate', 'It applies weight decay directly to the weights, outside the adaptive scaling', 'It drops the momentum term', 'It replaces the second moment by the Hessian'], answer: 1,
+      why: [R`In Adam with \(L_2\), the term \(\lambda\theta\) is divided by \(\sqrt{\hat v}\) like the rest of the gradient, so the amount of regularization varies from weight to weight. AdamW decouples the two.`,
+            R`Adam 加 \(L_2\) 时，\(\lambda\theta\) 和梯度一起被 \(\sqrt{\hat v}\) 除，各权重的正则强度不一致；AdamW 把两者解耦。`] },
+    { type: 'mc', q: R`What is the main weakness of AdaGrad in long training runs?`,
+      options: ['It needs the Hessian', 'Its accumulated sum of squared gradients keeps growing, so the step size shrinks towards zero', 'It cannot handle sparse features', 'It has no theoretical guarantee on convex problems'], answer: 1,
+      why: [R`RMSProp and Adam replace the sum by an exponential moving average so that old gradients are forgotten. AdaGrad's strength is in fact sparse features.`,
+            R`RMSProp 和 Adam 把累加换成指数滑动平均，让旧梯度被遗忘。AdaGrad 的强项恰恰是稀疏特征。`] }
+  ]
+});

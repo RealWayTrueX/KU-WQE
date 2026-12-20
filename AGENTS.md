@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-哈利法大学（Khalifa University）CS PhD 书面资格考试（WQE）离线复习笔记静态站点。仓库直接维护发布态单页 HTML（无上游 Markdown；唯一的脚本是 `tools/pdf/` 下的打印版 PDF 生成器），所有 KaTeX、highlight.js 与教材配图均打包在各科 `notes/` 下，打开 `index.html` 或单科 HTML 即可离线阅读。
+哈利法大学（Khalifa University）CS PhD 书面资格考试（WQE）离线复习笔记静态站点。仓库直接维护发布态单页 HTML（无上游 Markdown；脚本只有两个：`tools/pdf/` 下的打印版 PDF 生成器和 `tools/tutorial/` 下的优化串讲生成器），所有 KaTeX、highlight.js 与教材配图均打包在各科 `notes/` 下，打开 `index.html` 或单科 HTML 即可离线阅读。
 
 > **核心痛点与优先目标**：现有笔记由 AI 初稿生成，存在碎句堆砌、机器翻译腔、长段密集、缺直觉铺垫等问题，读起来很累。后续所有修订与重写须在**保证考点准确、英文可直接用于作答**的前提下，优先优化**语言流畅度、理解门槛与视觉可读性**。
 
@@ -23,6 +23,7 @@
 - **大纲精编三模式笔记（`<Short>_WQE_notes.html`）**：严格按官方考纲重构（去冗余、低密度），支持 **`中英对照` / `纯中文` / `纯英文`** 三模式一键切换（含目录与例题同步切换）。
 - **多套模拟试卷 PDF 与精讲（共 13 套）**：每科 2 套 100 分 / 3h 纯英文 LaTeX 模拟卷 PDF（`*_WQE_Mock_Exam.pdf`、`*_WQE_Mock_Exam_Set2.pdf`）+ 1-to-1 配套中文精讲与英文满分答案 HTML（`*_WQE_串讲精讲.html` 含 `#fine-details`、`*_WQE_模拟卷2精讲.html`）；**AI** 额外配备第 3 套 2024–2026 前沿 AI 专题模拟卷（`AI_WQE_Mock_Exam_Set3.pdf` + `AI_WQE_模拟卷3精讲.html`）。
 - **笔记打印版 PDF（`<Short>_WQE_notes_EN.pdf`、`<Short>_WQE_notes_EN-ZH.pdf`）**：由 `tools/pdf/build_pdf.py` 从笔记 HTML 的英文模式生成（A4、例题解答全部展开）。EN-ZH 版以英文为主，难词与关键术语在每个模块首次出现时标注中文，小标题中英并列，文末附词表；词表源文件为 `tools/pdf/glossary_words.tsv` 与 `tools/pdf/glossary_phrases.tsv`。
+- **优化串讲互动幻灯片（`Artificial-Intelligence/AI_Optimization_Tutorial.html`）**：18 页的英文 tutorial《Downhill, from Newton to GPT》，主线是“优化是 AI 的引擎，凸性是分水岭”，从牛顿法、梯度下降、SGD、动量、Adam 讲到反向传播和 GPT 的训练；每页配一个可交互的图，点 “Review and practice” 进入该页的中英复习页（思路、公式、算例、易错点、对应 AI 笔记的模块、讲稿）和练习题。这是**生成文件**，不要直接改：内容在 `tools/tutorial/src/content-*.js`，图在 `visuals-*.js`，改完运行 `python3 tools/tutorial/build.py`（只需 Python 3；KaTeX 取自 AI 笔记自带的那份，字体子集已放在 `tools/tutorial/fonts/`）。
 - **考纲、教材与整理资料**：`WQE-Syllabus-*.pdf`、`textbooks/`、`reference_materials/`。
 
 ## 语言表达与可读性准则（重点）
