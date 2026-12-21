@@ -267,7 +267,7 @@ figcaption{font-size:13px; color:var(--muted); margin-top:5px}
 <h4>1. 进程内存布局、5 状态生命周期与 PCB</h4>
 <ul>
   <li><b>进程（Process）</b>是<b>正在执行的程序</b>（动态实体；磁盘上的程序只是被动实体）。内存分为 4 段：<code>text</code>（只读指令代码）、<code>data</code>（全局/静态变量）、<code>heap</code>（动态 <code>malloc</code> 向上生长）、<code>stack</code>（函数参数、返回地址、局部变量向下生长）。</li>
-  <li><b>PCB（Process Control Block）</b>是内核表示进程的唯一数据结构，必背 6 项核心字段：① <b>Process State</b>；② <b>Program Counter (PC)</b>；③ <b>CPU Registers</b>；④ <b>CPU Scheduling Info</b>（优先级、队列指针）；⑤ <b>Memory-Management Info</b>（Base/Limit、页表指针）；⑥ <b>Accounting &amp; I/O Status Info</b>（PID、CPU 用时、打开文件列表）。</li>
+  <li><b>PCB（Process Control Block）</b>是内核表示进程的唯一数据结构，必背 7 项核心字段：① <b>Process State</b>；② <b>Program Counter (PC)</b>；③ <b>CPU Registers</b>；④ <b>CPU Scheduling Info</b>（优先级、队列指针）；⑤ <b>Memory-Management Info</b>（Base/Limit、页表指针）；⑥ <b>Accounting Info</b>（PID、CPU 用时）；⑦ <b>I/O Status Info</b>（打开文件列表、已分配设备）。</li>
   <li>进程在 <b>Ready Queue</b>（等待 CPU）和各个 <b>Wait / Device Queues</b>（等待 I/O 或事件）间迁移。内核切换进程时执行 <b>Context Switch（上下文切换）</b>：保存旧进程状态到其 PCB → 加载新进程 PCB 状态。</li>
 </ul>
 

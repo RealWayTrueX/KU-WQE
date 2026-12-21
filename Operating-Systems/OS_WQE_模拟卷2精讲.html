@@ -969,7 +969,7 @@ Assume sequential consistency. (i) Formally prove or disprove <em>Mutual Exclusi
     </ol>
     Neither process is inside CS, both wish to enter, yet selection of who enters next is postponed indefinitely (deadlock). Adding Peterson's tie-breaker <code>turn = j</code> is required to break this symmetry.
   </li>
-  <li><b>Bounded Waiting — VIOLATED:</b> In the same interleaving above, once \(P_0\) requests entry it never enters CS (waiting time is unbounded/infinite).</li>
+  <li><b>Bounded Waiting — NOT GUARANTEED:</b> Bounded waiting requires a bound on how many times <em>other</em> processes may enter CS after a process has requested entry. In the interleaving above nobody overtakes \(P_0\), but \(P_0\) still never enters, so no bound on its waiting can be given. The decisive failure is Progress (the deadlock); state that first, then add that bounded waiting cannot be guaranteed either.</li>
 </ul>
 <p><b>(ii) Swapping Line 1 and Line 2 (<code>while (flag[j]); flag[i] = true;</code>):</b></p>
 <p><b>Mutual Exclusion is VIOLATED.</b> Concrete interleaving: (1) \(P_0\) checks <code>while (flag[1])</code>, observes <code>false</code>, and exits the loop; (2) before \(P_0\) executes <code>flag[0] = true</code>, a context switch occurs to \(P_1\); (3) \(P_1\) checks <code>while (flag[0])</code>, also observes <code>false</code>, sets <code>flag[1] = true</code>, and enters CS; (4) \(P_0\) resumes, sets <code>flag[0] = true</code>, and enters CS simultaneously with \(P_1\).</p>

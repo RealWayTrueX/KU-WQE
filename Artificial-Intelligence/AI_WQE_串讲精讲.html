@@ -2779,7 +2779,7 @@ D^*_G(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)}.
     </tr>
     <tr>
       <td><b>决策树 IG 偏差 &amp; Bagging vs. Boosting</b></td>
-      <td>Information Gain 偏向<b>高基数属性</b>（如 StudentID，划分后子集全纯）→ C4.5 改用 <b>Gain Ratio</b> \(=\text{IG}/\text{SplitInfo}\)。<br><b>Bagging / Random Forest</b>：并行自助采样（每次约 \(1-(1-1/n)^n \approx 36.8\%\) 样本作为 <b>OOB</b> 袋外验证集）+ 每次分裂随机抽 \(m\approx\sqrt{p}\) 个特征去相关 → 主降 <b>Variance</b>。<br><b>Boosting（AdaBoost / GBDT）</b>：串行聚焦错分样本 / 拟合负梯度残差 → 主降 <b>Bias</b>（AdaBoost 权重 \(\alpha_t=\frac{1}{2}\ln\frac{1-\varepsilon_t}{\varepsilon_t}\)，要求 \(\varepsilon_t&lt;0.5\)，对标签噪声敏感）。</td>
+      <td>Information Gain 偏向<b>高基数属性</b>（如 StudentID，划分后子集全纯）→ C4.5 改用 <b>Gain Ratio</b> \(=\text{IG}/\text{SplitInfo}\)。<br><b>Bagging / Random Forest</b>：并行自助采样（每棵树约有 \((1-1/n)^n \approx e^{-1} \approx 36.8\%\) 的样本没被抽中，作为 <b>OOB</b> 袋外验证集）+ 每次分裂随机抽 \(m\approx\sqrt{p}\) 个特征去相关 → 主降 <b>Variance</b>。<br><b>Boosting（AdaBoost / GBDT）</b>：串行聚焦错分样本 / 拟合负梯度残差 → 主降 <b>Bias</b>（AdaBoost 权重 \(\alpha_t=\frac{1}{2}\ln\frac{1-\varepsilon_t}{\varepsilon_t}\)，要求 \(\varepsilon_t&lt;0.5\)，对标签噪声敏感）。</td>
       <td><b>Random Forests</b> reduce <b>variance</b> by averaging decorrelated trees trained on bootstrap samples (leaving ~36.8% OOB data); <b>Boosting</b> reduces <b>bias</b> by sequentially fitting weak learners to prior errors/residuals.</td>
     </tr>
     <tr>
@@ -2872,7 +2872,7 @@ D^*_G(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)}.
 
 <div class="subp">
   <div class="q"><b>Q12.</b> What is the optimal GAN discriminator \(D^*(x)\) at Nash equilibrium \(p_g = p_{\text{data}}\), and why does VAE need the reparameterization trick while standard Autoencoders do not?</div>
-  <div class="ans"><b>Answer:</b> \(D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)} = \mathbf{\tfrac{1}{2}}\) everywhere at equilibrium (generator and discriminator can no longer tell real from fake). A standard autoencoder has a deterministic encoder, whereas a VAE samples stochastically \(z \sim \mathcal{N}(\mu,\sigma^2 I)\); rewriting \(z = \mu + \sigma \odot \varepsilon\) with \(\varepsilon \sim \mathcal{N}(0,I)\) moves randomness outside the computation graph so gradients flow into \(\mu\) and \(\sigma\).</div>
+  <div class="ans"><b>Answer:</b> \(D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)} = \mathbf{\tfrac{1}{2}}\) everywhere at equilibrium (the discriminator can no longer tell real from fake). A standard autoencoder has a deterministic encoder, whereas a VAE samples stochastically \(z \sim \mathcal{N}(\mu,\sigma^2 I)\); rewriting \(z = \mu + \sigma \odot \varepsilon\) with \(\varepsilon \sim \mathcal{N}(0,I)\) moves randomness outside the computation graph so gradients flow into \(\mu\) and \(\sigma\).</div>
 </div>
 
 </section>
