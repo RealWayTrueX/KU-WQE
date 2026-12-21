@@ -9,6 +9,10 @@ python3 tools/tutorial/build.py
 
 Only Python 3 is needed. KaTeX is read from `Artificial-Intelligence/notes/assets/katex/`.
 
+The build writes the same file twice: the tutorial itself and `docs/index.html`. GitHub Pages publishes the `docs/`
+folder of `main`, so the project page <https://realwaytruex.github.io/KU-WQE/> is this tutorial and nothing else in the
+repository. Do not edit `docs/` by hand; `node tools/tutorial/check.js` fails if the two copies differ.
+
 ## What to edit
 
 | File | Holds |

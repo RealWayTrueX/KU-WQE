@@ -2,6 +2,7 @@
 """Build the optimization tutorial into one self-contained HTML file.
 
     python3 tools/tutorial/build.py            # writes Artificial-Intelligence/AI_Optimization_Tutorial.html
+                                               # and the same file as docs/index.html (the GitHub Pages site)
     python3 tools/tutorial/build.py --fonts    # also re-subset the text fonts (needs fonttools + brotli and the TTFs)
 
 Sources live in tools/tutorial/src:
@@ -23,6 +24,8 @@ SRC = HERE / 'src'
 FONTS = HERE / 'fonts'
 KATEX = ROOT / 'Artificial-Intelligence' / 'notes' / 'assets' / 'katex'
 OUT = ROOT / 'Artificial-Intelligence' / 'AI_Optimization_Tutorial.html'
+# GitHub Pages serves the docs/ folder of main, so the project page is this one file and nothing else in the repository.
+PAGES = ROOT / 'docs' / 'index.html'
 
 JS_ORDER = ['visuals-core.js', 'content-1.js', 'content-2.js', 'content-3.js', 'visuals-slides.js', 'app.js']
 # KaTeX font families the deck never uses; leaving them out saves about 90 kB.
@@ -109,6 +112,10 @@ def main():
     assert not external, 'the tutorial must not load external resources'
     OUT.write_text(html, encoding='utf-8')
     print(f'wrote {OUT.relative_to(ROOT)}  ({OUT.stat().st_size / 1024:.0f} kB)')
+    PAGES.parent.mkdir(exist_ok=True)
+    PAGES.write_text(html, encoding='utf-8')
+    (PAGES.parent / '.nojekyll').touch()      # plain static file: skip the Jekyll build
+    print(f'wrote {PAGES.relative_to(ROOT)}  (same file, published by GitHub Pages)')
 
 
 if __name__ == '__main__':

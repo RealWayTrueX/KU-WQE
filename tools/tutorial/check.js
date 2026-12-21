@@ -61,6 +61,10 @@ for (const r of DECK.aiMap || []) {
 }
 if (!DECK.aiMap) fail('deck', 'missing aiMap');
 if (new Set(ids).size !== ids.length) fail('deck', 'duplicate slide ids');
+// the GitHub Pages copy (docs/index.html) must be the same build as the tutorial file
+const built = path.join(root, 'Artificial-Intelligence/AI_Optimization_Tutorial.html'), pages = path.join(root, 'docs/index.html');
+if (fs.existsSync(built) && fs.existsSync(pages) && !fs.readFileSync(built).equals(fs.readFileSync(pages)))
+  fail('docs/index.html', 'differs from the built tutorial: run python3 tools/tutorial/build.py');
 const total = DECK.slides.reduce((a, s) => a + s.minutes, 0), core = DECK.slides.reduce((a, s) => a + (s.optional ? 0 : s.minutes), 0);
 console.log(`${DECK.slides.length} slides, ${math} formulas, ${questions} questions, ${total} minutes (${core} without the optional slides): ${problems ? problems + ' problem(s)' : 'all good'}`);
 process.exit(problems ? 1 : 0);
