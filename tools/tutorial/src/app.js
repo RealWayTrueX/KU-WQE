@@ -7,7 +7,7 @@
     set(k, v) { try { localStorage.setItem('ku-wqe-opt-' + k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable; the deck works without it */ } }
   };
   let cur = 0, notesOpen = false, indexOpen = false;
-  let showZh = store.get('zh', true), answers = store.get('answers', {});
+  let showZh = store.get('zh', true), aiOnly = store.get('aiOnly', false), answers = store.get('answers', {});
   const seen = new Set(), resizers = [];
   Anim.instant = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]instant\b/.test(location.search);
 
@@ -76,23 +76,41 @@
   /* ---------------------------------------------------------------- review page */
   const bi = (en, zh, tag) => h('div', { class: 'bi' }, h(tag || 'p', { class: 'en', html: mathify(en) }), zh ? h(tag || 'p', { class: 'zh', lang: 'zh-CN', html: mathify(zh) }) : null);
   const TABLE_TITLE = { divide: 'Who lives where', basin: 'Which method when' };
+  /* Items that are examinable in the AI WQE carry a trailing 'ai' (pairs) or ai: true (objects). */
+  const isAi = x => Array.isArray(x) ? x[x.length - 1] === 'ai' : !!(x && x.ai);
+  const blk = (el, on) => { el.classList.add('blk'); if (on) { el.classList.add('is-ai'); el.title = 'Examinable in the AI WQE'; } return el; };
+  const LEVEL = {
+    core: ['Core AI exam material', 'AI 必考重点', 'core'],
+    part: ['Partly on the AI exam', '部分内容属于 AI 考点', 'partly'],
+    background: ['Background for the AI exam, not examined directly', '背景知识，一般不直接考', 'background']
+  };
 
   function renderNotes() {
     const s = S[cur], body = $('#notes-body');
     $('#notes-title').textContent = s.title;
     $('#notes-where').textContent = `Slide ${cur + 1} of ${N}, ${DECK.parts[s.part].toLowerCase()}`;
     const read = h('article', { class: 'notes-read' });
-    const sec = (title, ...kids) => { read.append(h('section', {}, h('h3', { html: mathify(title) }), ...kids)); };
-    sec('The idea', s.idea.map(p => bi(p[0], p[1])));
-    if (s.formulas && s.formulas.length) sec('Formulas to know', s.formulas.map(f => h('div', { class: 'fx' }, h('div', { class: 'fx-math', html: tex(f[0], true) }), bi(f[1], f[2]))));
-    if (s.table) sec(TABLE_TITLE[s.id] || 'At a glance', h('div', { class: 'tw' }, h('table', { class: 'ledger ledger--notes' },
+    const sec = (title, ...kids) => { const el = h('section', {}, h('h3', { html: mathify(title) }), ...kids); read.append(el); return el; };
+    /* what the AI exam asks about this slide, first */
+    const lv = LEVEL[s.ai.level], only = h('input', { type: 'checkbox' }); only.checked = aiOnly;
+    only.addEventListener('change', () => setAiOnly(only.checked));
+    sec('In the AI exam',
+      h('p', { class: 'ai-level ai-level--' + s.ai.level }, h('i', { class: 'ai-dot' }), lv[0], h('span', { class: 'zh', lang: 'zh-CN' }, lv[1])),
+      h('p', { class: 'exam', html: 'In the AI notes: ' + mathify(s.ai.where) }),
+      h('ul', { class: 'asks' }, s.ai.asks.map(a => h('li', {}, bi(a[0], a[1])))),
+      s.ai.seen ? h('div', { class: 'seen' }, bi('Recalled papers. ' + s.ai.seen[0], s.ai.seen[1])) : null,
+      h('p', { class: 'ai-key' }, h('span', { class: 'ai-tag' }, 'AI'), ' marks what is examinable in the AI WQE. The rest belongs to the talk. ',
+        h('label', { class: 'ctl-check' }, only, h('span', {}, 'Show only the marked items')))).classList.add('sec-ai');
+    sec('The idea', s.idea.map(p => blk(bi(p[0], p[1]), isAi(p))));
+    if (s.formulas && s.formulas.length) sec('Formulas to know', s.formulas.map(f => blk(h('div', { class: 'fx' }, h('div', { class: 'fx-math', html: tex(f[0], true) }), bi(f[1], f[2])), isAi(f))));
+    if (s.table) sec(TABLE_TITLE[s.id] || 'At a glance', blk(h('div', { class: 'tw' }, h('table', { class: 'ledger ledger--notes' },
       h('thead', {}, h('tr', {}, s.table.head.map(c => h('th', {}, c)))),
-      h('tbody', {}, s.table.rows.map(r => h('tr', {}, r.map((c, j) => h(j ? 'td' : 'th', { scope: j ? null : 'row', html: mathify(c) }))))))));
-    if (s.example) sec('Worked example: ' + s.example.title, h('div', { class: 'eg' }, bi(s.example.en, s.example.zh)));
-    if (s.traps && s.traps.length) sec('Watch out', h('ul', { class: 'traps' }, s.traps.map(t => h('li', {}, bi(t[0], t[1])))));
-    sec('In the AI exam', h('p', { class: 'exam', html: s.exam }));
+      h('tbody', {}, s.table.rows.map(r => h('tr', {}, r.map((c, j) => h(j ? 'td' : 'th', { scope: j ? null : 'row', html: mathify(c) }))))))), isAi(s.table)));
+    if (s.example) sec('Worked example: ' + s.example.title, blk(h('div', { class: 'eg' }, bi(s.example.en, s.example.zh)), isAi(s.example)));
+    if (s.traps && s.traps.length) sec('Watch out', h('ul', { class: 'traps' }, s.traps.map(t => blk(h('li', {}, bi(t[0], t[1])), isAi(t)))));
     sec('What to say on this slide', h('p', { class: 'say', html: s.say }), h('p', { class: 'mins' }, `About ${s.minutes} ${s.minutes === 1 ? 'minute' : 'minutes'}` + (s.optional ? '. Skip this slide for the short version of the talk.' : '.')));
-    const quiz = h('aside', { class: 'notes-quiz', 'aria-label': 'Practice questions' }, h('h3', {}, 'Practice'), h('ol', { class: 'qs' }, s.quiz.map((q, k) => question(s, q, k))),
+    read.querySelectorAll('section:not(.sec-ai)').forEach(el => { if (!el.querySelector('.is-ai')) el.classList.add('sec-plain'); });
+    const quiz = h('aside', { class: 'notes-quiz', 'aria-label': 'Practice questions' }, h('h3', {}, 'Practice'), h('ol', { class: 'qs' }, s.quiz.map((q, k) => blk(question(s, q, k), isAi(q)))),
       h('p', { class: 'quiz-foot' }, h('button', { type: 'button', class: 'btn btn--quiet', onclick: () => { delete answers[s.id]; store.set('answers', answers); renderNotes(); } }, 'Clear my answers on this slide')));
     body.replaceChildren(read, quiz);
     $('#notes-prev').disabled = cur === 0; $('#notes-next').disabled = cur === N - 1;
@@ -120,11 +138,14 @@
     } else {
       const opts = q.type === 'tf' ? ['True', 'False'] : q.options, ans = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer;
       const list = h('div', { class: 'q-opts' + (q.type === 'tf' ? ' q-opts--tf' : '') });
+      /* Options are shown in a fixed shuffled order (the same on every visit), unless they form a sequence. */
+      const order = opts.map((_, j) => j);
+      if (q.type === 'mc' && !q.keep) { const r = rng(Array.from(s.id).reduce((a, c) => a * 31 + c.charCodeAt(0), 7 + k * 101)); for (let i = order.length - 1; i > 0; i--) { const j = r.int(i + 1); [order[i], order[j]] = [order[j], order[i]]; } }
       const mark = choice => {
-        Array.from(list.children).forEach((b, j) => { b.disabled = true; b.classList.toggle('is-answer', j === ans); b.classList.toggle('is-miss', j === choice && j !== ans); });
+        Array.from(list.children).forEach(b => { const j = +b.dataset.j; b.disabled = true; b.classList.toggle('is-answer', j === ans); b.classList.toggle('is-miss', j === choice && j !== ans); });
         reveal(choice === ans);
       };
-      opts.forEach((o, j) => list.append(h('button', { type: 'button', class: 'q-opt', html: mathify(o), onclick: () => { record(s, k, j === ans, { choice: j }); mark(j); } })));
+      order.forEach(j => list.append(h('button', { type: 'button', class: 'q-opt', 'data-j': j, html: mathify(opts[j]), onclick: () => { record(s, k, j === ans, { choice: j }); mark(j); } })));
       li.append(list, fb);
       if (saved) mark(saved.choice);
     }
@@ -133,6 +154,7 @@
   function openNotes() { notesOpen = true; notes.hidden = false; document.body.classList.add('is-reading'); renderNotes(); setHash(); $('#notes-close').focus({ preventScroll: true }); }
   function closeNotes(quiet) { notesOpen = false; notes.hidden = true; document.body.classList.remove('is-reading'); if (!quiet) { setHash(); const b = $('.btn--notes'); if (b) b.focus({ preventScroll: true }); resizers.forEach(fn => fn()); } }
   function setZh(on) { showZh = on; document.body.classList.toggle('no-zh', !on); $('#zh-toggle').checked = on; store.set('zh', on); }
+  function setAiOnly(on) { aiOnly = on; notes.classList.toggle('only-ai', on); store.set('aiOnly', on); }
 
   /* ---------------------------------------------------------------- index of slides */
   function openIndex() {
@@ -142,8 +164,20 @@
       const a = answers[s.id] || {}, right = Object.keys(a).filter(j => a[j].right).length;
       grid.append(h('li', {}, h('button', { type: 'button', class: 'ix' + (k === cur ? ' is-here' : ''), onclick: () => { closeIndex(); if (notesOpen) closeNotes(true); show(k); } },
         h('span', { class: 'ix-no' }, String(k + 1)), h('span', { class: 'ix-title' }, s.title),
-        h('span', { class: 'ix-meta' }, h('span', {}, `${s.minutes} min`), s.optional ? h('span', { class: 'ix-opt' }, 'optional') : null, h('span', { class: right === s.quiz.length ? 'ix-done' : '' }, `${right} of ${s.quiz.length} correct`)))));
+        h('span', { class: 'ix-meta' }, h('span', {}, `${s.minutes} min`), s.optional ? h('span', { class: 'ix-opt' }, 'optional') : null, h('span', { class: right === s.quiz.length ? 'ix-done' : '' }, `${right} of ${s.quiz.length} correct`),
+          h('span', { class: 'ix-ai ix-ai--' + s.ai.level }, 'AI exam: ' + LEVEL[s.ai.level][2])))));
     });
+    /* the talk against the 16 topics of the AI syllabus */
+    const M = DECK.aiMap, cnt = k => M.filter(r => r.cover === k).length, WORD = { yes: 'covered', part: 'in part', no: 'not covered' };
+    $('#index-map-lead').textContent = `The talk follows the optimization thread of the AI syllabus. Of its ${M.length - 1} topics and the frontier supplement, ${cnt('yes')} are covered, ${cnt('part')} are covered in part and ${cnt('no')} are not in the talk at all. Naive Bayes, search, and agents and environments carried the most marks in the recalled papers, and none of them is here: study those from the AI notes.`;
+    $('#index-map').replaceChildren(
+      h('thead', {}, h('tr', {}, ['', 'Syllabus topic', 'In this talk', 'In the AI notes', 'In recalled papers'].map(c => h('th', {}, c)))),
+      h('tbody', {}, M.map(r => h('tr', { class: 'map-' + r.cover },
+        h('td', { class: 'num' }, r.n), h('th', { scope: 'row' }, r.topic),
+        h('td', {}, h('span', { class: 'cover cover--' + r.cover }, WORD[r.cover]),
+          r.slides.length ? h('span', { class: 'map-slides' }, r.slides.map(id => { const k = S.findIndex(x => x.id === id); return h('button', { type: 'button', class: 'map-go', title: S[k].title, onclick: () => go(id) }, String(k + 1)); })) : null,
+          r.note ? h('span', { class: 'map-note' }, r.note) : null),
+        h('td', {}, r.study), h('td', {}, r.recalled || '')))));
     $('#index-time').textContent = `The full talk runs about ${total} minutes. Skipping the ${S.filter(s => s.optional).length} optional slides brings it to about ${core}.`;
     $('#index-close').focus({ preventScroll: true });
   }
@@ -190,7 +224,7 @@
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { resizers.forEach(fn => fn()); const f = $('.formula'); if (f) fitFormula(f); }, 120); });
   window.addEventListener('hashchange', () => { const [id, mode] = location.hash.slice(1).split('/'); const k = S.findIndex(s => s.id === id); if (k >= 0 && k !== cur) show(k, { keepHash: true }); if (mode === 'review' && !notesOpen) openNotes(); });
 
-  buildTrail(); setZh(showZh);
+  buildTrail(); setZh(showZh); setAiOnly(aiOnly);
   /* Start on the slide named in the address, or on the one the host page hands back after a reload. */
   const start = saved => {
     const [id0, mode0] = location.hash.slice(1).split('/');

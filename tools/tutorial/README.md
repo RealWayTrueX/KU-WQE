@@ -28,6 +28,24 @@ Conventions in the content files:
 - A slide marked `optional: true` is skipped in the short version of the talk; `minutes` feeds the timing shown in the
   slide index (`G` key).
 - Question types: `mc` (options + index of the answer), `tf` (boolean answer), `num` (numeric answer with a tolerance).
+  Options of an `mc` question are shown in a shuffled order that is the same on every visit; add `keep: true` when the
+  options form a sequence that should stay in order.
+
+### Marking what is on the AI exam
+
+Each slide has an `ai` object, shown first on its review page:
+
+- `level`: `core` (examinable as taught), `part` (partly) or `background`.
+- `where`: the modules and sections of `AI_WQE_notes.html` that cover it.
+- `asks`: what an exam question on this looks like, as `[English, 中文]` pairs.
+- `seen` (optional): where it appeared in the recalled papers under `Artificial-Intelligence/reference_materials/`.
+
+Single items are marked by a trailing `'ai'` in a pair (`[en, zh, 'ai']`, `[tex, en, zh, 'ai']`) or by `ai: true` in an
+object (questions, `example`, `table`). Marked items get an "AI" tag in the margin, and the review page can be filtered
+to show only them. Mark an item only when the AI notes, the official reading list or a recalled paper supports it.
+
+`DECK.aiMap` at the end of `content-3.js` lists the official syllabus topics with the slides that treat each one. It
+feeds the table at the bottom of the slide list (`G` key), including the topics the talk does not cover.
 
 ## Checks after an edit
 

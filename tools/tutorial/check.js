@@ -28,9 +28,15 @@ const pair = (p, where) => { if (!p[0] || !p[1]) fail(where, 'missing English or
 
 DECK.slides.forEach((s, i) => {
   const w = `slide ${i + 1} (${s.id})`;
-  for (const k of ['id', 'part', 'vis', 'minutes', 'title', 'kicker', 'say', 'exam']) if (!s[k]) fail(w, `missing ${k}`);
+  for (const k of ['id', 'part', 'vis', 'minutes', 'title', 'kicker', 'say', 'ai']) if (!s[k]) fail(w, `missing ${k}`);
+  if (s.ai) {
+    if (!['core', 'part', 'background'].includes(s.ai.level)) fail(w, 'ai.level must be core, part or background');
+    scan(s.ai.where, `${w} ai.where`); if (!s.ai.where) fail(w, 'ai.where is empty');
+    if (!(s.ai.asks && s.ai.asks.length)) fail(w, 'ai.asks is empty'); else s.ai.asks.forEach(p => pair(p, `${w} ai.asks`));
+    if (s.ai.seen) pair(s.ai.seen, `${w} ai.seen`);
+  }
   if (!DECK.parts[s.part]) fail(w, `unknown part ${s.part}`);
-  ['title', 'kicker', 'say', 'exam'].forEach(k => scan(s[k], `${w} ${k}`));
+  ['title', 'kicker', 'say'].forEach(k => scan(s[k], `${w} ${k}`));
   if (s.formula) render(s.formula, true, `${w} formula`);
   s.idea.forEach(p => pair(p, `${w} idea`));
   (s.formulas || []).forEach(f => { render(f[0], true, `${w} formulas`); pair([f[1], f[2]], `${w} formula note`); });
@@ -48,6 +54,12 @@ DECK.slides.forEach((s, i) => {
   });
 });
 const ids = DECK.slides.map(s => s.id);
+for (const r of DECK.aiMap || []) {
+  if (!['yes', 'part', 'no'].includes(r.cover)) fail('aiMap ' + r.n, 'cover must be yes, part or no');
+  for (const id of r.slides) if (!ids.includes(id)) fail('aiMap ' + r.n, `unknown slide ${id}`);
+  if ((r.cover === 'no') !== (r.slides.length === 0)) fail('aiMap ' + r.n, 'a topic is "no" exactly when it lists no slides');
+}
+if (!DECK.aiMap) fail('deck', 'missing aiMap');
 if (new Set(ids).size !== ids.length) fail('deck', 'duplicate slide ids');
 const total = DECK.slides.reduce((a, s) => a + s.minutes, 0), core = DECK.slides.reduce((a, s) => a + (s.optional ? 0 : s.minutes), 0);
 console.log(`${DECK.slides.length} slides, ${math} formulas, ${questions} questions, ${total} minutes (${core} without the optional slides): ${problems ? problems + ' problem(s)' : 'all good'}`);

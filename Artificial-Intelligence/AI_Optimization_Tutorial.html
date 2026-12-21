@@ -324,6 +324,50 @@ button { font-family: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { #notes, #index { position: static; } #app { display: none; } }
+
+/* ---------- marks for what is examinable in the AI WQE ---------- */
+.ai-tag, .blk.is-ai::before { font: 600 .72rem/1 var(--sans); color: var(--sheet); background: var(--basin); padding: .2rem .32rem; border-radius: .15rem; letter-spacing: .03em; }
+.blk.is-ai { position: relative; }
+.blk.is-ai::before { content: "AI"; position: absolute; left: -2.5rem; top: .38rem; }
+.fx.blk.is-ai { border-left-color: var(--basin); }
+.fx.blk.is-ai::before, .eg.blk.is-ai::before, .tw.blk.is-ai::before { top: .15rem; }
+.traps .blk.is-ai::before { left: -3.7rem; }
+.q.blk.is-ai::before { top: .25rem; }
+.only-ai .blk:not(.is-ai), .only-ai .sec-plain, .only-ai .quiz-foot { display: none; }
+.ai-level { font-family: var(--sans); font-size: 1.12rem; font-weight: 600; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .7rem; }
+.ai-level .zh { margin-top: 0; font-weight: 400; }
+.ai-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; border: .14rem solid var(--basin); align-self: center; flex: none; }
+.ai-level--core .ai-dot { background: var(--basin); }
+.ai-level--part .ai-dot { background: linear-gradient(to right, var(--basin) 50%, transparent 50%); }
+.ai-level--background .ai-dot { border-color: var(--mute); }
+.sec-ai .exam { margin-top: .5rem; }
+.asks { margin: .8rem 0 0; padding-left: 1.2rem; }
+.asks li + li { margin-top: .55rem; }
+.asks .en, .seen .en { font-size: 1.1rem; line-height: 1.5; }
+.seen { margin-top: .9rem; padding: .7rem 1rem .8rem; background: var(--paper); }
+.ai-key { font-family: var(--sans); font-size: .98rem; margin-top: 1rem; color: var(--mute); display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .45rem; }
+.ai-key .ctl-check { color: var(--ink); font-size: .98rem; margin-left: .6rem; }
+.ix-ai--core { color: var(--basin); font-weight: 600; }
+.index-map { margin: 2.6rem 3rem 0; max-width: 78rem; }
+.index-map h3 { font-size: 1.3rem; font-weight: 600; margin: 0 0 .6rem; padding-top: .9rem; border-top: 1px solid var(--ink); }
+.index-map p { margin: 0 0 1.1rem; font-size: 1.08rem; max-width: 62rem; }
+#index-map td, #index-map th { font-size: .98rem; }
+#index-map td:nth-child(4), #index-map td:nth-child(5) { white-space: nowrap; }
+#index-map .num { color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cover { font-weight: 600; margin-right: .6rem; white-space: nowrap; }
+.cover::before { content: ""; display: inline-block; width: .68rem; height: .68rem; border-radius: 50%; border: .14rem solid var(--basin); margin-right: .45rem; vertical-align: -.03rem; }
+.cover--yes::before { background: var(--basin); }
+.cover--part::before { background: linear-gradient(to right, var(--basin) 50%, transparent 50%); }
+.cover--no { color: var(--mute); font-weight: 400; }
+.cover--no::before { border-color: var(--mute); }
+.map-go { font: 600 .9rem/1 var(--sans); min-width: 1.7rem; padding: .22rem .35rem; margin-right: .25rem; border: 1px solid var(--ink); border-radius: .2rem; background: var(--sheet); cursor: pointer; }
+.map-go:hover { background: var(--ink); color: var(--sheet); }
+.map-note { display: block; margin-top: .3rem; color: var(--mute); }
+.map-no th { font-weight: 400; }
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .blk.is-ai::before, .traps .blk.is-ai::before { position: static; display: inline-block; margin: 0 0 .35rem; }
+  .index-map { margin-left: 1.1rem; margin-right: 1.1rem; }
+}
 </style>
 </head>
 <body>
@@ -367,6 +411,11 @@ button { font-family: inherit; color: inherit; }
   </header>
   <p id="index-time"></p>
   <ol id="index-grid"></ol>
+  <section class="index-map">
+    <h3>How the talk maps onto the AI exam</h3>
+    <p id="index-map-lead"></p>
+    <div class="tw"><table id="index-map" class="ledger ledger--notes"></table></div>
+  </section>
   <p class="keys">Keyboard: the left and right arrows move between slides. R opens and closes the review page. G opens this list. C switches the Chinese notes on and off. F toggles full screen. Esc closes a page.</p>
 </div>
 
@@ -734,13 +783,20 @@ DECK.slides.push({
   id: 'trailhead', part: 'trailhead', vis: 'hero', minutes: 1,
   title: 'Downhill, from Newton to GPT',
   kicker: 'Optimization is the engine of machine learning. Convexity tells you how far to trust it.',
-  exam: 'Background for every module of the AI notes: gradient, Hessian, Taylor expansion.',
+  ai: {
+    level: 'background',
+    where: R`Used throughout: Module 02 section 2.3 (Hessian and stationary points) and Module 07 section 7.1 (positive semidefinite kernel matrices).`,
+    asks: [
+      [R`Classify a stationary point from the signs of the Hessian's eigenvalues.`, R`根据 Hessian 特征值的符号判断驻点类型。`],
+      [R`Decide whether a small symmetric matrix is positive semidefinite, for example a kernel matrix under Mercer's condition.`, R`判断小矩阵是否半正定，例如 Mercer 条件下的核矩阵。`]
+    ]
+  },
   say: R`Every learning algorithm in the AI course is an optimizer in disguise. In this talk we walk one trail, from Newton's method in 1669 to the optimizer that trains GPT, and the landmark we keep checking is convexity. Every red line on these maps is an algorithm walking downhill.`,
   idea: [
     [R`The talk in three sentences. To learn is to minimize a loss. Every algorithm on the trail builds a cheap local model of that loss, steps to where the model says it is lower, and repeats. Convexity is the watershed: on the convex side any downhill path ends at the global minimum; on the other side the answer depends on where you start.`,
      R`整场报告就三句话：学习就是把损失函数降到最小；一路上的每个算法，都是先在当前位置给损失搭一个便宜的局部近似，朝近似说“更低”的地方走一步，然后重复；凸性是分水岭——凸的一侧怎么往下走都到全局最低点，另一侧走到哪取决于从哪出发。`],
     [R`Four tools carry the whole story. The gradient \(\nabla f\) is the vector of partial derivatives; it points in the direction of steepest increase. The Hessian \(H=\nabla^2 f\) is the matrix of second derivatives; it measures curvature. A symmetric matrix is positive semidefinite, \(H\succeq 0\), when \(v^\top H v\ge 0\) for every \(v\), which is the same as all eigenvalues being non-negative. The second-order Taylor expansion ties them together.`,
-     R`全程只用四件工具：梯度 \(\nabla f\)（偏导数组成的向量，指向上升最快的方向）；Hessian 矩阵 \(H\)（二阶导数矩阵，刻画弯曲程度）；半正定 \(H\succeq 0\)（对任意 \(v\) 都有 \(v^\top Hv\ge 0\)，等价于特征值全部非负）；以及把它们串起来的二阶泰勒展开。`],
+     R`全程只用四件工具：梯度 \(\nabla f\)（偏导数组成的向量，指向上升最快的方向）；Hessian 矩阵 \(H\)（二阶导数矩阵，刻画弯曲程度）；半正定 \(H\succeq 0\)（对任意 \(v\) 都有 \(v^\top Hv\ge 0\)，等价于特征值全部非负）；以及把它们串起来的二阶泰勒展开。`, 'ai'],
     [R`How to use this deck. Each slide is one waypoint of the talk. Its review page holds what an examiner could ask about that waypoint: the idea, the formulas, a worked example, common traps and practice questions. The profile along the bottom of the screen is the map of the talk: smooth on the convex side, rugged after the divide.`,
      R`怎么用这份讲稿：每页幻灯片是报告的一个路标；点开“Review and practice”就是这个路标可能被考到的内容——思路、公式、算例、易错点和练习题。屏幕底部的剖面线就是整场报告的地图：凸的一段平滑，过了分水岭就崎岖。`]
   ],
@@ -750,12 +806,12 @@ DECK.slides.push({
      R`二阶泰勒展开。只留前两项得到梯度下降，三项全留得到牛顿法。`],
     [R`\nabla f=\Big(\tfrac{\partial f}{\partial x_1},\dots,\tfrac{\partial f}{\partial x_n}\Big)^{\!\top},\qquad H_{ij}=\frac{\partial^2 f}{\partial x_i\,\partial x_j}`,
      R`The gradient has n entries, the Hessian n squared. That difference in size decides which methods scale.`,
-     R`梯度有 n 个分量，Hessian 有 n² 个。这个规模差别决定了哪些方法能用在大模型上。`],
+     R`梯度有 n 个分量，Hessian 有 n² 个。这个规模差别决定了哪些方法能用在大模型上。`, 'ai'],
     [R`\begin{pmatrix}a&b\\ b&c\end{pmatrix}\succeq 0\iff a\ge 0,\;\; c\ge 0,\;\; ac-b^2\ge 0`,
      R`A quick test for 2 by 2 symmetric matrices. With strict inequalities the matrix is positive definite.`,
-     R`2×2 对称矩阵的快速判别；不等号全部取严格时为正定。`]
+     R`2×2 对称矩阵的快速判别；不等号全部取严格时为正定。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'Gradient, Hessian and a definiteness check',
     en: R`Take \(f(x,y)=x^2+3xy+4y^2\). Then \(\nabla f=(2x+3y,\;3x+8y)\) and \(H=\begin{pmatrix}2&3\\3&8\end{pmatrix}\). Because \(2>0\) and \(\det H=16-9=7>0\), \(H\) is positive definite. The function is a bowl with a single minimum at the origin.`,
     zh: R`\(H\) 的左上角元素为正、行列式为正，所以正定：这是一个只有一个最低点的碗。`
@@ -765,10 +821,10 @@ DECK.slides.push({
      R`梯度指向上坡；所有下降方法走的都是负梯度方向，或者对它做了变换后的方向。`]
   ],
   quiz: [
-    { type: 'mc', q: R`For \(f(x,y)=x^2+3xy+4y^2\), what is \(\nabla f\) at \((1,-1)\)?`,
+    { ai: true, type: 'mc', q: R`For \(f(x,y)=x^2+3xy+4y^2\), what is \(\nabla f\) at \((1,-1)\)?`,
       options: [R`\((-1,\,-5)\)`, R`\((5,\,11)\)`, R`\((-1,\,5)\)`, R`\((2,\,8)\)`], answer: 0,
       why: [R`\(\nabla f=(2x+3y,\;3x+8y)=(2-3,\;3-8)=(-1,-5)\).`, R`代入即可：\((2-3,\;3-8)\)。`] },
-    { type: 'mc', q: R`Which matrix is not positive semidefinite?`,
+    { ai: true, type: 'mc', q: R`Which matrix is not positive semidefinite?`,
       options: [R`\(\begin{pmatrix}2&1\\1&2\end{pmatrix}\)`, R`\(\begin{pmatrix}1&2\\2&1\end{pmatrix}\)`, R`\(\begin{pmatrix}1&1\\1&1\end{pmatrix}\)`, R`\(\begin{pmatrix}3&0\\0&0\end{pmatrix}\)`], answer: 1,
       why: [R`Its determinant is \(1-4=-3<0\), so the eigenvalues are \(3\) and \(-1\). A function with this Hessian curves up in one direction and down in another: a saddle.`,
             R`行列式 \(1-4=-3<0\)，特征值是 3 和 −1：一个方向向上弯、一个方向向下弯，是鞍点。`] }
@@ -781,29 +837,40 @@ DECK.slides.push({
   title: 'Every learner is an optimizer',
   kicker: 'Choose a model and a loss. Training is the search for the parameters that make the loss smallest.',
   formula: R`\hat\theta=\arg\min_{\theta}\;\frac1n\sum_{i=1}^{n}\ell\big(f_\theta(x_i),\,y_i\big)+\lambda\,R(\theta)`,
-  exam: 'AI notes Module 04 (OLS, ridge, MLE and MAP), Module 05 (logistic and softmax), Module 07 (SVM), Module 08 (k-means).',
+  ai: {
+    level: 'core',
+    where: R`Module 04 section 4.1 (OLS, ridge, lasso, MLE and MAP), Module 05 section 5.1 (logistic and softmax), Module 07 section 7.1 (hinge loss), Module 08 section 8.1 (K-means objective), Module 06 section 6.2 (knowledge distillation), Module 09 section 9.4 (GAN).`,
+    asks: [
+      [R`Write the objective that a named method minimizes: OLS, ridge, lasso, cross-entropy, hinge loss, K-means.`, R`写出指定方法最小化的目标函数：OLS、岭回归、Lasso、交叉熵、合页损失、K-means。`],
+      [R`Explain why Gaussian noise leads to squared error, and why a Gaussian or Laplace prior leads to ridge or lasso (MLE versus MAP).`, R`解释为什么高斯噪声对应平方误差，高斯/拉普拉斯先验对应岭回归/Lasso（MLE 与 MAP）。`],
+      [R`Define in two sentences: knowledge distillation, GAN.`, R`用两句话定义：知识蒸馏、GAN。`]
+    ],
+    seen: [R`2023 spring asked for definitions of knowledge distillation and GAN.`, R`2023 春季回忆卷考过知识蒸馏和 GAN 的定义。`]
+  },
   say: R`Linear regression, logistic regression, the SVM, k-means, a neural network and GPT look like six different topics. Written down, each one is a function to minimize. Once you see that, the course collapses into two questions: what is the loss, and how do we walk down it?`,
   idea: [
     [R`Empirical risk minimization has three ingredients: a model \(f_\theta\), a loss \(\ell\) that scores one prediction, and a regularizer \(R\) that penalizes complexity. Training means solving the minimization problem on the slide. The algorithms of the AI course differ in what they plug into these three slots, not in the recipe.`,
      R`经验风险最小化只有三样东西：模型 \(f_\theta\)、给单次预测打分的损失 \(\ell\)、惩罚复杂度的正则项 \(R\)。训练就是求解幻灯片上的最小化问题。AI 课里各种算法的区别只在往这三个位置填什么，配方是同一个。`],
     [R`The losses are not arbitrary. Squared error is the negative log-likelihood under Gaussian noise. Cross-entropy is the negative log-likelihood of a Bernoulli or categorical model. A regularizer is a prior: an \(L_2\) penalty is a Gaussian prior and an \(L_1\) penalty is a Laplace prior, which turns maximum likelihood into MAP estimation.`,
-     R`损失函数不是随便选的：平方误差是高斯噪声下的负对数似然；交叉熵是伯努利/多项分布的负对数似然；正则项对应先验——\(L_2\) 是高斯先验，\(L_1\) 是拉普拉斯先验，于是最大似然就变成了 MAP 估计。`],
+     R`损失函数不是随便选的：平方误差是高斯噪声下的负对数似然；交叉熵是伯努利/多项分布的负对数似然；正则项对应先验——\(L_2\) 是高斯先验，\(L_1\) 是拉普拉斯先验，于是最大似然就变成了 MAP 估计。`, 'ai'],
     [R`Honest exceptions. k-nearest neighbours stores the data and optimizes nothing at training time. A decision tree is grown by greedy search, one split at a time, so no global objective is minimized exactly. Naive Bayes is fitted by counting, which is the closed-form solution of a maximum-likelihood problem.`,
-     R`几个要说清楚的例外：k 近邻只是把数据存下来，训练时什么都不优化；决策树是一次一个划分的贪心搜索，并没有精确地最小化某个全局目标；朴素贝叶斯靠计数，其实是最大似然问题的闭式解。`]
+     R`几个要说清楚的例外：k 近邻只是把数据存下来，训练时什么都不优化；决策树是一次一个划分的贪心搜索，并没有精确地最小化某个全局目标；朴素贝叶斯靠计数，其实是最大似然问题的闭式解。`],
+    [R`Two definitions that examiners like, seen through the same lens. Knowledge distillation trains a small student network to minimize a loss with two parts: cross-entropy to the true labels, and the divergence between its softened output distribution and that of a large teacher. A GAN is the instructive exception: generator and discriminator optimize one value function in opposite directions, \(\min_G\max_D V(D,G)\), so training looks for a saddle point of a game and not for the minimum of a function.`,
+     R`两个常考的定义，也可以用同一个视角来看。知识蒸馏：让小的学生网络最小化由两部分组成的损失——对真实标签的交叉熵，以及它与大教师网络“软化”后的输出分布之间的散度。GAN 则是个有启发性的例外：生成器和判别器朝相反方向优化同一个价值函数 \(\min_G\max_D V(D,G)\)，训练找的是博弈的鞍点，而不是某个函数的最小值。`, 'ai']
   ],
   formulas: [
     [R`J_{\text{OLS}}(\theta)=\tfrac1n\lVert y-X\theta\rVert_2^2,\qquad J_{\text{ridge}}=\lVert y-X\theta\rVert_2^2+\lambda\lVert\theta\rVert_2^2`,
-     R`Linear regression and ridge.`, R`线性回归与岭回归。`],
+     R`Linear regression and ridge.`, R`线性回归与岭回归。`, 'ai'],
     [R`\mathcal L_{\text{BCE}}(w)=-\tfrac1n\sum_i\big[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\big],\quad \hat p_i=\sigma(w^\top x_i)`,
      R`Logistic regression. The same cross-entropy, with a softmax, trains neural classifiers and GPT.`,
-     R`逻辑回归。同一个交叉熵配上 softmax，就是神经网络分类器和 GPT 的训练目标。`],
+     R`逻辑回归。同一个交叉熵配上 softmax，就是神经网络分类器和 GPT 的训练目标。`, 'ai'],
     [R`\min_{w,b}\;\tfrac12\lVert w\rVert_2^2+C\sum_i\max\!\big(0,\;1-y_i(w^\top x_i+b)\big)`,
-     R`Soft-margin SVM written as an unconstrained hinge-loss problem.`, R`软间隔 SVM 的无约束合页损失形式。`],
+     R`Soft-margin SVM written as an unconstrained hinge-loss problem.`, R`软间隔 SVM 的无约束合页损失形式。`, 'ai'],
     [R`J_{k\text{-means}}=\sum_{k=1}^{K}\sum_{x_i\in C_k}\lVert x_i-\mu_k\rVert_2^2`,
      R`k-means minimizes within-cluster squared distance over both the assignments and the centroids.`,
-     R`k-means 同时对“归属”和“质心”最小化簇内平方距离。`]
+     R`k-means 同时对“归属”和“质心”最小化簇内平方距离。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'Why squared error? A two-line derivation',
     en: R`Assume \(y_i=\theta^\top x_i+\varepsilon_i\) with \(\varepsilon_i\sim\mathcal N(0,\sigma^2)\). Then \(-\ln P(\mathcal D\mid\theta)=\frac{1}{2\sigma^2}\sum_i(y_i-\theta^\top x_i)^2+\text{const}\), so maximizing likelihood is minimizing squared error. Add a prior \(\theta_j\sim\mathcal N(0,\tau^2)\) and the extra term \(\frac{1}{2\tau^2}\lVert\theta\rVert^2\) appears: ridge regression with \(\lambda=\sigma^2/\tau^2\).`,
     zh: R`高斯噪声假设下，最大似然等价于最小化平方误差；再加一个高斯先验，就多出 \(L_2\) 惩罚项，正好是岭回归，\(\lambda=\sigma^2/\tau^2\)。`
@@ -815,11 +882,11 @@ DECK.slides.push({
      R`训练损失更低不是目的，目的是新数据上的误差低，所以正则项和早停本身就是优化问题的一部分。`]
   ],
   quiz: [
-    { type: 'mc', q: R`Minimizing squared error is maximum-likelihood estimation under which noise model?`,
+    { ai: true, type: 'mc', q: R`Minimizing squared error is maximum-likelihood estimation under which noise model?`,
       options: ['Gaussian noise with constant variance', 'Laplace noise', 'Uniform noise', 'Bernoulli noise'], answer: 0,
       why: [R`The Gaussian log-density is a negative squared distance plus a constant. Laplace noise would give absolute error instead.`,
             R`高斯密度取对数就是负的平方距离加常数；若是拉普拉斯噪声，得到的是绝对值误差。`] },
-    { type: 'mc', q: R`Which learner performs no optimization at training time?`,
+    { ai: true, type: 'mc', q: R`Which learner performs no optimization at training time?`,
       options: ['Logistic regression', 'Support vector machine', 'k-nearest neighbours', 'k-means'], answer: 2,
       why: [R`k-NN is a lazy learner: training just stores the examples, and all the work happens at prediction time.`,
             R`k 近邻是“懒惰学习”：训练只是把样本存起来，计算都发生在预测时。`] },
@@ -835,21 +902,29 @@ DECK.slides.push({
   id: 'divide', part: 'trailhead', vis: 'divide', minutes: 3,
   title: 'Convexity is the watershed',
   kicker: 'On the convex side every downhill path reaches the same lowest point. Past the divide, where you finish depends on where you start.',
-  exam: 'AI notes Module 02 (section 2.3, convex optimization and saddle points), Module 05 (convex BCE), Module 08 (k-means reaches a local minimum).',
+  ai: {
+    level: 'part',
+    where: R`Module 02 section 2.3 (convex optimization: every local minimum is global), Module 05 section 5.1 (convex cross-entropy), Module 08 section 8.1 (K-means reaches a local minimum; hard versus soft clustering).`,
+    asks: [
+      [R`Say which methods have a guaranteed global optimum (OLS, logistic regression, SVM) and which only reach a local one (K-means, EM, neural networks).`, R`说出哪些方法有全局最优保证（OLS、逻辑回归、SVM），哪些只能到局部最优（K-means、EM、神经网络）。`],
+      [R`Run one iteration of K-means by hand and explain why the result depends on the initial centroids.`, R`手算一轮 K-means，并解释结果为什么依赖初始质心。`]
+    ],
+    seen: [R`2023 spring: one iteration of K-means from given centroids, the limitations of K-means, and names of soft clustering algorithms.`, R`2023 春季回忆卷：给定初始质心做一轮 K-means、K-means 的局限、软聚类算法的名称。`]
+  },
   say: R`A tempting slogan is that all of AI is convex optimization. It is not, and the difference is the most useful line on the map. Linear regression, logistic regression and the SVM live on the convex side, where the answer is guaranteed. Neural networks and GPT live on the other side. Click the map on both sides and watch where the paths end.`,
   idea: [
     [R`All of machine learning is optimization, but only part of it is convex optimization. Rockafellar put it this way in 1993: the great divide in optimization is not between linear and nonlinear problems, it is between convex and non-convex ones.`,
      R`机器学习全是优化，但只有一部分是凸优化。Rockafellar 在 1993 年的说法是：优化里真正的分水岭不在线性与非线性之间，而在凸与非凸之间。`],
     [R`On the convex side you get guarantees. Every local minimum is global, the result does not depend on the starting point, algorithms come with convergence rates, and duality lets you certify how close you are. Least squares, ridge, lasso, logistic and softmax regression, and the SVM all live here.`,
-     R`凸的一侧有保证：局部最小就是全局最小，结果与起点无关，算法有收敛速率，还能用对偶来验证离最优有多近。最小二乘、岭回归、Lasso、逻辑/softmax 回归、SVM 都在这一侧。`],
+     R`凸的一侧有保证：局部最小就是全局最小，结果与起点无关，算法有收敛速率，还能用对偶来验证离最优有多近。最小二乘、岭回归、Lasso、逻辑/softmax 回归、SVM 都在这一侧。`, 'ai'],
     [R`Past the divide the guarantees go, but the tools stay. Neural networks, GPT, k-means and Gaussian mixtures are non-convex: the outcome depends on initialization, step size and noise, and theory only promises a stationary point. In practice we still walk downhill with the same gradient methods.`,
-     R`过了分水岭，保证没了，工具还在。神经网络、GPT、k-means、高斯混合都是非凸的：结果取决于初始化、步长和噪声，理论上只保证到达驻点；但实践中用的仍然是同一套梯度方法。`],
+     R`过了分水岭，保证没了，工具还在。神经网络、GPT、k-means、高斯混合都是非凸的：结果取决于初始化、步长和噪声，理论上只保证到达驻点；但实践中用的仍然是同一套梯度方法。`, 'ai'],
     [R`A third territory has no gradient at all. When states are discrete, as in 8-queens, the travelling salesman or exam timetabling, we use local search: hill climbing, random restarts, simulated annealing, genetic algorithms. Simulated annealing is not a convex-optimization method; it was invented because the landscape has traps.`,
-     R`还有第三块地盘根本没有梯度：状态是离散的（八皇后、旅行商、排考表），只能用局部搜索——爬山、随机重启、模拟退火、遗传算法。模拟退火不是凸优化方法，它恰恰是为“有陷阱的地形”发明的。`],
+     R`还有第三块地盘根本没有梯度：状态是离散的（八皇后、旅行商、排考表），只能用局部搜索——爬山、随机重启、模拟退火、遗传算法。模拟退火不是凸优化方法，它恰恰是为“有陷阱的地形”发明的。`, 'ai'],
     [R`Fine print. Non-convex does not always mean hard: PCA is a non-convex problem as written, yet an eigendecomposition solves it exactly. Convex does not always mean easy: a convex problem with a billion variables still needs a method that scales.`,
      R`补充说明：非凸不一定难——PCA 写出来是非凸问题，但特征分解能精确求解；凸也不一定容易——十亿个变量的凸问题照样需要能扩展的算法。`]
   ],
-  table: {
+  table: { ai: true,
     head: ['Method', 'Territory', 'Why'],
     rows: [
       ['Least squares, ridge', 'Convex', R`Hessian \(X^\top X\succeq 0\); closed form exists`],
@@ -864,21 +939,25 @@ DECK.slides.push({
   },
   traps: [
     [R`“It converges” is not “it finds the global optimum”. k-means and EM decrease their objective at every step and therefore converge, but only to a local optimum that depends on the initial centroids.`,
-     R`“收敛”不等于“找到全局最优”。k-means 和 EM 每步都让目标不增，所以一定收敛，但只是收敛到依赖初始质心的局部最优。`],
+     R`“收敛”不等于“找到全局最优”。k-means 和 EM 每步都让目标不增，所以一定收敛，但只是收敛到依赖初始质心的局部最优。`, 'ai'],
     [R`A convex loss does not make the training problem convex. Cross-entropy is convex in the model's output; it is convex in the parameters only when the output is linear in them.`,
-     R`损失函数是凸的，不代表训练问题是凸的。交叉熵对模型输出是凸的；只有当输出对参数是线性时，它对参数才是凸的。`]
+     R`损失函数是凸的，不代表训练问题是凸的。交叉熵对模型输出是凸的；只有当输出对参数是线性时，它对参数才是凸的。`, 'ai']
   ],
   quiz: [
-    { type: 'mc', q: R`Which training problem is convex?`,
+    { ai: true, type: 'mc', q: R`Which training problem is convex?`,
       options: ['k-means clustering', R`Logistic regression with an \(L_2\) penalty`, 'A two-layer ReLU network', 'A Gaussian mixture fitted by EM'], answer: 1,
       why: [R`The logistic loss is convex in \(w\) and adding \(\lambda\lVert w\rVert^2\) keeps it convex, in fact strictly convex. The other three have multiple local optima.`,
             R`逻辑损失对 \(w\) 是凸的，加上 \(\lambda\lVert w\rVert^2\) 仍然凸（而且严格凸）；其余三个都有多个局部最优。`] },
-    { type: 'tf', q: R`True or false: simulated annealing is a convex-optimization algorithm.`, answer: false,
+    { ai: true, type: 'tf', q: R`True or false: simulated annealing is a convex-optimization algorithm.`, answer: false,
       why: [R`False. It is a stochastic local search designed for non-convex or discrete landscapes. On a convex problem plain descent already reaches the global minimum, so annealing has nothing to add.`,
             R`错。它是为非凸或离散地形设计的随机局部搜索；凸问题上普通的下降法就能到全局最小，用不着退火。`] },
-    { type: 'tf', q: R`True or false: k-means always converges, therefore it always returns the clustering with the smallest within-cluster sum of squares.`, answer: false,
+    { ai: true, type: 'tf', q: R`True or false: k-means always converges, therefore it always returns the clustering with the smallest within-cluster sum of squares.`, answer: false,
       why: [R`False. The objective never increases, so the algorithm stops, but at a local minimum. This is why k-means++ initialization and several restarts are standard.`,
-            R`错。目标函数单调不增所以会停，但停在局部最小；因此才要用 k-means++ 初始化并多次重启。`] }
+            R`错。目标函数单调不增所以会停，但停在局部最小；因此才要用 k-means++ 初始化并多次重启。`] },
+    { type: 'mc', ai: true, q: R`K-means with \(K=2\). Points: \(A(1,1)\), \(B(2,1)\), \(E(3,1)\), \(C(4,3)\), \(D(5,4)\). Initial centroids: \(\mu_1=(1,1)\), \(\mu_2=(5,4)\). After one iteration (assign, then update), what are the centroids?`,
+      options: [R`\(\mu_1=(1.5,\,1),\ \mu_2=(4,\,2.67)\)`, R`\(\mu_1=(2,1),\ \mu_2=(4.5,\,3.5)\)`, R`\(\mu_1=(2,1),\ \mu_2=(5,4)\)`, R`\(\mu_1=(3,2),\ \mu_2=(3,2)\)`], answer: 1,
+      why: [R`\(E\) is at squared distance \(4\) from \(\mu_1\) and \(13\) from \(\mu_2\), so the clusters are \(\{A,B,E\}\) and \(\{C,D\}\), with means \((2,1)\) and \((4.5,3.5)\). The objective falls from \(7\) to \(3\). Neither step can raise it, which is why K-means always converges, though only to a local minimum.`,
+            R`\(E\) 到 \(\mu_1\) 的平方距离是 4，到 \(\mu_2\) 是 13，所以两个簇是 \(\{A,B,E\}\) 和 \(\{C,D\}\)，均值分别为 \((2,1)\) 和 \((4.5,3.5)\)。目标函数从 7 降到 3。两步都不会让它上升，所以 K-means 一定收敛——但只收敛到局部最小。`] }
   ]
 });
 
@@ -888,7 +967,14 @@ DECK.slides.push({
   title: 'One valley, no traps',
   kicker: 'A function is convex when every chord lies on or above its graph. Then every local minimum is the global minimum.',
   formula: R`f\big(\theta x+(1-\theta)y\big)\;\le\;\theta f(x)+(1-\theta)f(y),\qquad \theta\in[0,1]`,
-  exam: 'AI notes Module 02 (section 2.3), Module 04 (strictly convex squared loss), Module 05 (convex BCE, non-convex MSE with sigmoid).',
+  ai: {
+    level: 'part',
+    where: R`Module 02 section 2.3 and Module 05 section 5.1 (cross-entropy is convex; squared error on a sigmoid output is not).`,
+    asks: [
+      [R`State what convexity buys: every local minimum is a global minimum.`, R`说出凸性的好处：局部最小即全局最小。`],
+      [R`Explain why logistic regression is trained with cross-entropy and not with squared error.`, R`解释逻辑回归为什么用交叉熵而不用平方误差。`]
+    ]
+  },
   say: R`Drag the two points. If the straight line between them never dips below the curve, wherever you put them, the function is convex. That one picture gives the property we care about: a convex function has no traps. If a small step cannot take you lower, nothing can.`,
   idea: [
     [R`A set is convex if the segment between any two of its points stays inside it. A function is convex if its domain is convex and the chord between any two points of its graph lies on or above the graph. A function \(f\) is concave when \(-f\) is convex.`,
@@ -896,7 +982,7 @@ DECK.slides.push({
     [R`For differentiable functions there are three equivalent tests. The chord test is the definition. The tangent test says every tangent plane lies below the graph. The curvature test says the Hessian is positive semidefinite everywhere. In exams the curvature test is usually the fastest.`,
      R`可微函数有三个等价判别：弦判别（定义）；切线判别（任一点的切平面都在图像下方）；曲率判别（Hessian 处处半正定）。考试里通常曲率判别最快。`],
     [R`Why local means global. Suppose \(x\) is a local minimum but some \(y\) has \(f(y)<f(x)\). Points on the segment from \(x\) towards \(y\) have value at most \(\theta f(y)+(1-\theta)f(x)<f(x)\), and they come arbitrarily close to \(x\). That contradicts local minimality.`,
-     R`为什么局部即全局：假设 \(x\) 是局部最小但存在 \(f(y)<f(x)\)。从 \(x\) 到 \(y\) 的线段上，函数值不超过 \(\theta f(y)+(1-\theta)f(x)<f(x)\)，而这些点可以任意接近 \(x\)，与局部最小矛盾。`],
+     R`为什么局部即全局：假设 \(x\) 是局部最小但存在 \(f(y)<f(x)\)。从 \(x\) 到 \(y\) 的线段上，函数值不超过 \(\theta f(y)+(1-\theta)f(x)<f(x)\)，而这些点可以任意接近 \(x\)，与局部最小矛盾。`, 'ai'],
     [R`Convexity is preserved by three operations: non-negative weighted sums, composition with an affine map, and pointwise maximum. That is enough to prove the classics convex. Squared error is the squared norm of an affine function, the logistic loss is a softplus of an affine function, the hinge loss is a maximum of affine functions, and adding \(\lambda\lVert w\rVert^2\) keeps all of them convex.`,
      R`三种运算保持凸性：非负加权求和、与仿射映射复合、逐点取最大。这足以证明经典模型都是凸的：平方误差是仿射函数的范数平方，逻辑损失是仿射函数的 softplus，合页损失是仿射函数取最大，再加 \(\lambda\lVert w\rVert^2\) 仍然凸。`],
     [R`Two stronger versions matter for speed. Strict convexity gives a unique minimizer. Strong convexity, \(\nabla^2 f\succeq\mu I\) with \(\mu>0\), means the bowl is never flatter than a parabola, and that is what buys linear convergence for gradient descent. Ridge regularization makes least squares strongly convex.`,
@@ -912,18 +998,18 @@ DECK.slides.push({
      R`A convex optimization problem: \(f_0\) and every \(f_i\) convex, equality constraints affine. The feasible set is then convex.`,
      R`凸优化问题的标准形式：目标和各不等式约束函数是凸的，等式约束是仿射的；此时可行域是凸集。`]
   ],
-  example: {
+  example: { ai: true,
     title: 'The logistic loss is convex',
     en: R`For one example write the loss as \(\ell(z)=\ln(1+e^{-z})\) with \(z=y\,w^\top x\) and \(y\in\{-1,+1\}\). Then \(\ell'(z)=-\sigma(-z)\) and \(\ell''(z)=\sigma(z)\,\sigma(-z)>0\), so \(\ell\) is convex in \(z\). Since \(z\) is linear in \(w\), the loss is convex in \(w\), and a sum over examples stays convex. Replace the loss by squared error on \(\sigma(w^\top x)\) and this argument fails: that problem is non-convex.`,
     zh: R`单样本损失 \(\ell(z)=\ln(1+e^{-z})\) 的二阶导 \(\sigma(z)\sigma(-z)>0\)，对 \(z\) 是凸的；\(z\) 对 \(w\) 是线性的，所以对 \(w\) 凸，求和后仍凸。若换成对 \(\sigma(w^\top x)\) 用平方误差，这个论证就不成立——那是非凸问题。`
   },
   traps: [
     [R`Always ask: convex in which variable? A neural network's loss is convex in the network's output, but not in its weights.`,
-     R`永远先问“对哪个变量凸”：神经网络的损失对网络输出是凸的，对权重不是。`],
+     R`永远先问“对哪个变量凸”：神经网络的损失对网络输出是凸的，对权重不是。`, 'ai'],
     [R`\(x^3\) is not convex on the whole real line, only for \(x\ge 0\). \(\ln x\) is concave; \(-\ln x\) is convex.`,
      R`\(x^3\) 在整个实轴上不凸（只在 \(x\ge 0\) 上凸）；\(\ln x\) 是凹的，\(-\ln x\) 才是凸的。`],
     [R`“Convex clusters” in k-means refers to convex sets of points. It says nothing about the k-means objective, which is non-convex.`,
-     R`k-means 里说的“凸的簇”指点集是凸集，和 k-means 的目标函数（非凸）是两回事。`]
+     R`k-means 里说的“凸的簇”指点集是凸集，和 k-means 的目标函数（非凸）是两回事。`, 'ai']
   ],
   quiz: [
     { type: 'mc', q: R`Which function is not convex on all of \(\mathbb R\)?`,
@@ -934,7 +1020,7 @@ DECK.slides.push({
       options: [R`all real \(a\)`, R`\(|a|\le 2\)`, R`\(|a|\le 1\)`, R`\(a\ge 0\)`], answer: 1,
       why: [R`The Hessian is \(\begin{pmatrix}2&a\\a&2\end{pmatrix}\). It is positive semidefinite exactly when \(4-a^2\ge 0\).`,
             R`Hessian 为 \(\begin{pmatrix}2&a\\a&2\end{pmatrix}\)，半正定当且仅当 \(4-a^2\ge 0\)。`] },
-    { type: 'tf', q: R`True or false: if \(f\) is convex and differentiable and \(\nabla f(x^\star)=0\), then \(x^\star\) is a global minimizer.`, answer: true,
+    { ai: true, type: 'tf', q: R`True or false: if \(f\) is convex and differentiable and \(\nabla f(x^\star)=0\), then \(x^\star\) is a global minimizer.`, answer: true,
       why: [R`True. The first-order condition gives \(f(y)\ge f(x^\star)+0\) for every \(y\). Without convexity the same point could be a saddle or a local maximum.`,
             R`对。一阶条件给出对任意 \(y\) 有 \(f(y)\ge f(x^\star)\)。没有凸性时，同样的点可能是鞍点或局部极大。`] }
   ]
@@ -947,27 +1033,35 @@ DECK.slides.push({
   kicker: 'Use slope and curvature. Near the minimum the number of correct digits doubles at every step.',
   formula: R`x_{k+1}=x_k-H(x_k)^{-1}\,\nabla f(x_k)`,
   credit: 'Newton 1669, Raphson 1690',
-  exam: 'AI notes Module 02 (section 2.3, Newton–Raphson update and its cost), Module 05 (logistic regression solved by Newton–Raphson).',
+  ai: {
+    level: 'core',
+    where: R`Module 02 section 2.3 (Newton–Raphson update, its cost, saddle points) and Module 05 section 5.1 (logistic regression solved by gradient descent or Newton–Raphson).`,
+    asks: [
+      [R`Write the Newton–Raphson update and apply one step to a given function.`, R`写出 Newton–Raphson 更新式，并对给定函数走一步。`],
+      [R`Explain why it is impractical for neural networks: \(O(n^2)\) memory for the Hessian and \(O(n^3)\) time per step.`, R`解释它为什么不适合神经网络：Hessian 要 \(O(n^2)\) 内存，每步 \(O(n^3)\) 时间。`],
+      [R`State that it solves a quadratic in one step, and that without safeguards it can converge to a saddle point.`, R`指出它一步解出二次函数；不加保护时可能收敛到鞍点。`]
+    ]
+  },
   say: R`The oldest method on the trail is also the most ambitious. At each point Newton replaces the function by the parabola with the same slope and the same curvature, and jumps straight to the bottom of that parabola. Step through it and watch the error column: 2, then 0.4, then 0.03, then 0.0001. Then switch the function and see how the same method flies off when it starts too far away.`,
   idea: [
     [R`Newton's method minimizes the second-order Taylor model exactly. Setting the gradient of \(f(x)+\nabla f^\top d+\tfrac12 d^\top H d\) to zero gives \(H d=-\nabla f\), hence the update on the slide. In one dimension it reads \(x_{k+1}=x_k-f'(x_k)/f''(x_k)\). It is the Newton–Raphson root finder applied to the equation \(\nabla f(x)=0\).`,
-     R`牛顿法精确地最小化二阶泰勒近似：对 \(f(x)+\nabla f^\top d+\tfrac12 d^\top Hd\) 求梯度并令其为零，得 \(Hd=-\nabla f\)，即幻灯片上的更新式。一维时就是 \(x_{k+1}=x_k-f'(x_k)/f''(x_k)\)，也就是把 Newton–Raphson 求根法用在方程 \(\nabla f(x)=0\) 上。`],
+     R`牛顿法精确地最小化二阶泰勒近似：对 \(f(x)+\nabla f^\top d+\tfrac12 d^\top Hd\) 求梯度并令其为零，得 \(Hd=-\nabla f\)，即幻灯片上的更新式。一维时就是 \(x_{k+1}=x_k-f'(x_k)/f''(x_k)\)，也就是把 Newton–Raphson 求根法用在方程 \(\nabla f(x)=0\) 上。`, 'ai'],
     [R`What you gain. On a strictly convex quadratic the model is exact, so one step reaches the minimum from anywhere. Near the minimum of a smooth, strongly convex function the convergence is quadratic: the error is roughly squared at each step. Newton is also unaffected by a linear change of variables, so narrow valleys do not slow it down.`,
-     R`好处：对严格凸的二次函数，近似就是函数本身，从任何地方一步到位；对光滑强凸函数，在最小点附近二次收敛——每步误差大约平方一次。牛顿法对变量的线性变换不敏感，所以狭长山谷拖不慢它。`],
+     R`好处：对严格凸的二次函数，近似就是函数本身，从任何地方一步到位；对光滑强凸函数，在最小点附近二次收敛——每步误差大约平方一次。牛顿法对变量的线性变换不敏感，所以狭长山谷拖不慢它。`, 'ai'],
     [R`What it costs. With \(n\) parameters the Hessian has \(n^2\) entries and solving the linear system costs \(O(n^3)\). For a model with a hundred million weights that is out of the question. This single fact is why deep learning is built on first-order methods.`,
-     R`代价：\(n\) 个参数时 Hessian 有 \(n^2\) 个元素，解线性方程组要 \(O(n^3)\)。对上亿权重的模型完全不可行——这一点就是深度学习建立在一阶方法之上的原因。`],
+     R`代价：\(n\) 个参数时 Hessian 有 \(n^2\) 个元素，解线性方程组要 \(O(n^3)\)。对上亿权重的模型完全不可行——这一点就是深度学习建立在一阶方法之上的原因。`, 'ai'],
     [R`Where it breaks. Far from the minimum the parabola can be a poor model and the full step overshoots, so practical versions shorten it with a line search (damped Newton). On a non-convex function the Hessian may not be positive definite; then the parabola has no bottom and the step can head for a saddle point or a maximum.`,
-     R`会出问题的地方：离最小点远时抛物线近似很差，整步会冲过头，实用版本用线搜索缩短步长（阻尼牛顿法）。非凸函数上 Hessian 可能不正定，抛物线没有“底”，这一步可能奔向鞍点甚至极大点。`],
+     R`会出问题的地方：离最小点远时抛物线近似很差，整步会冲过头，实用版本用线搜索缩短步长（阻尼牛顿法）。非凸函数上 Hessian 可能不正定，抛物线没有“底”，这一步可能奔向鞍点甚至极大点。`, 'ai'],
     [R`The family. Quasi-Newton methods such as BFGS and L-BFGS build an approximation of \(H^{-1}\) from successive gradients and keep most of the speed at a fraction of the cost. For logistic regression Newton's method is known as iteratively reweighted least squares.`,
      R`同族方法：拟牛顿法（BFGS、L-BFGS）用相邻两步的梯度差来近似 \(H^{-1}\)，花很小代价保住大部分速度。逻辑回归上的牛顿法又叫迭代重加权最小二乘（IRLS）。`]
   ],
   formulas: [
-    [R`x_{k+1}=x_k-\frac{f'(x_k)}{f''(x_k)}`, R`One-dimensional form.`, R`一维形式。`],
+    [R`x_{k+1}=x_k-\frac{f'(x_k)}{f''(x_k)}`, R`One-dimensional form.`, R`一维形式。`, 'ai'],
     [R`\lVert x_{k+1}-x^\star\rVert\;\le\;c\,\lVert x_k-x^\star\rVert^{2}`,
      R`Quadratic convergence, valid once the iterate is close enough to a minimum with positive definite Hessian.`,
      R`二次收敛：只要迭代点足够接近 Hessian 正定的最小点就成立。`],
     [R`\text{memory }O(n^2),\qquad\text{time per step }O(n^3)`,
-     R`The price of curvature. Gradient descent needs \(O(n)\) for both.`, R`用曲率的代价；梯度下降两项都只要 \(O(n)\)。`]
+     R`The price of curvature. Gradient descent needs \(O(n)\) for both.`, R`用曲率的代价；梯度下降两项都只要 \(O(n)\)。`, 'ai']
   ],
   example: {
     title: R`Five Newton steps on \(f(x)=\tfrac12x^2+e^{-x}\)`,
@@ -978,17 +1072,17 @@ DECK.slides.push({
     [R`Quadratic convergence needs curvature at the minimum. For \(f(x)=x^4\) the update is \(x_{k+1}=\tfrac23x_k\): only linear, because \(f''(0)=0\).`,
      R`二次收敛要求最小点处有曲率。对 \(f(x)=x^4\)，更新是 \(x_{k+1}=\tfrac23x_k\)，只有线性收敛，因为 \(f''(0)=0\)。`],
     [R`Newton's method looks for a point where the gradient is zero. It does not know the difference between a minimum, a maximum and a saddle.`,
-     R`牛顿法找的是“梯度为零的点”，它分不清最小点、最大点和鞍点。`]
+     R`牛顿法找的是“梯度为零的点”，它分不清最小点、最大点和鞍点。`, 'ai']
   ],
   quiz: [
-    { type: 'num', q: R`Apply one Newton step to \(f(x)=e^{x}-2x\) starting from \(x_0=0\). What is \(x_1\)?`, answer: 1, tol: 0.01,
+    { ai: true, type: 'num', q: R`Apply one Newton step to \(f(x)=e^{x}-2x\) starting from \(x_0=0\). What is \(x_1\)?`, answer: 1, tol: 0.01,
       why: [R`\(f'(0)=1-2=-1\) and \(f''(0)=1\), so \(x_1=0-(-1)/1=1\). The true minimizer is \(\ln 2\approx0.693\); the next step gives \(0.736\).`,
             R`\(f'(0)=-1,\ f''(0)=1\)，所以 \(x_1=1\)。真正的最小点是 \(\ln2\approx0.693\)，再走一步到 0.736。`] },
-    { type: 'mc', q: R`How many Newton steps does it take to minimize a strictly convex quadratic in \(n\) variables?`,
+    { ai: true, type: 'mc', q: R`How many Newton steps does it take to minimize a strictly convex quadratic in \(n\) variables?`,
       options: ['One', R`\(n\)`, R`about \(\log n\)`, 'It depends on the condition number'], answer: 0,
       why: [R`The second-order model is the function itself, so its minimizer is the answer. Gradient descent, in contrast, depends on the condition number.`,
             R`二阶近似就是函数本身，一步到最小点。梯度下降则受条件数影响。`] },
-    { type: 'mc', q: R`What is the main reason Newton's method is not used to train deep networks?`,
+    { ai: true, type: 'mc', q: R`What is the main reason Newton's method is not used to train deep networks?`,
       options: ['It needs a convex loss to be defined', R`The Hessian has \(n^2\) entries and the solve costs \(O(n^3)\)`, 'It converges more slowly than gradient descent', 'It cannot use automatic differentiation'], answer: 1,
       why: [R`With \(n=10^8\) weights the Hessian would have \(10^{16}\) entries. Saddle points and noisy mini-batch curvature are further obstacles, but cost is the decisive one.`,
             R`\(n=10^8\) 个权重时 Hessian 有 \(10^{16}\) 个元素。鞍点和小批量曲率的噪声也是障碍，但决定性的是计算代价。`] },
@@ -1005,7 +1099,14 @@ DECK.slides.push({
   kicker: 'Forget curvature and follow the slope. The step size is the one knob, and it decides everything.',
   formula: R`x_{k+1}=x_k-\eta\,\nabla f(x_k)`,
   credit: 'Cauchy, 1847',
-  exam: 'AI notes Module 02 (section 2.3, step size and line search), Module 06 (neural networks trained by gradient descent).',
+  ai: {
+    level: 'core',
+    where: R`Module 02 section 2.3 (gradient ascent and descent, step size, line search, empirical gradient) and Module 06 (networks trained by gradient descent).`,
+    asks: [
+      [R`Apply one or two gradient steps to a given function with a given step size.`, R`对给定函数、给定步长做一两步梯度下降。`],
+      [R`Explain what goes wrong when the step size is too small or too large, and what a line search does.`, R`解释步长过小、过大各有什么问题，线搜索是做什么的。`]
+    ]
+  },
   say: R`If curvature is too expensive, drop it. Gradient descent keeps only the slope and takes a step of length eta against it. Move the slider: a small step crawls, a good step glides in, and once eta times the largest curvature passes two, the path bounces out of the valley. Every optimizer later in this talk is a refinement of this one line.`,
   idea: [
     [R`Gradient descent minimizes the first-order Taylor model plus a penalty for moving far: \(x_{k+1}=\arg\min_x\; f(x_k)+\nabla f(x_k)^\top(x-x_k)+\frac{1}{2\eta}\lVert x-x_k\rVert^2\). Compare with Newton: the unknown Hessian is replaced by the crude guess \(\frac1\eta I\). Cheap, and wrong in exactly the way the next slide shows.`,
@@ -1015,7 +1116,9 @@ DECK.slides.push({
     [R`How fast. For a convex, \(L\)-smooth function the gap to the optimum shrinks like \(1/k\). If the function is also \(\mu\)-strongly convex, the distance to the minimizer shrinks by a constant factor \(1-\mu/L\) per step, which is called linear convergence.`,
      R`速度：对凸且 \(L\)-光滑的函数，与最优值的差距按 \(1/k\) 缩小；若还是 \(\mu\)-强凸，则到最小点的距离每步乘以常数因子 \(1-\mu/L\)，称为线性收敛。`],
     [R`Choosing \(\eta\) in practice. A constant found by trial, a backtracking (Armijo) line search that halves the step until the loss decreases enough, or a schedule that changes \(\eta\) over time. Each step costs one gradient, \(O(n)\) memory and no matrix, which is why the method scales to billions of parameters.`,
-     R`实际怎么选 \(\eta\)：试出来的常数；回溯（Armijo）线搜索——不断减半直到损失下降足够；或者随时间变化的学习率调度。每步只算一次梯度、\(O(n)\) 内存、不需要矩阵，所以能扩展到几十亿参数。`]
+     R`实际怎么选 \(\eta\)：试出来的常数；回溯（Armijo）线搜索——不断减半直到损失下降足够；或者随时间变化的学习率调度。每步只算一次梯度、\(O(n)\) 内存、不需要矩阵，所以能扩展到几十亿参数。`, 'ai'],
+    [R`When there is no formula for the gradient, AIMA gives two fallbacks for continuous state spaces. Discretize each coordinate with a step \(\delta\), which yields \(2n\) neighbours and turns the problem back into hill climbing; or estimate an empirical gradient from finite differences. The same update with a plus sign, \(x\leftarrow x+\alpha\nabla f\), is gradient ascent for maximization.`,
+     R`没有梯度公式时，AIMA 给了两条退路：把每个坐标按步长 \(\delta\) 离散化，得到 \(2n\) 个邻居，问题就退回爬山法；或者用有限差分估计“经验梯度”。另外，同一个更新式取加号 \(x\leftarrow x+\alpha\nabla f\)，就是用于最大化的梯度上升。`, 'ai']
   ],
   formulas: [
     [R`f(x_k)-f^\star\;\le\;\frac{L\,\lVert x_0-x^\star\rVert^2}{2k}\qquad(\eta=1/L,\ f\text{ convex})`,
@@ -1025,7 +1128,7 @@ DECK.slides.push({
     [R`0<\eta<\frac{2}{L}`, R`Stability range of a constant step on a quadratic whose largest curvature is \(L\).`,
      R`最大曲率为 \(L\) 的二次函数上，常数步长的稳定范围。`]
   ],
-  example: {
+  example: { ai: true,
     title: R`Three step sizes on \(f(x)=x^2\)`,
     en: R`The gradient is \(2x\), so \(x_{k+1}=(1-2\eta)x_k\) and \(L=2\). With \(\eta=0.25\) the factor is \(0.5\): from \(4\) we get \(2,\,1,\,0.5\). With \(\eta=1=2/L\) the factor is \(-1\): the iterate jumps between \(4\) and \(-4\) forever. With \(\eta=1.1\) the factor is \(-1.2\) and the iterates grow without bound.`,
     zh: R`\(\eta=0.25\)：每步减半，稳定收敛；\(\eta=1=2/L\)：在 4 和 −4 之间来回跳；\(\eta=1.1\)：越跳越远，发散。`
@@ -1034,17 +1137,17 @@ DECK.slides.push({
     [R`The negative gradient is the steepest direction here, not the direction of the minimum. In a narrow valley it points across the valley.`,
      R`负梯度只是“当前位置最陡的方向”，不是“指向最小点的方向”；在狭长山谷里它指向对面的谷壁。`],
     [R`Gradient descent needs features on comparable scales. Unscaled features stretch the contours and force a tiny step size.`,
-     R`梯度下降要求各特征尺度相近；不做标准化，等高线被拉长，步长只能取得很小。`]
+     R`梯度下降要求各特征尺度相近；不做标准化，等高线被拉长，步长只能取得很小。`, 'ai']
   ],
   quiz: [
-    { type: 'mc', q: R`\(f(x,y)=x^2+2y^2\), start at \((2,1)\), \(\eta=0.25\). Where are you after one gradient step?`,
+    { ai: true, type: 'mc', q: R`\(f(x,y)=x^2+2y^2\), start at \((2,1)\), \(\eta=0.25\). Where are you after one gradient step?`,
       options: [R`\((1,\,0)\)`, R`\((1.5,\,0.5)\)`, R`\((0,\,0)\)`, R`\((1,\,0.5)\)`], answer: 0,
       why: [R`\(\nabla f=(2x,\,4y)=(4,4)\), so the new point is \((2-1,\;1-1)=(1,0)\).`, R`\(\nabla f=(4,4)\)，新点为 \((2-1,\,1-1)\)。`] },
-    { type: 'mc', q: R`For \(f(x)=3x^2\), which constant step sizes make gradient descent converge?`,
+    { keep: true, type: 'mc', q: R`For \(f(x)=3x^2\), which constant step sizes make gradient descent converge?`,
       options: [R`\(\eta<\tfrac16\)`, R`\(\eta<\tfrac13\)`, R`\(\eta<\tfrac12\)`, R`\(\eta<1\)`], answer: 1,
       why: [R`\(x_{k+1}=(1-6\eta)x_k\) converges when \(|1-6\eta|<1\), that is \(0<\eta<\tfrac13=2/L\) with \(L=6\).`,
             R`\(x_{k+1}=(1-6\eta)x_k\)，收敛需要 \(|1-6\eta|<1\)，即 \(0<\eta<\tfrac13=2/L\)。`] },
-    { type: 'mc', q: R`On a smooth convex function that is not strongly convex, gradient descent with \(\eta=1/L\) has an error after \(k\) steps of order`,
+    { keep: true, type: 'mc', q: R`On a smooth convex function that is not strongly convex, gradient descent with \(\eta=1/L\) has an error after \(k\) steps of order`,
       options: [R`\(1/\sqrt k\)`, R`\(1/k\)`, R`\(1/k^2\)`, R`\(\rho^k\) with \(\rho<1\)`], answer: 1,
       why: [R`\(1/k\). Nesterov's accelerated method improves this to \(1/k^2\); a geometric rate \(\rho^k\) needs strong convexity; \(1/\sqrt k\) is the rate of stochastic gradient descent.`,
             R`是 \(1/k\)。Nesterov 加速可到 \(1/k^2\)；几何速率 \(\rho^k\) 需要强凸；\(1/\sqrt k\) 是随机梯度下降的速率。`] },
@@ -1062,7 +1165,13 @@ DECK.slides.push({
   title: 'Narrow valleys make it zig-zag',
   kicker: 'The condition number sets the speed of gradient descent. Newton does not notice it.',
   formula: R`\kappa=\frac{\lambda_{\max}(H)}{\lambda_{\min}(H)},\qquad\text{error}_{k+1}\approx\frac{\kappa-1}{\kappa+1}\;\text{error}_k`,
-  exam: 'AI notes Module 02 (section 2.3, elongated ravines), Module 04 (feature-scaling checklist).',
+  ai: {
+    level: 'part',
+    where: R`Module 02 section 2.3 (elongated ravines) and Module 04 section 4.1 (feature-scaling checklist).`,
+    asks: [
+      [R`List which learners need standardized features and which do not.`, R`列出哪些学习器需要特征标准化，哪些不需要。`]
+    ]
+  },
   say: R`Stretch the valley with the slider. Gradient descent keeps the best step size it is allowed, and still spends its time bouncing between the walls while it creeps along the floor. Newton rescales the valley into a round bowl and arrives in one step. The ratio of the steepest to the flattest curvature is the condition number, and it explains half of what follows: feature scaling, momentum and Adam are all ways of fighting it.`,
   idea: [
     [R`On a quadratic bowl the curvatures along the principal axes are the eigenvalues of the Hessian. One step size must serve all of them: it has to be small enough for the steepest direction, which makes it far too small for the flattest one. The ratio \(\kappa=\lambda_{\max}/\lambda_{\min}\) measures this mismatch.`,
@@ -1070,7 +1179,7 @@ DECK.slides.push({
     [R`With the best constant step \(\eta=2/(\lambda_{\max}+\lambda_{\min})\), every step multiplies the error by \((\kappa-1)/(\kappa+1)\). For \(\kappa=1\) (circular contours) one step is enough. For \(\kappa=100\) the factor is \(0.98\), and the path zig-zags because the steep direction overshoots at every step.`,
      R`取最优常数步长 \(\eta=2/(\lambda_{\max}+\lambda_{\min})\) 时，每步误差乘以 \((\kappa-1)/(\kappa+1)\)。\(\kappa=1\)（等高线是圆）一步到位；\(\kappa=100\) 时因子是 0.98，而且陡方向每步都冲过头，所以路径呈锯齿形。`],
     [R`Three cures appear in the rest of the talk. Rescale the problem: standardizing features makes the contours rounder, which is why gradient-based learners need it. Use curvature: Newton multiplies the gradient by \(H^{-1}\) and removes \(\kappa\) altogether. Approximate curvature cheaply: momentum averages out the zig-zag, and Adam rescales each coordinate separately.`,
-     R`后面会出现三种对策。重新缩放问题：特征标准化让等高线变圆，这就是基于梯度的学习器必须做标准化的原因。利用曲率：牛顿法给梯度乘上 \(H^{-1}\)，彻底消掉 \(\kappa\)。便宜地近似曲率：动量把锯齿平均掉，Adam 对每个坐标单独缩放。`]
+     R`后面会出现三种对策。重新缩放问题：特征标准化让等高线变圆，这就是基于梯度的学习器必须做标准化的原因。利用曲率：牛顿法给梯度乘上 \(H^{-1}\)，彻底消掉 \(\kappa\)。便宜地近似曲率：动量把锯齿平均掉，Adam 对每个坐标单独缩放。`, 'ai']
   ],
   formulas: [
     [R`\eta^\star=\frac{2}{\lambda_{\max}+\lambda_{\min}},\qquad\rho_{\text{GD}}=\frac{\kappa-1}{\kappa+1}`,
@@ -1087,7 +1196,7 @@ DECK.slides.push({
     [R`A smaller learning rate does not fix bad conditioning. It removes the zig-zag and makes the crawl along the valley floor even slower.`,
      R`把学习率调小治不了病态条件：锯齿是没了，但沿谷底的爬行更慢。`],
     [R`Feature scaling matters for gradient descent, ridge and lasso, SVM, k-NN, k-means and PCA. Unregularized least squares solved in closed form, decision trees and naive Bayes do not care.`,
-     R`需要标准化的：梯度下降、岭/Lasso、SVM、k-NN、k-means、PCA。闭式解的普通最小二乘、决策树、朴素贝叶斯对尺度不敏感。`]
+     R`需要标准化的：梯度下降、岭/Lasso、SVM、k-NN、k-means、PCA。闭式解的普通最小二乘、决策树、朴素贝叶斯对尺度不敏感。`, 'ai']
   ],
   quiz: [
     { type: 'num', q: R`A quadratic has Hessian \(\operatorname{diag}(2,\,50)\). With the best constant step, by what factor does gradient descent shrink the error each step? Give two decimals.`, answer: 0.92, tol: 0.006,
@@ -1096,7 +1205,7 @@ DECK.slides.push({
       options: ['Standardizing the input features', R`Multiplying the gradient by \(H^{-1}\)`, 'Giving each coordinate its own step size, as Adam does', 'Using a smaller learning rate'], answer: 3,
       why: [R`A smaller learning rate rescales every direction equally and leaves \(\kappa\) unchanged. The other three reshape the problem so that directions become comparable.`,
             R`学习率调小是所有方向等比例缩放，\(\kappa\) 不变；另外三种都在改变问题的形状，让各方向可比。`] },
-    { type: 'mc', q: R`In a linear regression, feature \(x_1\) ranges over \([0,1]\) and feature \(x_2\) over \([0,1000]\). What does gradient descent do before the features are standardized?`,
+    { ai: true, type: 'mc', q: R`In a linear regression, feature \(x_1\) ranges over \([0,1]\) and feature \(x_2\) over \([0,1000]\). What does gradient descent do before the features are standardized?`,
       options: ['It converges in one step', 'It needs a tiny step size and makes slow progress along one direction', 'It finds a different minimizer than the normal equation', 'It cannot be applied'], answer: 1,
       why: [R`The curvature along \(w_2\) is about a million times larger than along \(w_1\), so the stable step size is tiny and \(w_1\) barely moves. The minimizer itself is the same; only the path to it is slow.`,
             R`沿 \(w_2\) 的曲率比沿 \(w_1\) 大约一百万倍，稳定步长极小，\(w_1\) 几乎不动。最小点本身不变，只是走过去很慢。`] }
@@ -1109,53 +1218,61 @@ DECK.slides.push({
   title: 'Two classics from convex country',
   kicker: 'Least squares has a closed-form answer. Logistic regression is just as convex but has none, so it has to walk.',
   formula: R`\hat\theta=(X^\top X)^{-1}X^\top y\qquad\quad\nabla\mathcal L_{\text{logistic}}=\tfrac1n X^\top(\hat p-y)`,
-  exam: 'AI notes Module 04 (section 4.1, normal equations, ridge and lasso), Module 05 (section 5.1, logistic and softmax gradients).',
+  ai: {
+    level: 'core',
+    where: R`Module 04 section 4.1 (normal equations, ridge and lasso) and Module 05 section 5.1 (logistic and softmax regression).`,
+    asks: [
+      [R`Solve a small least-squares problem with the normal equations, then again with ridge.`, R`用正规方程解一个小的最小二乘问题，再用岭回归解一次。`],
+      [R`Compare ridge and lasso: closed form, sparsity, behaviour with correlated features.`, R`比较岭回归与 Lasso：有无闭式解、稀疏性、特征相关时的表现。`],
+      [R`Write the gradient of the logistic loss, take one gradient step, and explain why there is no closed form.`, R`写出逻辑损失的梯度、走一步梯度下降，并解释为什么没有闭式解。`]
+    ]
+  },
   say: R`Here is a real regression problem. On the left the data and the current line; on the right the loss as a function of intercept and slope. It is a bowl, so there is one answer. The normal equation jumps to it in one move, and gradient descent walks to the same point. Logistic regression has the same kind of bowl, but no formula for its bottom, and that is the moment iterative optimization stops being optional.`,
   idea: [
     [R`Least squares. The loss \(\tfrac1n\lVert y-X\theta\rVert^2\) has gradient \(\tfrac2nX^\top(X\theta-y)\) and Hessian \(\tfrac2nX^\top X\succeq0\). Setting the gradient to zero gives the normal equations \(X^\top X\,\theta=X^\top y\): the minimum of a convex quadratic is the solution of a linear system.`,
-     R`最小二乘：损失 \(\tfrac1n\lVert y-X\theta\rVert^2\) 的梯度是 \(\tfrac2nX^\top(X\theta-y)\)，Hessian 是 \(\tfrac2nX^\top X\succeq0\)。令梯度为零得到正规方程 \(X^\top X\theta=X^\top y\)：凸二次函数的最小点就是一个线性方程组的解。`],
+     R`最小二乘：损失 \(\tfrac1n\lVert y-X\theta\rVert^2\) 的梯度是 \(\tfrac2nX^\top(X\theta-y)\)，Hessian 是 \(\tfrac2nX^\top X\succeq0\)。令梯度为零得到正规方程 \(X^\top X\theta=X^\top y\)：凸二次函数的最小点就是一个线性方程组的解。`, 'ai'],
     [R`Closed form or iterations? The normal equation costs about \(O(np^2+p^3)\) for \(n\) examples and \(p\) features. Gradient descent costs \(O(np)\) per pass. With a few hundred features, solve; with millions of features or examples that do not fit in memory, walk.`,
      R`闭式解还是迭代？正规方程代价约 \(O(np^2+p^3)\)（\(n\) 个样本、\(p\) 个特征），梯度下降每遍 \(O(np)\)。几百个特征就直接解；特征上百万或数据放不进内存，就迭代。`],
-    [R`Ridge and lasso. Ridge adds \(\lambda\lVert\theta\rVert_2^2\): still a quadratic, still closed form, and now strongly convex even when \(X^\top X\) is singular. Lasso adds \(\lambda\lVert\theta\rVert_1\): convex but not differentiable at zero, so it has no closed form and is solved by coordinate descent or proximal steps. That kink is what produces exact zeros.`,
-     R`岭回归与 Lasso：岭回归加 \(\lambda\lVert\theta\rVert_2^2\)，仍是二次、仍有闭式解，而且即使 \(X^\top X\) 奇异也是强凸的。Lasso 加 \(\lambda\lVert\theta\rVert_1\)，凸但在零点不可导，没有闭式解，要用坐标下降或近端方法；正是这个尖点带来了精确的零。`],
+    [R`Ridge and lasso. Ridge adds \(\lambda\lVert\theta\rVert_2^2\): still a quadratic, still closed form, and now strongly convex even when \(X^\top X\) is singular. Lasso adds \(\lambda\lVert\theta\rVert_1\): convex but not differentiable at zero, so it has no closed form and is solved by coordinate descent or proximal steps. That kink is what produces exact zeros. Seen as constrained problems, ridge keeps \(\theta\) inside a ball and lasso inside a diamond whose corners lie on the axes; the optimum tends to land on a corner, and that is where the zeros come from.`,
+     R`岭回归与 Lasso：岭回归加 \(\lambda\lVert\theta\rVert_2^2\)，仍是二次、仍有闭式解，而且即使 \(X^\top X\) 奇异也是强凸的。Lasso 加 \(\lambda\lVert\theta\rVert_1\)，凸但在零点不可导，没有闭式解，要用坐标下降或近端方法；正是这个尖点带来了精确的零。从约束的角度看：岭回归把 \(\theta\) 限制在一个球内，Lasso 限制在一个顶点落在坐标轴上的菱形内；最优解容易落在顶点上，零就是这么来的。`, 'ai'],
     [R`Logistic regression. The cross-entropy loss is convex in \(w\), so a global minimum is guaranteed. But the stationarity condition \(X^\top(\sigma(Xw)-y)=0\) is nonlinear in \(w\) and has no closed-form solution. We iterate: gradient descent with the gradient on the slide, or Newton's method, whose Hessian is \(\tfrac1nX^\top SX\) with \(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\).`,
-     R`逻辑回归：交叉熵对 \(w\) 是凸的，全局最小有保证；但驻点方程 \(X^\top(\sigma(Xw)-y)=0\) 对 \(w\) 是非线性的，没有闭式解，只能迭代——用幻灯片上的梯度做梯度下降，或用牛顿法（Hessian 为 \(\tfrac1nX^\top SX\)，\(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)）。`]
+     R`逻辑回归：交叉熵对 \(w\) 是凸的，全局最小有保证；但驻点方程 \(X^\top(\sigma(Xw)-y)=0\) 对 \(w\) 是非线性的，没有闭式解，只能迭代——用幻灯片上的梯度做梯度下降，或用牛顿法（Hessian 为 \(\tfrac1nX^\top SX\)，\(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)）。`, 'ai']
   ],
   formulas: [
     [R`\hat\theta_{\text{ridge}}=(X^\top X+\lambda I')^{-1}X^\top y`,
      R`Ridge solution. \(I'\) is the identity with a zero in the intercept position: the intercept is not penalized.`,
-     R`岭回归的解。\(I'\) 是把截距位置置零的单位阵：截距不参与惩罚。`],
+     R`岭回归的解。\(I'\) 是把截距位置置零的单位阵：截距不参与惩罚。`, 'ai'],
     [R`\frac{\partial\mathcal L_{\text{CE}}}{\partial z_k}=p_k-y_k`,
      R`Softmax with cross-entropy: the gradient with respect to the logits is prediction minus target. The same expression drives the output layer of every neural classifier.`,
-     R`softmax 配交叉熵：对 logits 的梯度就是“预测减目标”。所有神经网络分类器的输出层用的都是这个式子。`]
+     R`softmax 配交叉熵：对 logits 的梯度就是“预测减目标”。所有神经网络分类器的输出层用的都是这个式子。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'Normal equation, ridge, and one gradient step',
     en: R`Data \((x,y)\): \((-2,1),\,(0,2),\,(2,9)\) with an intercept column. Then \(X^\top X=\operatorname{diag}(3,8)\) and \(X^\top y=(12,16)^\top\), so \(\hat\theta=(4,\,2)\). Ridge with \(\lambda=2\) on the slope only gives slope \(16/(8+2)=1.6\) and leaves the intercept at \(4\). Gradient descent on \(\tfrac12\lVert y-X\theta\rVert^2\) from \(\theta=0\) with \(\eta=0.1\): the gradient is \(-X^\top y=(-12,-16)\), so \(\theta_1=(1.2,\,1.6)\).`,
     zh: R`\(X^\top X=\operatorname{diag}(3,8)\)，\(X^\top y=(12,16)\)，所以 \(\hat\theta=(4,2)\)。只惩罚斜率的岭回归（\(\lambda=2\)）把斜率压到 1.6，截距仍是 4。从零出发走一步梯度下降（\(\eta=0.1\)）到 \((1.2,1.6)\)。`
   },
   traps: [
     [R`Convex does not mean closed form. Logistic regression is the standard example of a convex problem that must be solved iteratively.`,
-     R`凸不等于有闭式解：逻辑回归就是“凸但必须迭代求解”的标准例子。`],
+     R`凸不等于有闭式解：逻辑回归就是“凸但必须迭代求解”的标准例子。`, 'ai'],
     [R`Sigmoid output with squared error is non-convex in the weights and its gradient vanishes when the model is confidently wrong. Use cross-entropy.`,
-     R`sigmoid 输出配平方误差对权重是非凸的，而且在“自信地错”时梯度消失；应该用交叉熵。`],
+     R`sigmoid 输出配平方误差对权重是非凸的，而且在“自信地错”时梯度消失；应该用交叉熵。`, 'ai'],
     [R`\(X^\top X\) is not invertible when features are collinear or when there are more features than examples. Ridge repairs this.`,
-     R`特征共线或特征数多于样本数时 \(X^\top X\) 不可逆；岭回归可以修复。`]
+     R`特征共线或特征数多于样本数时 \(X^\top X\) 不可逆；岭回归可以修复。`, 'ai']
   ],
   quiz: [
-    { type: 'mc', q: R`Fit \(y=\theta_0+\theta_1x\) by least squares to the points \((-1,0),\,(0,1),\,(1,4)\). What are \((\theta_0,\theta_1)\)?`,
+    { ai: true, type: 'mc', q: R`Fit \(y=\theta_0+\theta_1x\) by least squares to the points \((-1,0),\,(0,1),\,(1,4)\). What are \((\theta_0,\theta_1)\)?`,
       options: [R`\((1,\;2)\)`, R`\((\tfrac53,\;2)\)`, R`\((\tfrac53,\;4)\)`, R`\((1,\;4)\)`], answer: 1,
       why: [R`\(X^\top X=\operatorname{diag}(3,2)\) and \(X^\top y=(0+1+4,\;0+0+4)=(5,4)\), so \(\theta_0=5/3\) and \(\theta_1=2\).`,
             R`\(X^\top X=\operatorname{diag}(3,2)\)，\(X^\top y=(5,4)\)，所以 \(\theta_0=5/3,\ \theta_1=2\)。`] },
-    { type: 'mc', q: R`Why is logistic regression trained iteratively?`,
+    { ai: true, type: 'mc', q: R`Why is logistic regression trained iteratively?`,
       options: ['Its loss is non-convex', 'Setting its gradient to zero gives equations with no closed-form solution', 'Its Hessian does not exist', 'The normal equation would overfit'], answer: 1,
       why: [R`The loss is convex, so iterations do reach the global minimum. They are needed only because \(X^\top(\sigma(Xw)-y)=0\) cannot be solved in closed form.`,
             R`损失是凸的，所以迭代确实能到全局最小；需要迭代只是因为 \(X^\top(\sigma(Xw)-y)=0\) 解不出闭式。`] },
-    { type: 'mc', q: R`Logistic regression, one example \(x=(1,2)\), \(y=1\), current weights \(w=(0,0)\), \(\eta=0.2\). What is \(w\) after one gradient step?`,
+    { ai: true, type: 'mc', q: R`Logistic regression, one example \(x=(1,2)\), \(y=1\), current weights \(w=(0,0)\), \(\eta=0.2\). What is \(w\) after one gradient step?`,
       options: [R`\((0.1,\;0.2)\)`, R`\((-0.1,\;-0.2)\)`, R`\((0.2,\;0.4)\)`, R`\((0.5,\;1)\)`], answer: 0,
       why: [R`\(\hat p=\sigma(0)=0.5\), gradient \((\hat p-y)\,x=(-0.5,\,-1)\), so \(w=(0,0)-0.2\,(-0.5,-1)=(0.1,\,0.2)\).`,
             R`\(\hat p=0.5\)，梯度 \((\hat p-y)x=(-0.5,-1)\)，所以 \(w=(0.1,0.2)\)。`] },
-    { type: 'tf', q: R`True or false: a sigmoid output trained with squared error gives a convex training problem.`, answer: false,
+    { ai: true, type: 'tf', q: R`True or false: a sigmoid output trained with squared error gives a convex training problem.`, answer: false,
       why: [R`False. Squared error composed with the sigmoid is not convex in \(w\). Cross-entropy is the loss that pairs with the sigmoid to give a convex problem.`,
             R`错。平方误差与 sigmoid 复合后对 \(w\) 不是凸的；与 sigmoid 配对得到凸问题的是交叉熵。`] }
   ]
@@ -1168,52 +1285,78 @@ DECK.slides.push({
   kicker: 'A Lagrange multiplier is the price of a constraint. In the SVM only the points on the margin pay.',
   formula: R`\min_{w,b}\;\tfrac12\lVert w\rVert^2\quad\text{s.t.}\quad y_i\,(w^\top x_i+b)\ge 1`,
   credit: 'Karush 1939, Kuhn and Tucker 1951',
-  exam: 'AI notes Module 07 (section 7.1, margin, primal and dual, KKT table, kernels), Module 02 (constrained optimization and linear programming).',
+  ai: {
+    level: 'core',
+    where: R`Module 07 section 7.1 (margin, primal and dual, KKT table, kernels, the roles of \(C\) and \(\gamma\)) and Module 02 section 2.3 (linear programming, constrained optimization).`,
+    asks: [
+      [R`From two or three points, draw the maximum-margin boundary, mark the support vectors and compute the margin \(2/\lVert w\rVert\).`, R`给两三个点，画出最大间隔边界、标出支持向量、计算间隔 \(2/\lVert w\rVert\)。`],
+      [R`Write the primal problem; say how many constraints it has, of which type, and which of them are active.`, R`写出原始问题；说明有多少个约束、是什么类型、哪些约束起作用。`],
+      [R`Explain what happens when a point that is not a support vector is added or removed.`, R`解释增加或删除一个非支持向量会发生什么。`],
+      [R`Explain the kernel trick, write the Gaussian (RBF) kernel, and describe the effect of \(C\) and \(\gamma\).`, R`解释核技巧，写出高斯（RBF）核，说明 \(C\) 和 \(\gamma\) 的作用。`]
+    ],
+    seen: [R`2023 spring: boundary and margin from two points, a check with Lagrange multipliers, the number and type of constraints, the effect of adding points that are not support vectors. 2024 fall: the kernel trick and the Gaussian kernel.`, R`2023 春季回忆卷：两个点求边界和间隔、用拉格朗日乘子验证、约束的个数和类型、加入非支持向量的影响。2024 秋季回忆卷：核技巧与高斯核。`]
+  },
   say: R`So far nothing stopped us from walking anywhere. Real problems have constraints, and the convex answer is to give each constraint a price. The support vector machine is the cleanest example in the course: maximize the margin subject to every point being on the right side. Click the points. Only the ones touching the margin have a non-zero price, and they alone decide the boundary.`,
   idea: [
     [R`The Lagrangian adds each constraint to the objective with a multiplier: \(\mathcal L(x,\lambda)=f(x)+\sum_i\lambda_i\,g_i(x)\) for constraints \(g_i(x)\le0\) and \(\lambda_i\ge0\). Minimizing over \(x\) gives the dual function, which is a lower bound on the optimal value. For convex problems that satisfy a mild condition (Slater's), the best lower bound equals the optimum: strong duality.`,
      R`拉格朗日函数把每个约束乘上一个乘子加进目标：对约束 \(g_i(x)\le0\)，\(\mathcal L(x,\lambda)=f(x)+\sum_i\lambda_ig_i(x)\)，\(\lambda_i\ge0\)。对 \(x\) 取最小得到对偶函数，它是最优值的下界。满足一个温和条件（Slater 条件）的凸问题，最好的下界就等于最优值，即强对偶。`],
     [R`The KKT conditions describe the optimum: stationarity of the Lagrangian, feasibility of the primal variables, non-negative multipliers, and complementary slackness \(\lambda_i\,g_i(x)=0\). The last one says a constraint either holds with equality or has price zero. For a convex problem any point that satisfies them is optimal, and under Slater's condition every optimum satisfies them.`,
-     R`KKT 条件刻画最优解：拉格朗日函数的驻点条件、原始可行、乘子非负、互补松弛 \(\lambda_ig_i(x)=0\)。最后一条的意思是：约束要么取等号，要么价格为零。对凸问题，满足这些条件的点一定最优；在 Slater 条件下，最优点也一定满足它们。`],
+     R`KKT 条件刻画最优解：拉格朗日函数的驻点条件、原始可行、乘子非负、互补松弛 \(\lambda_ig_i(x)=0\)。最后一条的意思是：约束要么取等号，要么价格为零。对凸问题，满足这些条件的点一定最优；在 Slater 条件下，最优点也一定满足它们。`, 'ai'],
     [R`The SVM is a convex quadratic program. Its margin is \(2/\lVert w\rVert\), so maximizing the margin is minimizing \(\tfrac12\lVert w\rVert^2\). Stationarity gives \(w=\sum_i\alpha_iy_ix_i\); complementary slackness gives \(\alpha_i>0\) only for points with \(y_i(w^\top x_i+b)=1\). Those are the support vectors. Every other point can be deleted without moving the boundary.`,
-     R`SVM 是凸二次规划。间隔是 \(2/\lVert w\rVert\)，最大化间隔就是最小化 \(\tfrac12\lVert w\rVert^2\)。驻点条件给出 \(w=\sum_i\alpha_iy_ix_i\)；互补松弛说明只有满足 \(y_i(w^\top x_i+b)=1\) 的点才有 \(\alpha_i>0\)——这些就是支持向量，其余点删掉也不会改变边界。`],
+     R`SVM 是凸二次规划。间隔是 \(2/\lVert w\rVert\)，最大化间隔就是最小化 \(\tfrac12\lVert w\rVert^2\)。驻点条件给出 \(w=\sum_i\alpha_iy_ix_i\)；互补松弛说明只有满足 \(y_i(w^\top x_i+b)=1\) 的点才有 \(\alpha_i>0\)——这些就是支持向量，其余点删掉也不会改变边界。`, 'ai'],
     [R`Why the dual matters. In the dual problem the data appear only through inner products \(x_i^\top x_j\). Replacing them by a kernel \(K(x_i,x_j)\) fits a nonlinear boundary while the optimization problem stays convex. With slack variables and a penalty \(C\) the same machinery gives the soft-margin SVM, where \(0\le\alpha_i\le C\).`,
-     R`对偶为什么重要：对偶问题里数据只以内积 \(x_i^\top x_j\) 的形式出现，把它换成核函数 \(K(x_i,x_j)\) 就能拟合非线性边界，而优化问题仍然是凸的。加上松弛变量和惩罚系数 \(C\) 就是软间隔 SVM，此时 \(0\le\alpha_i\le C\)。`]
+     R`对偶为什么重要：对偶问题里数据只以内积 \(x_i^\top x_j\) 的形式出现，把它换成核函数 \(K(x_i,x_j)\) 就能拟合非线性边界，而优化问题仍然是凸的。加上松弛变量和惩罚系数 \(C\) 就是软间隔 SVM，此时 \(0\le\alpha_i\le C\)。`, 'ai'],
+    [R`Kernels in the exam. A symmetric function is a valid kernel exactly when every Gram matrix \(K_{ij}=k(x_i,x_j)\) it produces is positive semidefinite (Mercer's condition). The Gaussian or RBF kernel is \(k(x,x')=\exp(-\gamma\lVert x-x'\rVert^2)\): it equals \(1\) when the points coincide, tends to \(0\) as they move apart, and corresponds to an infinite-dimensional feature space. A large \(\gamma\) makes each support vector's influence very local and overfits; a small \(\gamma\) gives a smooth, nearly linear boundary.`,
+     R`考试里的核函数：对称函数是合法的核，当且仅当它生成的每个 Gram 矩阵 \(K_{ij}=k(x_i,x_j)\) 都半正定（Mercer 条件）。高斯（RBF）核 \(k(x,x')=\exp(-\gamma\lVert x-x'\rVert^2)\)：两点重合时为 1，相距越远越趋于 0，对应无限维的特征空间。\(\gamma\) 大，每个支持向量只影响很小的邻域，容易过拟合；\(\gamma\) 小，边界平滑、接近线性。`, 'ai'],
+    [R`Linear programming is the other constrained family on the syllabus: a linear objective with linear constraints. The feasible region is a convex polytope, an optimum lies at one of its vertices, and the simplex and interior-point methods find it.`,
+     R`线性规划是考纲里另一类带约束的问题：目标和约束都是线性的。可行域是凸多面体，最优解在它的某个顶点上取到，用单纯形法或内点法求解。`, 'ai']
   ],
   formulas: [
     [R`\nabla f(x^\star)+\sum_i\lambda_i\nabla g_i(x^\star)=0,\quad g_i(x^\star)\le0,\quad\lambda_i\ge0,\quad\lambda_i\,g_i(x^\star)=0`,
-     R`The four KKT conditions for inequality constraints.`, R`不等式约束下的四条 KKT 条件。`],
+     R`The four KKT conditions for inequality constraints.`, R`不等式约束下的四条 KKT 条件。`, 'ai'],
     [R`\max_{\alpha}\;\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jy_iy_j\,K(x_i,x_j)\quad\text{s.t.}\;\;0\le\alpha_i\le C,\;\;\sum_i\alpha_iy_i=0`,
-     R`Soft-margin SVM dual. Concave objective, linear constraints.`, R`软间隔 SVM 的对偶：目标是凹的，约束是线性的。`],
+     R`Soft-margin SVM dual. Concave objective, linear constraints.`, R`软间隔 SVM 的对偶：目标是凹的，约束是线性的。`, 'ai'],
     [R`\alpha_i=0:\ \text{outside the margin}\qquad 0<\alpha_i<C:\ \text{on the margin}\qquad\alpha_i=C:\ \text{inside or misclassified}`,
-     R`Reading the multipliers of a soft-margin SVM.`, R`软间隔 SVM 中乘子的含义。`]
+     R`Reading the multipliers of a soft-margin SVM.`, R`软间隔 SVM 中乘子的含义。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'Complementary slackness in one line',
     en: R`Minimize \(x^2\) subject to \(x\ge1\), written as \(g(x)=1-x\le0\). The Lagrangian is \(x^2+\lambda(1-x)\). Stationarity gives \(2x=\lambda\); slackness gives \(\lambda(1-x)=0\). If \(\lambda=0\) then \(x=0\), which is infeasible, so the constraint is active: \(x^\star=1\) and \(\lambda^\star=2>0\). Change the constraint to \(x\ge-1\) and the unconstrained minimum \(x=0\) is feasible, so \(\lambda^\star=0\): an inactive constraint costs nothing.`,
     zh: R`约束 \(x\ge1\) 起作用，所以 \(x^\star=1,\ \lambda^\star=2\)；若约束改成 \(x\ge-1\)，无约束最小点 \(x=0\) 本来就可行，\(\lambda^\star=0\)——不起作用的约束价格为零。`
   },
   traps: [
     [R`Maximizing the margin \(2/\lVert w\rVert\) and minimizing \(\tfrac12\lVert w\rVert^2\) are the same problem. Examiners like to ask for the margin from a given \(w\).`,
-     R`最大化间隔 \(2/\lVert w\rVert\) 与最小化 \(\tfrac12\lVert w\rVert^2\) 是同一个问题；常考“给定 \(w\) 求间隔”。`],
+     R`最大化间隔 \(2/\lVert w\rVert\) 与最小化 \(\tfrac12\lVert w\rVert^2\) 是同一个问题；常考“给定 \(w\) 求间隔”。`, 'ai'],
     [R`Large \(C\) punishes margin violations heavily: narrow margin, low bias, high variance. Small \(C\) does the opposite.`,
-     R`\(C\) 大则重罚越界：间隔窄、偏差低、方差高；\(C\) 小则相反。`]
+     R`\(C\) 大则重罚越界：间隔窄、偏差低、方差高；\(C\) 小则相反。`, 'ai']
   ],
   quiz: [
-    { type: 'num', q: R`A trained linear SVM has \(w=(3,4)\). What is the width of its margin?`, answer: 0.4, tol: 0.005,
+    { ai: true, type: 'num', q: R`A trained linear SVM has \(w=(3,4)\). What is the width of its margin?`, answer: 0.4, tol: 0.005,
       why: [R`\(\lVert w\rVert=5\), so the margin is \(2/5=0.4\).`, R`\(\lVert w\rVert=5\)，间隔为 \(2/5=0.4\)。`] },
-    { type: 'mc', q: R`A training point has \(\alpha_i=0\) in the SVM solution. You delete it and retrain. What happens to the decision boundary?`,
+    { ai: true, type: 'mc', q: R`A training point has \(\alpha_i=0\) in the SVM solution. You delete it and retrain. What happens to the decision boundary?`,
       options: ['It does not change', 'It moves towards the deleted point', 'It moves away from the deleted point', 'It rotates by an unpredictable amount'], answer: 0,
       why: [R`\(w=\sum_i\alpha_iy_ix_i\) only involves the support vectors. A point with \(\alpha_i=0\) lies outside the margin and contributes nothing.`,
             R`\(w=\sum_i\alpha_iy_ix_i\) 只含支持向量；\(\alpha_i=0\) 的点在间隔之外，没有任何贡献。`] },
-    { type: 'mc', q: R`Minimize \(x^2+y^2\) subject to \(x+y=2\). What is the optimal point?`,
+    { ai: true, type: 'mc', q: R`Minimize \(x^2+y^2\) subject to \(x+y=2\). What is the optimal point?`,
       options: [R`\((2,\,0)\)`, R`\((1,\,1)\)`, R`\((0,\,0)\)`, R`\((\sqrt2,\,\sqrt2)\)`], answer: 1,
       why: [R`Stationarity of \(x^2+y^2+\nu(x+y-2)\) gives \(2x=2y=-\nu\), so \(x=y\); the constraint then gives \(x=y=1\) with optimal value \(2\).`,
             R`由 \(x^2+y^2+\nu(x+y-2)\) 的驻点条件得 \(x=y\)，代入约束得 \(x=y=1\)，最优值为 2。`] },
-    { type: 'mc', q: R`In a soft-margin SVM a point has \(0<\alpha_i<C\). Where is it?`,
+    { ai: true, type: 'mc', q: R`In a soft-margin SVM a point has \(0<\alpha_i<C\). Where is it?`,
       options: ['Strictly outside the margin', 'Exactly on the margin boundary', 'Inside the margin but correctly classified', 'Misclassified'], answer: 1,
       why: [R`A multiplier strictly between \(0\) and \(C\) means zero slack and an active margin constraint: \(y_if(x_i)=1\). Such free support vectors are the ones used to compute \(b\).`,
-            R`乘子严格介于 0 与 \(C\) 之间，说明松弛为零且间隔约束取等号：\(y_if(x_i)=1\)。计算 \(b\) 用的就是这类自由支持向量。`] }
+            R`乘子严格介于 0 与 \(C\) 之间，说明松弛为零且间隔约束取等号：\(y_if(x_i)=1\)。计算 \(b\) 用的就是这类自由支持向量。`] },
+    { type: 'mc', ai: true, q: R`Two training points: \(x_1=(1,1)\) with \(y_1=-1\) and \(x_2=(3,3)\) with \(y_2=+1\). Which line is the maximum-margin boundary, and how wide is the margin?`,
+      options: [R`\(x+y=4\), margin \(\sqrt2\approx1.41\)`, R`\(x=2\), margin \(2\)`, R`\(x+y=4\), margin \(2\sqrt2\approx2.83\)`, R`\(y=x\), margin \(0\)`], answer: 2,
+      why: [R`With two points the boundary is the perpendicular bisector of the segment joining them, \(x+y=4\), and both points are support vectors. Solving \(w^\top x_1+b=-1\) and \(w^\top x_2+b=+1\) with \(w\) along \((1,1)\) gives \(w=(\tfrac12,\tfrac12)\) and \(b=-2\), so the margin is \(2/\lVert w\rVert=2\sqrt2\), the distance between the two points.`,
+            R`只有两个点时，边界就是两点连线的垂直平分线 \(x+y=4\)，两个点都是支持向量。令 \(w\) 沿 \((1,1)\) 方向，解 \(w^\top x_1+b=-1\)、\(w^\top x_2+b=+1\) 得 \(w=(\tfrac12,\tfrac12)\)、\(b=-2\)，间隔 \(2/\lVert w\rVert=2\sqrt2\)，正好是两点间的距离。`] },
+    { type: 'mc', ai: true, q: R`A hard-margin SVM is trained on \(n\) points. How many constraints does the primal problem have, and of which type?`,
+      options: [R`\(n\) equality constraints, one per training point`, R`\(n\) inequality constraints, one per training point`, R`One inequality constraint for each support vector only`, R`\(d+1\) constraints, one per parameter`], answer: 1,
+      why: [R`Every point contributes \(y_i(w^\top x_i+b)\ge1\). The constraint is active, that is, holds with equality, for the support vectors, and inactive with \(\alpha_i=0\) for all other points.`,
+            R`每个点贡献一个约束 \(y_i(w^\top x_i+b)\ge1\)。对支持向量，约束起作用（取等号）；对其余的点，约束不起作用，\(\alpha_i=0\)。`] },
+    { type: 'mc', ai: true, q: R`For the Gaussian kernel \(k(x,x')=\exp(-\gamma\lVert x-x'\rVert^2)\), what happens to \(k(x,x')\) as the two points move far apart?`,
+      options: [R`It tends to 1`, R`It grows without bound`, R`It tends to 0`, R`It tends to \(-1\)`], answer: 2,
+      why: [R`The kernel measures similarity: \(1\) for identical points and close to \(0\) for distant ones, so a far-away training point has almost no influence on the prediction. A larger \(\gamma\) makes the fall-off faster and the boundary more irregular.`,
+            R`核函数度量相似度：两点相同时为 1，相距很远时接近 0，所以远处的训练点对预测几乎没有影响。\(\gamma\) 越大衰减越快，边界越不规则。`] }
   ]
 });
 
@@ -1224,27 +1367,36 @@ DECK.slides.push({
   kicker: 'A small random batch gives a noisy but unbiased gradient at a fraction of the cost.',
   formula: R`\theta_{t+1}=\theta_t-\eta_t\,\frac{1}{|B_t|}\sum_{i\in B_t}\nabla\ell_i(\theta_t)`,
   credit: 'Robbins and Monro, 1951',
-  exam: 'AI notes Module 06 (gradient descent for neural networks, SGD update in the backprop example), Module 04 (early stopping).',
+  ai: {
+    level: 'part',
+    where: R`Module 06 section 6.2 (batch, stochastic and mini-batch gradient descent; the optimizer box) and Module 05 section 5.1 (perceptron update).`,
+    asks: [
+      [R`Distinguish batch, stochastic and mini-batch gradient descent, and define an epoch.`, R`区分批量、随机、小批量梯度下降，并定义 epoch。`],
+      [R`Apply one perceptron or SGD update to a single example.`, R`对单个样本做一步感知机或 SGD 更新。`]
+    ]
+  },
   say: R`The loss is an average over the data, so its gradient is too. With a million examples one exact step costs a million gradient evaluations. Stochastic gradient descent estimates the gradient from a handful of examples and steps immediately. Set the batch size to all 200 points: five passes through the data buy five steps. Set it to four: the same five passes buy 250 steps. The path is drunk, but it gets there. This trade is the foundation of deep learning.`,
   idea: [
     [R`The objective is a finite sum, \(f(\theta)=\frac1n\sum_i\ell_i(\theta)\). A mini-batch \(B\) drawn at random gives the estimate \(g=\frac{1}{|B|}\sum_{i\in B}\nabla\ell_i\). It is unbiased, \(\mathbb E[g]=\nabla f\), and its variance falls like \(1/|B|\). The cost of a step falls from \(n\) gradient evaluations to \(|B|\).`,
-     R`目标是有限和 \(f(\theta)=\frac1n\sum_i\ell_i(\theta)\)。随机抽一个小批量 \(B\)，得到估计 \(g=\frac1{|B|}\sum_{i\in B}\nabla\ell_i\)。它是无偏的（\(\mathbb E[g]=\nabla f\)），方差按 \(1/|B|\) 下降；每步的代价从 \(n\) 次梯度计算降到 \(|B|\) 次。`],
+     R`目标是有限和 \(f(\theta)=\frac1n\sum_i\ell_i(\theta)\)。随机抽一个小批量 \(B\)，得到估计 \(g=\frac1{|B|}\sum_{i\in B}\nabla\ell_i\)。它是无偏的（\(\mathbb E[g]=\nabla f\)），方差按 \(1/|B|\) 下降；每步的代价从 \(n\) 次梯度计算降到 \(|B|\) 次。`, 'ai'],
     [R`Vocabulary that exams ask for. One iteration is one parameter update. One epoch is one pass over the whole training set, that is \(\lceil n/|B|\rceil\) iterations. Batch gradient descent uses \(|B|=n\); stochastic gradient descent in the strict sense uses \(|B|=1\); everything in between is mini-batch.`,
-     R`考试常问的术语：一次迭代（iteration）是一次参数更新；一个 epoch 是把训练集完整过一遍，即 \(\lceil n/|B|\rceil\) 次迭代。批量梯度下降 \(|B|=n\)，严格意义的随机梯度下降 \(|B|=1\)，介于两者之间的叫小批量。`],
+     R`考试常问的术语：一次迭代（iteration）是一次参数更新；一个 epoch 是把训练集完整过一遍，即 \(\lceil n/|B|\rceil\) 次迭代。批量梯度下降 \(|B|=n\)，严格意义的随机梯度下降 \(|B|=1\)，介于两者之间的叫小批量。`, 'ai'],
     [R`The noise has a price. With a constant step size the iterates do not settle; they hover in a region around the minimum whose size grows with \(\eta\) and shrinks with \(|B|\). To converge exactly, the step size must decay: the Robbins–Monro conditions ask for \(\sum_t\eta_t=\infty\) and \(\sum_t\eta_t^2<\infty\), for example \(\eta_t\propto1/t\).`,
      R`噪声是有代价的：步长不变时迭代点不会停下来，而是在最小点附近徘徊，范围随 \(\eta\) 增大、随 \(|B|\) 减小。要精确收敛，步长必须衰减：Robbins–Monro 条件要求 \(\sum_t\eta_t=\infty\) 且 \(\sum_t\eta_t^2<\infty\)，例如 \(\eta_t\propto1/t\)。`],
     [R`Rates. Per iteration SGD is slower than gradient descent: \(O(1/\sqrt k)\) for convex problems and \(O(1/k)\) for strongly convex ones. Per unit of computation it is usually far faster, because each iteration is \(n/|B|\) times cheaper. The noise is also useful past the divide: it helps the iterate leave saddle points and narrow minima.`,
-     R`速率：按迭代次数算，SGD 比梯度下降慢——凸问题 \(O(1/\sqrt k)\)，强凸 \(O(1/k)\)；按计算量算通常快得多，因为每次迭代便宜 \(n/|B|\) 倍。过了分水岭，噪声还有用处：帮助迭代点离开鞍点和狭窄的极小点。`]
+     R`速率：按迭代次数算，SGD 比梯度下降慢——凸问题 \(O(1/\sqrt k)\)，强凸 \(O(1/k)\)；按计算量算通常快得多，因为每次迭代便宜 \(n/|B|\) 倍。过了分水岭，噪声还有用处：帮助迭代点离开鞍点和狭窄的极小点。`],
+    [R`The perceptron is the oldest example. For each misclassified point, \(y_i(w^\top x_i+b)\le0\), it updates \(w\leftarrow w+\eta\,y_ix_i\) and \(b\leftarrow b+\eta\,y_i\). That is one stochastic gradient step on the loss \(\max\big(0,-y_i(w^\top x_i+b)\big)\), taken one example at a time. If the data are linearly separable it stops after finitely many mistakes; if they are not, as with XOR, it never settles.`,
+     R`感知机是最早的例子：对每个分错的点（\(y_i(w^\top x_i+b)\le0\)），更新 \(w\leftarrow w+\eta y_ix_i\)、\(b\leftarrow b+\eta y_i\)。这正是对损失 \(\max\big(0,-y_i(w^\top x_i+b)\big)\) 逐个样本做的一步随机梯度下降。数据线性可分时，犯有限次错误后停止；不可分（如 XOR）时永远停不下来。`, 'ai']
   ],
   formulas: [
     [R`\mathbb E\big[g_B(\theta)\big]=\nabla f(\theta),\qquad\operatorname{Var}\big[g_B\big]\propto\frac{1}{|B|}`,
      R`Unbiased, with variance inversely proportional to the batch size.`, R`无偏；方差与批量大小成反比。`],
-    [R`\text{iterations per epoch}=\Big\lceil\frac{n}{|B|}\Big\rceil`, R`Bookkeeping for training runs.`, R`训练过程的计数关系。`],
+    [R`\text{iterations per epoch}=\Big\lceil\frac{n}{|B|}\Big\rceil`, R`Bookkeeping for training runs.`, R`训练过程的计数关系。`, 'ai'],
     [R`\sum_{t}\eta_t=\infty,\qquad\sum_{t}\eta_t^2<\infty`,
      R`Robbins–Monro step-size conditions: far enough to reach the minimum, small enough to average out the noise.`,
      R`Robbins–Monro 步长条件：总步长足以走到最小点，同时小到能把噪声平均掉。`]
   ],
-  example: {
+  example: { ai: true,
     title: 'Counting updates',
     en: R`A training set of \(n=50{,}000\) images with batch size \(100\) gives \(500\) iterations per epoch. Twenty epochs are \(10{,}000\) parameter updates. Batch gradient descent would have made \(20\) updates with the same number of gradient evaluations.`,
     zh: R`5 万张图、批量 100：每个 epoch 500 次迭代，20 个 epoch 共 1 万次更新；同样的计算量，批量梯度下降只能更新 20 次。`
@@ -1256,7 +1408,7 @@ DECK.slides.push({
      R`每个 epoch 都要打乱数据；批次不随机，梯度估计就有偏，上面的论证就不成立。`]
   ],
   quiz: [
-    { type: 'num', q: R`A dataset has \(60{,}000\) examples and the batch size is \(128\). How many iterations make one epoch, counting the final smaller batch?`, answer: 469, tol: 0.4,
+    { ai: true, type: 'num', q: R`A dataset has \(60{,}000\) examples and the batch size is \(128\). How many iterations make one epoch, counting the final smaller batch?`, answer: 469, tol: 0.4,
       why: [R`\(60000/128=468.75\), so \(469\) iterations: \(468\) full batches and one of \(96\) examples.`, R`\(60000/128=468.75\)，向上取整为 469：468 个满批加一个 96 条的小批。`] },
     { type: 'mc', q: R`The mini-batch gradient is ____ of the full gradient, and doubling the batch size ____ its variance.`,
       options: ['a biased estimate; halves', 'an unbiased estimate; halves', 'an unbiased estimate; leaves unchanged', 'a biased estimate; doubles'], answer: 1,
@@ -1265,9 +1417,13 @@ DECK.slides.push({
       options: ['It converges exactly to the minimizer', 'It keeps moving inside a region around the minimizer whose size depends on the learning rate', 'It diverges', 'It returns to the starting point'], answer: 1,
       why: [R`The gradient noise never vanishes, so the iterates fluctuate. A decaying learning rate or iterate averaging removes the fluctuation.`,
             R`梯度噪声不会消失，所以迭代点一直抖动；让学习率衰减或对迭代点取平均才能消除抖动。`] },
-    { type: 'mc', q: R`Linear model, loss \(\tfrac12(w^\top x-y)^2\), one example \(x=(1,2)\), \(y=3\), \(w=(0,0)\), \(\eta=0.1\). What is \(w\) after one SGD step?`,
+    { ai: true, type: 'mc', q: R`Linear model, loss \(\tfrac12(w^\top x-y)^2\), one example \(x=(1,2)\), \(y=3\), \(w=(0,0)\), \(\eta=0.1\). What is \(w\) after one SGD step?`,
       options: [R`\((0.3,\;0.6)\)`, R`\((-0.3,\;-0.6)\)`, R`\((0.1,\;0.2)\)`, R`\((3,\;6)\)`], answer: 0,
-      why: [R`The gradient is \((w^\top x-y)\,x=(-3)(1,2)=(-3,-6)\), so \(w=(0,0)+0.1\,(3,6)=(0.3,\,0.6)\).`, R`梯度为 \((w^\top x-y)x=(-3,-6)\)，所以 \(w=(0.3,0.6)\)。`] }
+      why: [R`The gradient is \((w^\top x-y)\,x=(-3)(1,2)=(-3,-6)\), so \(w=(0,0)+0.1\,(3,6)=(0.3,\,0.6)\).`, R`梯度为 \((w^\top x-y)x=(-3,-6)\)，所以 \(w=(0.3,0.6)\)。`] },
+    { type: 'mc', ai: true, q: R`Perceptron with \(w=(0,0)\), \(b=0\), \(\eta=1\). The next example is \(x=(2,1)\) with label \(y=-1\). What are \(w\) and \(b\) after processing it?`,
+      options: [R`\(w=(2,1),\ b=1\)`, R`\(w=(0,0),\ b=0\)`, R`\(w=(-2,-1),\ b=0\)`, R`\(w=(-2,-1),\ b=-1\)`], answer: 3,
+      why: [R`\(y(w^\top x+b)=0\le0\) counts as a mistake, so \(w\leftarrow w+\eta yx=(-2,-1)\) and \(b\leftarrow b+\eta y=-1\). A correctly classified example would leave the weights unchanged.`,
+            R`\(y(w^\top x+b)=0\le0\) 算分错，所以 \(w\leftarrow w+\eta yx=(-2,-1)\)，\(b\leftarrow b+\eta y=-1\)。如果分对了，权重保持不变。`] }
   ]
 });
 
@@ -1278,13 +1434,19 @@ DECK.slides.push({
   kicker: 'Averaging past gradients cancels the zig-zag across the valley and builds speed along it.',
   formula: R`v_{t+1}=\beta\,v_t+\nabla f(\theta_t),\qquad\theta_{t+1}=\theta_t-\eta\,v_{t+1}`,
   credit: 'Polyak 1964, Nesterov 1983',
-  exam: 'AI notes Module 06 (section 6.2, SGD with momentum).',
+  ai: {
+    level: 'part',
+    where: R`Module 06 section 6.2 (optimizer box: momentum damps oscillations in steep ravines).`,
+    asks: [
+      [R`Explain in a sentence what momentum adds to SGD and why it helps in a ravine.`, R`用一句话说明动量给 SGD 增加了什么，为什么在狭谷里有用。`]
+    ]
+  },
   say: R`Plain gradient descent has no memory, so in a narrow valley it makes the same mistake at every step. Momentum remembers. Gradients that keep flipping sign across the valley cancel; gradients that agree along the valley add up. Raise beta and the red path straightens and speeds up. Raise it too far and the walker overshoots the bottom and has to come back.`,
   idea: [
     [R`The heavy-ball method keeps a velocity \(v\) that is an exponentially weighted sum of past gradients. With decay \(\beta\) the velocity remembers roughly the last \(1/(1-\beta)\) gradients: about 10 for \(\beta=0.9\) and about 100 for \(\beta=0.99\).`,
      R`重球法维护一个速度 \(v\)，它是过去梯度的指数加权和。衰减系数为 \(\beta\) 时，速度大约记住最近 \(1/(1-\beta)\) 个梯度：\(\beta=0.9\) 约 10 个，\(\beta=0.99\) 约 100 个。`],
     [R`Why it helps. Across a narrow valley successive gradients point in opposite directions and cancel in the average. Along the valley they agree, and a constant gradient \(g\) builds up to a velocity \(g/(1-\beta)\). The flat direction gets an effective step size \(1/(1-\beta)\) times larger without destabilizing the steep one.`,
-     R`为什么有用：横跨狭谷时，相邻两步的梯度方向相反，取平均就抵消了；沿着谷底时方向一致，恒定梯度 \(g\) 会累积成速度 \(g/(1-\beta)\)。于是平坦方向的有效步长放大 \(1/(1-\beta)\) 倍，而陡峭方向不会因此失稳。`],
+     R`为什么有用：横跨狭谷时，相邻两步的梯度方向相反，取平均就抵消了；沿着谷底时方向一致，恒定梯度 \(g\) 会累积成速度 \(g/(1-\beta)\)。于是平坦方向的有效步长放大 \(1/(1-\beta)\) 倍，而陡峭方向不会因此失稳。`, 'ai'],
     [R`On quadratics, optimally tuned momentum improves the contraction factor from \((\kappa-1)/(\kappa+1)\) to \((\sqrt\kappa-1)/(\sqrt\kappa+1)\). Nesterov's variant evaluates the gradient at the look-ahead point \(\theta_t-\eta\beta v_t\) and achieves the \(O(1/k^2)\) rate, which is the best any first-order method can do on smooth convex functions.`,
      R`在二次函数上，调到最优的动量把收缩因子从 \((\kappa-1)/(\kappa+1)\) 改进到 \((\sqrt\kappa-1)/(\sqrt\kappa+1)\)。Nesterov 变体在“前瞻点” \(\theta_t-\eta\beta v_t\) 处计算梯度，达到 \(O(1/k^2)\) 的速率——这是一阶方法在光滑凸函数上的最优速率。`],
     [R`In deep learning, SGD with momentum \(0.9\) was the default optimizer of the convolutional-network era, including AlexNet in 2012 and ResNet in 2015, and it is still a strong baseline in vision.`,
@@ -1296,7 +1458,7 @@ DECK.slides.push({
      R`Nesterov momentum: look ahead, then correct.`, R`Nesterov 动量：先前瞻，再修正。`],
     [R`m_t=\beta\,m_{t-1}+(1-\beta)\,g_t`,
      R`The other common convention, an exponential moving average. It differs from the heavy-ball form only by a rescaling of the learning rate.`,
-     R`另一种常见写法（指数滑动平均），与重球写法只差学习率的一个缩放。`]
+     R`另一种常见写法（指数滑动平均），与重球写法只差学习率的一个缩放。`, 'ai']
   ],
   example: {
     title: 'Terminal velocity',
@@ -1307,16 +1469,16 @@ DECK.slides.push({
     [R`More momentum is not always better. With \(\beta\) close to one the iterate overshoots the minimum and oscillates along the valley before settling.`,
      R`动量不是越大越好：\(\beta\) 接近 1 时会冲过最小点，沿着山谷来回摆动才慢慢停下。`],
     [R`Check which convention a question uses before computing: with the factor \((1-\beta)\) or without it.`,
-     R`计算前先看题目用哪种写法：带不带 \((1-\beta)\) 因子。`]
+     R`计算前先看题目用哪种写法：带不带 \((1-\beta)\) 因子。`, 'ai']
   ],
   quiz: [
     { type: 'num', q: R`Heavy-ball momentum with \(\beta=0.9\), \(\eta=0.1\), \(v_0=0\). The first two gradients are both \(2\). How far has the parameter moved in total after two steps?`, answer: 0.58, tol: 0.006,
       why: [R`\(v_1=2\), step \(0.2\). \(v_2=0.9\cdot2+2=3.8\), step \(0.38\). Total \(0.58\); plain gradient descent would have moved \(0.4\).`,
             R`\(v_1=2\)，走 0.2；\(v_2=0.9\times2+2=3.8\)，走 0.38；合计 0.58。普通梯度下降只走 0.4。`] },
-    { type: 'mc', q: R`With \(\beta=0.99\), roughly how many past gradients does the velocity average over?`,
+    { keep: true, type: 'mc', q: R`With \(\beta=0.99\), roughly how many past gradients does the velocity average over?`,
       options: ['About 1', 'About 10', 'About 100', 'About 1000'], answer: 2,
       why: [R`The weights decay like \(\beta^k\), whose effective length is \(1/(1-\beta)=100\).`, R`权重按 \(\beta^k\) 衰减，有效长度为 \(1/(1-\beta)=100\)。`] },
-    { type: 'mc', q: R`On a quadratic with \(\kappa=100\), optimally tuned momentum changes the per-step contraction factor from about \(0.98\) to about`,
+    { keep: true, type: 'mc', q: R`On a quadratic with \(\kappa=100\), optimally tuned momentum changes the per-step contraction factor from about \(0.98\) to about`,
       options: [R`\(0.96\)`, R`\(0.82\)`, R`\(0.50\)`, R`\(0.10\)`], answer: 1,
       why: [R`\((\sqrt{100}-1)/(\sqrt{100}+1)=9/11\approx0.82\). The condition number is effectively replaced by its square root.`, R`\((10-1)/(10+1)=9/11\approx0.82\)：条件数相当于被开了平方。`] }
   ]
@@ -1329,27 +1491,34 @@ DECK.slides.push({
   kicker: 'Momentum chooses the direction. A running average of squared gradients sets the scale of each coordinate.',
   formula: R`\theta_t=\theta_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`,
   credit: 'AdaGrad 2011, RMSProp 2012, Adam 2014, AdamW 2017',
-  exam: 'AI notes Module 06 (section 6.2, the Adam and AdamW formula box and why AdamW beats Adam with an L2 penalty).',
+  ai: {
+    level: 'core',
+    where: R`Module 06 section 6.2 (the Adam and AdamW formula box).`,
+    asks: [
+      [R`Write the Adam update with both moment estimates and the bias correction.`, R`写出 Adam 的更新式，包括两个矩估计和偏差修正。`],
+      [R`Explain why the bias correction is needed, and how AdamW differs from Adam with an \(L_2\) penalty.`, R`解释为什么需要偏差修正，以及 AdamW 与“Adam 加 \(L_2\) 惩罚”的区别。`]
+    ]
+  },
   say: R`Momentum fixes the direction, but one learning rate still has to fit every weight. Adaptive methods divide each coordinate's step by the typical size of its own gradient, so steep coordinates take small steps and flat ones take large steps. Make the valley flatter with the slider: gradient descent and momentum slow down, while Adam needs about the same number of steps every time. Now tick the box that rotates the valley and the advantage disappears, because Adam only knows how to rescale along the coordinate axes.`,
   idea: [
     [R`Three steps lead to Adam. AdaGrad divides each coordinate's step by the square root of the sum of all its past squared gradients, so frequently updated coordinates slow down. RMSProp replaces the sum by an exponential moving average so the step size does not decay to zero. Adam adds momentum and a bias correction on top of RMSProp.`,
-     R`三步走到 Adam：AdaGrad 把每个坐标的步长除以它历史平方梯度之和的平方根，更新频繁的坐标会慢下来；RMSProp 把“求和”换成指数滑动平均，步长不再衰减到零；Adam 在 RMSProp 上再加动量和偏差修正。`],
+     R`三步走到 Adam：AdaGrad 把每个坐标的步长除以它历史平方梯度之和的平方根，更新频繁的坐标会慢下来；RMSProp 把“求和”换成指数滑动平均，步长不再衰减到零；Adam 在 RMSProp 上再加动量和偏差修正。`, 'ai'],
     [R`Bias correction. Both averages start at zero, so the early estimates are too small: \(\mathbb E[m_t]=(1-\beta_1^t)\,\mathbb E[g]\). Dividing by \(1-\beta_1^t\) and \(1-\beta_2^t\) removes the bias. A consequence worth remembering: the first Adam step has size \(\eta\) in every coordinate, whatever the scale of the gradient.`,
-     R`偏差修正：两个滑动平均都从零开始，早期估计偏小：\(\mathbb E[m_t]=(1-\beta_1^t)\mathbb E[g]\)。除以 \(1-\beta_1^t\) 和 \(1-\beta_2^t\) 就消除了偏差。一个值得记住的推论：Adam 的第一步在每个坐标上的大小都是 \(\eta\)，与梯度的量级无关。`],
+     R`偏差修正：两个滑动平均都从零开始，早期估计偏小：\(\mathbb E[m_t]=(1-\beta_1^t)\mathbb E[g]\)。除以 \(1-\beta_1^t\) 和 \(1-\beta_2^t\) 就消除了偏差。一个值得记住的推论：Adam 的第一步在每个坐标上的大小都是 \(\eta\)，与梯度的量级无关。`, 'ai'],
     [R`Adam as a cheap preconditioner. Dividing by \(\sqrt{\hat v}\) is a diagonal approximation of what Newton does with \(H^{-1}\): it equalizes the scales of the coordinates. It costs \(O(n)\) memory. It cannot undo a valley that runs diagonally across the coordinates, because a diagonal matrix cannot rotate.`,
      R`把 Adam 看作便宜的预条件：除以 \(\sqrt{\hat v}\) 相当于对牛顿法 \(H^{-1}\) 的对角近似，把各坐标的尺度拉齐，只需 \(O(n)\) 内存。但它对付不了斜着穿过坐标轴的山谷，因为对角矩阵不能旋转。`],
     [R`AdamW. Adding an \(L_2\) penalty to the loss puts \(\lambda\theta\) inside the gradient, where it is divided by \(\sqrt{\hat v}\); weights with large gradients are then barely regularized. AdamW applies the decay directly to the weights, outside the adaptive scaling. It is the standard optimizer for Transformers.`,
-     R`AdamW：把 \(L_2\) 惩罚加进损失，\(\lambda\theta\) 就进了梯度、会被 \(\sqrt{\hat v}\) 除，梯度大的权重几乎没被正则化。AdamW 把衰减直接作用在权重上，放在自适应缩放之外；它是 Transformer 的标准优化器。`]
+     R`AdamW：把 \(L_2\) 惩罚加进损失，\(\lambda\theta\) 就进了梯度、会被 \(\sqrt{\hat v}\) 除，梯度大的权重几乎没被正则化。AdamW 把衰减直接作用在权重上，放在自适应缩放之外；它是 Transformer 的标准优化器。`, 'ai']
   ],
   formulas: [
     [R`m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2`,
      R`First and second moment estimates. Defaults: \(\beta_1=0.9\), \(\beta_2=0.999\), \(\epsilon=10^{-8}\).`,
-     R`一阶、二阶矩估计。默认 \(\beta_1=0.9,\ \beta_2=0.999,\ \epsilon=10^{-8}\)。`],
-    [R`\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad\hat v_t=\frac{v_t}{1-\beta_2^t}`, R`Bias correction.`, R`偏差修正。`],
+     R`一阶、二阶矩估计。默认 \(\beta_1=0.9,\ \beta_2=0.999,\ \epsilon=10^{-8}\)。`, 'ai'],
+    [R`\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad\hat v_t=\frac{v_t}{1-\beta_2^t}`, R`Bias correction.`, R`偏差修正。`, 'ai'],
     [R`\text{AdamW:}\quad\theta_t=(1-\eta\lambda)\,\theta_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`,
-     R`Decoupled weight decay.`, R`解耦的权重衰减。`]
+     R`Decoupled weight decay.`, R`解耦的权重衰减。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'The first two Adam steps',
     en: R`Let \(g_1=4\) and \(g_2=1\) with the default \(\beta\)s. Step 1: \(m_1=0.4\), \(v_1=0.016\); after correction \(\hat m_1=4\), \(\hat v_1=16\), so the step is \(\eta\cdot4/4=\eta\). Step 2: \(m_2=0.9\cdot0.4+0.1=0.46\), \(\hat m_2=0.46/0.19=2.42\); \(v_2=0.016984\), \(\hat v_2=0.016984/0.001999=8.50\); the step is \(\eta\cdot2.42/2.92=0.83\,\eta\).`,
     zh: R`第一步无论梯度多大，步长都是 \(\eta\)；第二步是 \(0.83\,\eta\)。Adam 的步长由 \(\eta\) 决定，而不是由梯度的量级决定。`
@@ -1358,18 +1527,18 @@ DECK.slides.push({
     [R`Adam is not automatically better. With a constant learning rate it hovers around the minimum at a scale set by \(\eta\), so it still needs a schedule, and in some vision tasks SGD with momentum generalizes better.`,
      R`Adam 并不总是更好：学习率不变时它会在最小点附近以 \(\eta\) 的量级徘徊，所以仍然需要学习率调度；在一些视觉任务上，带动量的 SGD 泛化更好。`],
     [R`Adam with an \(L_2\) penalty is not AdamW. Only under plain SGD are an \(L_2\) penalty and weight decay the same thing.`,
-     R`Adam 加 \(L_2\) 惩罚不等于 AdamW；只有在普通 SGD 下，\(L_2\) 惩罚和权重衰减才是一回事。`]
+     R`Adam 加 \(L_2\) 惩罚不等于 AdamW；只有在普通 SGD 下，\(L_2\) 惩罚和权重衰减才是一回事。`, 'ai']
   ],
   quiz: [
-    { type: 'mc', q: R`Adam with \(\eta=0.001\) and default \(\beta\)s takes its first step with gradient \(g_1=-250\). By how much does the parameter change?`,
+    { ai: true, type: 'mc', q: R`Adam with \(\eta=0.001\) and default \(\beta\)s takes its first step with gradient \(g_1=-250\). By how much does the parameter change?`,
       options: [R`\(+0.001\)`, R`\(+0.25\)`, R`\(+250\)`, R`\(+0.0001\)`], answer: 0,
       why: [R`After bias correction \(\hat m_1=g_1\) and \(\hat v_1=g_1^2\), so the update is \(-\eta\,g_1/|g_1|=+0.001\). The size of the gradient cancels.`,
             R`偏差修正后 \(\hat m_1=g_1,\ \hat v_1=g_1^2\)，更新量为 \(-\eta\,g_1/|g_1|=+0.001\)，梯度的大小被约掉了。`] },
-    { type: 'mc', q: R`Why does Adam need bias correction?`,
+    { ai: true, type: 'mc', q: R`Why does Adam need bias correction?`,
       options: ['To keep the learning rate positive', 'Because the moving averages start at zero and are biased towards zero in early steps', 'To make the method invariant to rotations', 'To remove the gradient noise'], answer: 1,
       why: [R`With \(m_0=v_0=0\), \(m_t\) underestimates the mean gradient by the factor \(1-\beta_1^t\), and similarly for \(v_t\). Dividing by these factors corrects it.`,
             R`\(m_0=v_0=0\) 时，\(m_t\) 低估平均梯度，差一个因子 \(1-\beta_1^t\)，\(v_t\) 同理；除以这些因子即可修正。`] },
-    { type: 'mc', q: R`How does AdamW differ from Adam with an \(L_2\) penalty added to the loss?`,
+    { ai: true, type: 'mc', q: R`How does AdamW differ from Adam with an \(L_2\) penalty added to the loss?`,
       options: ['It uses a larger learning rate', 'It applies weight decay directly to the weights, outside the adaptive scaling', 'It drops the momentum term', 'It replaces the second moment by the Hessian'], answer: 1,
       why: [R`In Adam with \(L_2\), the term \(\lambda\theta\) is divided by \(\sqrt{\hat v}\) like the rest of the gradient, so the amount of regularization varies from weight to weight. AdamW decouples the two.`,
             R`Adam 加 \(L_2\) 时，\(\lambda\theta\) 和梯度一起被 \(\sqrt{\hat v}\) 除，各权重的正则强度不一致；AdamW 把两者解耦。`] },
@@ -1388,13 +1557,20 @@ DECK.slides.push({
   title: 'Across the divide',
   kicker: 'Stack nonlinear layers and the single bowl breaks into many valleys, saddles and plateaus. The tools stay the same; the guarantee goes.',
   formula: R`\nabla f(\theta)=0\;\;\not\Rightarrow\;\;\theta\text{ is a global minimum}`,
-  exam: 'AI notes Module 02 (section 2.3, stationary points and saddle points), Module 06 (weight initialization and symmetry breaking), Module 08 (k-means local minima).',
+  ai: {
+    level: 'part',
+    where: R`Module 02 section 2.3 (stationary points and saddle points), Module 06 section 6.1 (never initialize all weights to zero), Module 08 section 8.1 (local minima of K-means).`,
+    asks: [
+      [R`Classify a stationary point as a minimum, a maximum or a saddle from its Hessian.`, R`根据 Hessian 判断驻点是极小、极大还是鞍点。`],
+      [R`Explain why zero initialization fails, and why random restarts help K-means.`, R`解释为什么全零初始化不行，为什么随机重启对 K-means 有帮助。`]
+    ]
+  },
   say: R`This is the loss surface of nothing in particular, but it has the features of a neural network's: several valleys of different depth, with passes between them. Click anywhere to release a walker. Each one runs plain gradient descent, each one stops where the gradient is zero, and they do not agree on where that is. Everything from here to GPT happens on terrain like this.`,
   idea: [
     [R`Why a neural network's loss is non-convex. Swap two hidden units, together with their incoming and outgoing weights, and the network computes exactly the same function. So every minimum has many mirror images with the same loss. If the loss were convex, every point on the segment between two such minima would also be a minimum; in general that averaged network is much worse. Hence the loss cannot be convex.`,
      R`为什么神经网络的损失非凸：把两个隐藏单元连同它们的输入、输出权重一起交换，网络计算的函数完全不变，所以每个极小点都有许多损失相同的“镜像”。如果损失是凸的，两个镜像极小点连线上的所有点也都得是极小点；而一般来说“取平均后的网络”要差得多。所以损失不可能是凸的。`],
     [R`Stationary points come in three kinds, told apart by the Hessian: all eigenvalues positive is a local minimum, all negative a local maximum, mixed signs a saddle point. In high dimensions saddles vastly outnumber minima, since a minimum needs every one of millions of directions to curve upward. Gradient methods slow down on the flat region around a saddle.`,
-     R`驻点有三种，用 Hessian 区分：特征值全正是局部极小，全负是局部极大，有正有负是鞍点。高维空间里鞍点远多于极小点——极小点要求上百万个方向全都向上弯。梯度方法在鞍点附近的平坦区域会变慢。`],
+     R`驻点有三种，用 Hessian 区分：特征值全正是局部极小，全负是局部极大，有正有负是鞍点。高维空间里鞍点远多于极小点——极小点要求上百万个方向全都向上弯。梯度方法在鞍点附近的平坦区域会变慢。`, 'ai'],
     [R`What survives the crossing. With a step size below \(2/L\), gradient descent still decreases the loss at every step, and the gradient norm still goes to zero. What is lost is the last line of the convex story: a zero gradient no longer certifies the global minimum. The result now depends on the starting point, the step size and the noise.`,
      R`过了分水岭还剩什么：步长小于 \(2/L\) 时，梯度下降仍然每步都让损失下降，梯度范数仍然趋于零。丢掉的是凸情形的最后一句话——梯度为零不再保证是全局最小。结果现在取决于起点、步长和噪声。`],
     [R`Why it works anyway. Modern networks have far more parameters than training examples, so there are many settings that fit the data, and experiments suggest that most local minima reached in practice have loss close to the best. Good initialization, the noise of SGD and the architectural tricks two slides ahead do the rest. This is an empirical finding, not a theorem.`,
@@ -1402,24 +1578,24 @@ DECK.slides.push({
   ],
   formulas: [
     [R`H\succ0:\ \text{local minimum}\qquad H\prec0:\ \text{local maximum}\qquad H\text{ indefinite}:\ \text{saddle}`,
-     R`Second-order classification of a stationary point.`, R`驻点的二阶分类。`],
+     R`Second-order classification of a stationary point.`, R`驻点的二阶分类。`, 'ai'],
     [R`\min_{0\le t<k}\lVert\nabla f(\theta_t)\rVert^2\;\le\;\frac{2L\,\big(f(\theta_0)-f^\star\big)}{k}`,
      R`What gradient descent with \(\eta=1/L\) still guarantees without convexity: an approximately stationary point.`,
      R`没有凸性时，\(\eta=1/L\) 的梯度下降仍能保证的事：找到一个近似驻点。`]
   ],
-  example: {
+  example: { ai: true,
     title: R`A double well: \(f(x)=x^4-2x^2\)`,
     en: R`\(f'(x)=4x^3-4x\) vanishes at \(x=-1,\,0,\,1\). Since \(f''(x)=12x^2-4\), the point \(x=0\) is a local maximum and \(x=\pm1\) are minima with \(f=-1\). Gradient descent from \(x_0=0.5\) ends at \(+1\); from \(x_0=-0.5\) it ends at \(-1\); started exactly at \(0\) it never moves. In two dimensions \(f(x,y)=x^2-y^2\) has \(H=\operatorname{diag}(2,-2)\) at the origin: a saddle.`,
     zh: R`\(x=0\) 是局部极大，\(x=\pm1\) 是两个极小。从 0.5 出发到 +1，从 −0.5 出发到 −1，恰好从 0 出发则一步都不动。二维的 \(x^2-y^2\) 在原点 Hessian 为 \(\operatorname{diag}(2,-2)\)，是鞍点。`
   },
   traps: [
     [R`Never initialize all weights of a layer to the same value. Identical hidden units receive identical gradients and stay identical: the symmetry is never broken.`,
-     R`同一层的权重绝不能初始化成相同的值：相同的隐藏单元收到相同的梯度，永远保持相同，对称性打不破。`],
+     R`同一层的权重绝不能初始化成相同的值：相同的隐藏单元收到相同的梯度，永远保持相同，对称性打不破。`, 'ai'],
     [R`Non-convex does not mean gradient methods are useless. It means their result is a stationary point whose quality has to be checked empirically.`,
      R`非凸不代表梯度方法没用，只代表它给出的是一个驻点，质量要靠实验来检验。`]
   ],
   quiz: [
-    { type: 'mc', q: R`At a stationary point the Hessian has eigenvalues \(3,\,-1,\,2\). What kind of point is it?`,
+    { ai: true, type: 'mc', q: R`At a stationary point the Hessian has eigenvalues \(3,\,-1,\,2\). What kind of point is it?`,
       options: ['Local minimum', 'Local maximum', 'Saddle point', 'Global minimum'], answer: 2,
       why: [R`Mixed signs: the function curves up in two directions and down in one. That is a saddle.`, R`特征值有正有负：两个方向向上弯、一个方向向下弯，是鞍点。`] },
     { type: 'mc', q: R`Which argument shows that the loss of a network with hidden units is not convex in its weights?`,
@@ -1441,47 +1617,57 @@ DECK.slides.push({
   kicker: 'Hill climbing stops in the first dip it finds. Simulated annealing starts hot and wanders, then cools into a deep valley.',
   formula: R`P(\text{accept})=\min\!\big(1,\;e^{-\Delta E/T}\big)`,
   credit: 'Metropolis 1953, Kirkpatrick, Gelatt and Vecchi 1983',
-  exam: 'AI notes Module 02 (section 2.2, hill climbing, random restarts, beam search, genetic algorithms and the annealing acceptance rule; worked example 2.1).',
+  ai: {
+    level: 'core',
+    where: R`Module 02 section 2.2 (hill climbing, random restarts, beam search, genetic algorithms, the annealing rule) and worked example 2.1. Syllabus topic 4 is exactly this slide.`,
+    asks: [
+      [R`Compute the probability that annealing accepts a worse move at a given temperature, with the right sign convention.`, R`计算给定温度下退火接受一个变差移动的概率，注意符号约定。`],
+      [R`Name the three traps of hill climbing and the remedies: sideways moves and random restarts.`, R`说出爬山法的三种陷阱及对策：横向移动、随机重启。`],
+      [R`Contrast local beam search with \(k\) independent restarts; describe selection, crossover and mutation in a genetic algorithm.`, R`对比局部束搜索与 \(k\) 次独立重启；说明遗传算法中的选择、交叉、变异。`]
+    ]
+  },
   say: R`Some problems have no gradient to follow: the states are discrete, or the objective is a black box. Local search tries a random neighbour and keeps it if it is better. Set the temperature to zero and that is hill climbing: it stops in the first dip. Raise the starting temperature and the walker also accepts worse moves, often at first and more and more rarely as it cools. That is how it gets out of the shallow valleys. It is a different answer to non-convexity from the one deep learning chose, and it is in the syllabus.`,
   idea: [
-    [R`Local search keeps one current state and moves to neighbours. Hill climbing accepts only improvements and stops when there are none, which may be a local optimum, a ridge or a plateau. Random restarts fix this by brute force: if one run succeeds with probability \(p\), the expected number of runs is \(1/p\). Local beam search keeps \(k\) states, and genetic algorithms recombine them.`,
-     R`局部搜索只保留一个当前状态，在邻居间移动。爬山法只接受变好的移动，没有更好的邻居就停——可能停在局部最优、山脊或平台上。随机重启用蛮力解决：单次成功概率为 \(p\) 时，期望需要 \(1/p\) 次。局部束搜索同时保留 \(k\) 个状态，遗传算法再对它们做重组。`],
+    [R`Local search keeps one current state and moves to neighbours. Hill climbing accepts only improvements and stops when there are none, which may be a local optimum, a ridge or a plateau. Random restarts fix this by brute force: if one run succeeds with probability \(p\), the expected number of runs is \(1/p\). Allowing a bounded number of sideways moves lets it cross a shoulder without looping forever.`,
+     R`局部搜索只保留一个当前状态，在邻居间移动。爬山法只接受变好的移动，没有更好的邻居就停——可能停在局部最优、山脊或平台上。随机重启用蛮力解决：单次成功概率为 \(p\) 时，期望需要 \(1/p\) 次。允许有限次“横向移动”，可以走出肩部平台而不至于无限循环。`, 'ai'],
     [R`Simulated annealing accepts every improving move and accepts a worsening move with probability \(e^{-\Delta E/T}\), where \(\Delta E>0\) is how much worse the neighbour is and \(T\) is the temperature. Small deteriorations are accepted often, large ones rarely. The temperature is lowered step by step according to a cooling schedule.`,
-     R`模拟退火：变好的移动一律接受；变差的移动以概率 \(e^{-\Delta E/T}\) 接受，其中 \(\Delta E>0\) 是变差的幅度，\(T\) 是温度。小幅变差常被接受，大幅变差很少被接受。温度按冷却计划逐步降低。`],
+     R`模拟退火：变好的移动一律接受；变差的移动以概率 \(e^{-\Delta E/T}\) 接受，其中 \(\Delta E>0\) 是变差的幅度，\(T\) 是温度。小幅变差常被接受，大幅变差很少被接受。温度按冷却计划逐步降低。`, 'ai'],
     [R`The two limits explain the behaviour. As \(T\to\infty\) every move is accepted: a random walk that explores everything and settles nowhere. As \(T\to0\) no worsening move is accepted: hill climbing. Annealing moves gradually from the first regime to the second, from exploration to exploitation.`,
-     R`两个极限解释了它的行为：\(T\to\infty\) 时什么移动都接受，是随机游走，到处探索但哪也不停；\(T\to0\) 时变差的移动一概不接受，就是爬山法。退火从前者逐渐过渡到后者，即从探索过渡到利用。`],
+     R`两个极限解释了它的行为：\(T\to\infty\) 时什么移动都接受，是随机游走，到处探索但哪也不停；\(T\to0\) 时变差的移动一概不接受，就是爬山法。退火从前者逐渐过渡到后者，即从探索过渡到利用。`, 'ai'],
     [R`What is guaranteed. If the temperature is lowered slowly enough, the probability of ending in a global optimum tends to one, but the schedules that guarantee this are far too slow to use. In practice geometric cooling \(T\leftarrow\alpha T\) with \(\alpha\) just below one is common, and the method is a heuristic for travelling-salesman tours, chip placement and timetabling.`,
-     R`理论保证：只要降温足够慢，最终落在全局最优的概率趋于 1；但能保证这一点的降温计划慢到没法用。实践中常用几何降温 \(T\leftarrow\alpha T\)（\(\alpha\) 略小于 1），作为旅行商、芯片布局、排课排考等问题的启发式方法。`],
+     R`理论保证：只要降温足够慢，最终落在全局最优的概率趋于 1；但能保证这一点的降温计划慢到没法用。实践中常用几何降温 \(T\leftarrow\alpha T\)（\(\alpha\) 略小于 1），作为旅行商、芯片布局、排课排考等问题的启发式方法。`, 'ai'],
     [R`The link to the rest of the talk. Annealing and SGD both use randomness to avoid being trapped, and the learning rate of SGD plays a role similar to a temperature. The difference is that SGD's noise is centred on the true downhill direction, which is why it scales to billions of dimensions where blind proposals would not.`,
-     R`和整场报告的联系：退火和 SGD 都用随机性来避免被困住，SGD 的学习率扮演着类似温度的角色。区别在于 SGD 的噪声以真实的下降方向为中心，所以它能扩展到几十亿维，而盲目的随机提议做不到。`]
+     R`和整场报告的联系：退火和 SGD 都用随机性来避免被困住，SGD 的学习率扮演着类似温度的角色。区别在于 SGD 的噪声以真实的下降方向为中心，所以它能扩展到几十亿维，而盲目的随机提议做不到。`],
+    [R`Two population methods complete the family. Local beam search keeps \(k\) states, generates all their successors and keeps the best \(k\) overall. Unlike \(k\) independent restarts, the searches share information and crowd into the promising region; stochastic beam search samples the survivors to keep diversity. A genetic algorithm adds recombination: selection in proportion to fitness, crossover of two parents, and random mutation.`,
+     R`还有两种“群体”方法。局部束搜索同时保留 \(k\) 个状态，生成它们的全部后继，再在整体里选最好的 \(k\) 个。它和 \(k\) 次独立重启不同：各条搜索之间共享信息，会一起涌向有希望的区域；随机束搜索则按概率抽取幸存者，以保持多样性。遗传算法再加上重组：按适应度比例选择、两个亲本交叉、随机变异。`, 'ai']
   ],
   formulas: [
     [R`\text{Maximization (AIMA): }\Delta E=\text{value(next)}-\text{value(current)},\quad P=\begin{cases}1,&\Delta E>0\\ e^{\Delta E/T},&\Delta E\le0\end{cases}`,
      R`The textbook writes the rule for maximization, so a worse move has negative \(\Delta E\) and the exponent has no minus sign. For minimization of a cost the exponent is \(-\Delta E/T\). Both say the same thing.`,
-     R`教材按“最大化”来写：变差的移动 \(\Delta E<0\)，指数里没有负号；若是最小化代价，指数是 \(-\Delta E/T\)。两种写法说的是同一件事。`],
-    [R`T_{k+1}=\alpha\,T_k,\qquad0<\alpha<1`, R`Geometric cooling schedule.`, R`几何降温计划。`],
-    [R`\mathbb E[\text{number of restarts}]=\frac1p`, R`Random-restart hill climbing when one run succeeds with probability \(p\).`, R`单次成功概率为 \(p\) 时，随机重启爬山法的期望重启次数。`]
+     R`教材按“最大化”来写：变差的移动 \(\Delta E<0\)，指数里没有负号；若是最小化代价，指数是 \(-\Delta E/T\)。两种写法说的是同一件事。`, 'ai'],
+    [R`T_{k+1}=\alpha\,T_k,\qquad0<\alpha<1`, R`Geometric cooling schedule.`, R`几何降温计划。`, 'ai'],
+    [R`\mathbb E[\text{number of restarts}]=\frac1p`, R`Random-restart hill climbing when one run succeeds with probability \(p\).`, R`单次成功概率为 \(p\) 时，随机重启爬山法的期望重启次数。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'The acceptance probability at two temperatures',
     en: R`A neighbour is worse by \(4\). At \(T=10\) it is accepted with probability \(e^{-4/10}=e^{-0.4}\approx0.670\). At \(T=2\) the probability is \(e^{-4/2}=e^{-2}\approx0.135\). The same bad move that is taken two times in three while hot is taken about one time in seven once the system has cooled.`,
     zh: R`邻居差了 4：\(T=10\) 时接受概率约 0.670，\(T=2\) 时约 0.135。同一个“坏”移动，热的时候三次里接受两次，冷下来之后大约七次才接受一次。`
   },
   traps: [
     [R`Check the sign convention before computing. A probability above one means the sign of \(\Delta E\) has been mixed up.`,
-     R`计算前先确认符号约定；算出大于 1 的“概率”，就是把 \(\Delta E\) 的符号弄反了。`],
+     R`计算前先确认符号约定；算出大于 1 的“概率”，就是把 \(\Delta E\) 的符号弄反了。`, 'ai'],
     [R`Annealing is not gradient descent with noise. It needs only the ability to evaluate the objective and to propose a neighbour, which is why it applies to discrete problems.`,
-     R`退火不是“带噪声的梯度下降”：它只需要能计算目标值、能提出一个邻居，所以适用于离散问题。`]
+     R`退火不是“带噪声的梯度下降”：它只需要能计算目标值、能提出一个邻居，所以适用于离散问题。`, 'ai']
   ],
   quiz: [
-    { type: 'num', q: R`Minimization. The current cost is \(20\), a proposed neighbour costs \(23\), and \(T=6\). With what probability is the move accepted? Give two decimals.`, answer: 0.61, tol: 0.006,
+    { ai: true, type: 'num', q: R`Minimization. The current cost is \(20\), a proposed neighbour costs \(23\), and \(T=6\). With what probability is the move accepted? Give two decimals.`, answer: 0.61, tol: 0.006,
       why: [R`\(\Delta E=3\), so \(P=e^{-3/6}=e^{-0.5}\approx0.61\).`, R`\(\Delta E=3\)，\(P=e^{-0.5}\approx0.61\)。`] },
-    { type: 'mc', q: R`As the temperature approaches zero, simulated annealing behaves like`,
+    { ai: true, type: 'mc', q: R`As the temperature approaches zero, simulated annealing behaves like`,
       options: ['a random walk', 'hill climbing', 'breadth-first search', 'gradient descent with momentum'], answer: 1,
       why: [R`With \(T\to0\) the acceptance probability of any worsening move goes to zero, so only improvements are taken.`, R`\(T\to0\) 时，任何变差移动的接受概率都趋于零，只剩下“变好才走”。`] },
-    { type: 'num', q: R`Steepest-ascent hill climbing solves a random 8-queens instance with probability about \(0.14\). How many runs does random-restart hill climbing need on average? Round to the nearest integer.`, answer: 7, tol: 0.5,
+    { ai: true, type: 'num', q: R`Steepest-ascent hill climbing solves a random 8-queens instance with probability about \(0.14\). How many runs does random-restart hill climbing need on average? Round to the nearest integer.`, answer: 7, tol: 0.5,
       why: [R`\(1/p=1/0.14\approx7.1\), so about seven runs.`, R`\(1/p=1/0.14\approx7.1\)，约 7 次。`] },
-    { type: 'tf', q: R`True or false: simulated annealing is guaranteed to find the global optimum in polynomial time.`, answer: false,
+    { ai: true, type: 'tf', q: R`True or false: simulated annealing is guaranteed to find the global optimum in polynomial time.`, answer: false,
       why: [R`False. The guarantee holds only in the limit of infinitely slow cooling. With a practical schedule it is a heuristic that often does well.`,
             R`错。保证只在“无限慢降温”的极限下成立；实际的降温计划下，它是一种常常表现不错的启发式方法。`] }
   ]
@@ -1494,47 +1680,61 @@ DECK.slides.push({
   kicker: 'The chain rule, applied from the output backwards, reuses every intermediate result.',
   formula: R`\delta^{[l]}=\big(W^{[l+1]\top}\delta^{[l+1]}\big)\odot g'(z^{[l]}),\qquad\frac{\partial\mathcal L}{\partial W^{[l]}}=\delta^{[l]}\,a^{[l-1]\top}`,
   credit: 'Rumelhart, Hinton and Williams, 1986',
-  exam: 'AI notes Module 06 (section 6.1, backpropagation formulas, activations, initialization; worked example 6.1 uses the same numbers as this slide).',
+  ai: {
+    level: 'core',
+    where: R`Module 06 section 6.1 (backpropagation formulas, activations, initialization) and worked example 6.1, which uses the same numbers as this slide.`,
+    asks: [
+      [R`Given the weights of a small network, compute its output.`, R`给定小网络的权重，计算输出（前向传播）。`],
+      [R`Compute the gradients by backpropagation and take one SGD step.`, R`用反向传播求梯度，并走一步 SGD。`],
+      [R`Explain why ReLU is preferred to the sigmoid, and what the dying-ReLU problem is.`, R`解释为什么 ReLU 优于 sigmoid，什么是 ReLU 死亡问题。`]
+    ],
+    seen: [R`2023 spring: compute a network's output from given weights, and explain why ReLU is preferred to the sigmoid.`, R`2023 春季回忆卷：给定权重求网络输出；解释为什么 ReLU 优于 sigmoid。`]
+  },
   say: R`Deep learning chose gradients over blind search, so it needs the gradient of a function with millions of parameters. Backpropagation delivers it. Run the forward pass and every node stores its value. Run the backward pass and every node receives the derivative of the loss with respect to itself, computed from its successor by one multiplication. Then take the SGD step and watch the loss fall. The whole gradient costs about as much as two forward passes, whatever the number of weights.`,
   idea: [
     [R`A network is a composition of simple functions. The forward pass computes and stores \(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) and \(a^{[l]}=g(z^{[l]})\) layer by layer. The backward pass computes \(\delta^{[l]}=\partial\mathcal L/\partial z^{[l]}\) from the last layer to the first, each from the one after it. The gradient of every weight is then a product of two stored quantities.`,
-     R`网络是简单函数的复合。前向传播逐层计算并保存 \(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) 和 \(a^{[l]}=g(z^{[l]})\)；反向传播从最后一层往前算 \(\delta^{[l]}=\partial\mathcal L/\partial z^{[l]}\)，每一层都由后一层得到。于是每个权重的梯度就是两个已保存量的乘积。`],
+     R`网络是简单函数的复合。前向传播逐层计算并保存 \(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) 和 \(a^{[l]}=g(z^{[l]})\)；反向传播从最后一层往前算 \(\delta^{[l]}=\partial\mathcal L/\partial z^{[l]}\)，每一层都由后一层得到。于是每个权重的梯度就是两个已保存量的乘积。`, 'ai'],
     [R`Why backwards. The loss is a single number that depends on millions of weights. Reverse-mode differentiation gets all the partial derivatives in one sweep at a cost of a small constant times the forward pass. Perturbing each weight in turn would need one forward pass per weight.`,
      R`为什么要“反向”：损失是一个数，却依赖上百万个权重。反向模式求导一趟就得到全部偏导，代价是前向传播的一个小常数倍；若逐个扰动权重，每个权重都要一次前向传播。`],
     [R`A convenient cancellation. With a sigmoid output and binary cross-entropy, or a softmax output and cross-entropy, the output error is simply \(\delta^{[L]}=\hat y-y\).`,
-     R`一个方便的化简：sigmoid 输出配二元交叉熵，或 softmax 输出配交叉熵时，输出层误差就是 \(\delta^{[L]}=\hat y-y\)。`],
+     R`一个方便的化简：sigmoid 输出配二元交叉熵，或 softmax 输出配交叉熵时，输出层误差就是 \(\delta^{[L]}=\hat y-y\)。`, 'ai'],
     [R`How depth makes it hard. The backward pass multiplies by \(W^\top\) and by \(g'(z)\) at every layer. If these factors are mostly below one the gradient vanishes; if above one it explodes. The sigmoid's derivative never exceeds \(0.25\), which is why deep sigmoid networks would not train and why ReLU, careful initialization, normalization and skip connections appear on the next slide.`,
-     R`深度带来的困难：反向传播每经过一层就乘一次 \(W^\top\) 和 \(g'(z)\)。这些因子大多小于 1 则梯度消失，大于 1 则梯度爆炸。sigmoid 的导数不超过 0.25，这就是深层 sigmoid 网络训练不动的原因，也是下一页出现 ReLU、精心初始化、归一化和跳连的原因。`]
+     R`深度带来的困难：反向传播每经过一层就乘一次 \(W^\top\) 和 \(g'(z)\)。这些因子大多小于 1 则梯度消失，大于 1 则梯度爆炸。sigmoid 的导数不超过 0.25，这就是深层 sigmoid 网络训练不动的原因，也是下一页出现 ReLU、精心初始化、归一化和跳连的原因。`, 'ai'],
+    [R`Why the nonlinearity is mandatory. Without an activation function the layers multiply into a single matrix, \(W^{[L]}\cdots W^{[1]}x\), and the deep network is only a linear model. With one hidden layer and a nonlinear activation, a network can already approximate any continuous function (the universal approximation theorem); depth makes the representation far more economical.`,
+     R`为什么非线性必不可少：没有激活函数，各层相乘就塌缩成一个矩阵 \(W^{[L]}\cdots W^{[1]}x\)，深层网络只是个线性模型。有一个隐藏层加非线性激活，网络就已经能逼近任意连续函数（万能逼近定理）；加深则让表示省得多。`, 'ai']
   ],
   formulas: [
-    [R`z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]},\qquad a^{[l]}=g\big(z^{[l]}\big)`, R`Forward pass.`, R`前向传播。`],
+    [R`z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]},\qquad a^{[l]}=g\big(z^{[l]}\big)`, R`Forward pass.`, R`前向传播。`, 'ai'],
     [R`\delta^{[L]}=\frac{\partial\mathcal L}{\partial a^{[L]}}\odot g'\big(z^{[L]}\big),\qquad\frac{\partial\mathcal L}{\partial b^{[l]}}=\delta^{[l]}`,
-     R`Output error and bias gradient.`, R`输出层误差与偏置的梯度。`],
+     R`Output error and bias gradient.`, R`输出层误差与偏置的梯度。`, 'ai'],
     [R`\sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)\le\tfrac14,\qquad\operatorname{ReLU}'(z)=\mathbb 1[z>0]`,
-     R`Local derivatives of the two most examined activations.`, R`最常考的两个激活函数的局部导数。`]
+     R`Local derivatives of the two most examined activations.`, R`最常考的两个激活函数的局部导数。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'One neuron per layer, by hand',
     en: R`Input \(x=2\), target \(y=1\), weights \(w_1=0.5,\ b_1=0,\ w_2=1,\ b_2=-1\), ReLU then sigmoid. Forward: \(z_1=1\), \(a_1=1\), \(z_2=0\), \(\hat y=0.5\), \(\mathcal L=-\ln0.5=0.693\). Backward: \(\delta_2=\hat y-y=-0.5\), so \(\partial\mathcal L/\partial w_2=\delta_2a_1=-0.5\) and \(\partial\mathcal L/\partial b_2=-0.5\). Then \(\delta_1=w_2\delta_2\cdot\operatorname{ReLU}'(z_1)=-0.5\), so \(\partial\mathcal L/\partial w_1=\delta_1x=-1\) and \(\partial\mathcal L/\partial b_1=-0.5\). An SGD step with \(\eta=0.2\) gives \(w_1=0.7,\ b_1=0.1,\ w_2=1.1,\ b_2=-0.9\), and the loss drops to \(0.387\).`,
     zh: R`这就是幻灯片上的那张计算图：前向得到损失 0.693，反向依次得到 \(\delta_2=-0.5\)、\(\delta_1=-0.5\) 和四个参数的梯度；用 \(\eta=0.2\) 走一步后损失降到 0.387。`
   },
   traps: [
     [R`Backpropagation is not an optimizer. It computes the gradient; SGD, momentum or Adam decide what to do with it.`,
-     R`反向传播不是优化器：它只负责算梯度，拿梯度怎么走是 SGD、动量或 Adam 的事。`],
+     R`反向传播不是优化器：它只负责算梯度，拿梯度怎么走是 SGD、动量或 Adam 的事。`, 'ai'],
     [R`A ReLU with negative input passes no gradient at all. A unit whose input stays negative for every example never recovers: the dying ReLU problem.`,
-     R`输入为负的 ReLU 不传任何梯度；若一个单元对所有样本的输入都为负，它就再也恢复不了——这就是“ReLU 死亡”问题。`]
+     R`输入为负的 ReLU 不传任何梯度；若一个单元对所有样本的输入都为负，它就再也恢复不了——这就是“ReLU 死亡”问题。`, 'ai']
   ],
   quiz: [
-    { type: 'num', q: R`Sigmoid output with binary cross-entropy: \(\hat y=0.8\), \(y=1\), and the activation feeding the output weight is \(a=3\). What is \(\partial\mathcal L/\partial w\)?`, answer: -0.6, tol: 0.006,
+    { ai: true, type: 'num', q: R`Sigmoid output with binary cross-entropy: \(\hat y=0.8\), \(y=1\), and the activation feeding the output weight is \(a=3\). What is \(\partial\mathcal L/\partial w\)?`, answer: -0.6, tol: 0.006,
       why: [R`\(\delta=\hat y-y=-0.2\), and the weight gradient is \(\delta\,a=-0.6\).`, R`\(\delta=\hat y-y=-0.2\)，权重梯度为 \(\delta a=-0.6\)。`] },
-    { type: 'mc', q: R`In a 10-layer sigmoid network, by at most what factor do the activation derivatives alone scale a gradient that travels through all ten layers?`,
+    { ai: true, type: 'mc', q: R`In a 10-layer sigmoid network, by at most what factor do the activation derivatives alone scale a gradient that travels through all ten layers?`,
       options: [R`\(0.25\)`, R`\(2.5\)`, R`about \(10^{-6}\)`, R`about \(10^{-3}\)`], answer: 2,
       why: [R`\(0.25^{10}\approx9.5\times10^{-7}\). This is the vanishing-gradient problem.`, R`\(0.25^{10}\approx9.5\times10^{-7}\)，这就是梯度消失。`] },
-    { type: 'mc', q: R`Which statement describes backpropagation correctly?`,
+    { ai: true, type: 'mc', q: R`Which statement describes backpropagation correctly?`,
       options: ['An optimizer that replaces gradient descent', 'An algorithm that computes the gradient of the loss with respect to all weights', 'A method for choosing the learning rate', 'A regularization technique'], answer: 1,
       why: [R`It is reverse-mode automatic differentiation applied to a network. The update rule is a separate choice.`, R`它是把反向模式自动微分用在网络上；怎么更新参数是另一回事。`] },
-    { type: 'num', q: R`A ReLU unit has input \(z=-0.3\) and receives an upstream gradient of \(5\). What gradient does it pass back to \(z\)?`, answer: 0, tol: 0.001,
-      why: [R`\(\operatorname{ReLU}'(-0.3)=0\), so the gradient is \(5\cdot0=0\).`, R`\(\operatorname{ReLU}'(-0.3)=0\)，所以传回的梯度是 0。`] }
+    { ai: true, type: 'num', q: R`A ReLU unit has input \(z=-0.3\) and receives an upstream gradient of \(5\). What gradient does it pass back to \(z\)?`, answer: 0, tol: 0.001,
+      why: [R`\(\operatorname{ReLU}'(-0.3)=0\), so the gradient is \(5\cdot0=0\).`, R`\(\operatorname{ReLU}'(-0.3)=0\)，所以传回的梯度是 0。`] },
+    { type: 'num', ai: true, q: R`A network has inputs \(x=(1,2)\), two ReLU hidden units \(h_1=\operatorname{ReLU}(x_1-x_2)\) and \(h_2=\operatorname{ReLU}(0.5x_1+0.5x_2)\), and output \(\hat y=\sigma(2h_1+h_2-1.5)\). What is \(\hat y\)?`, answer: 0.5, tol: 0.006,
+      why: [R`\(h_1=\operatorname{ReLU}(-1)=0\) and \(h_2=\operatorname{ReLU}(1.5)=1.5\), so the output unit receives \(0+1.5-1.5=0\) and \(\hat y=\sigma(0)=0.5\).`,
+            R`\(h_1=\operatorname{ReLU}(-1)=0\)，\(h_2=\operatorname{ReLU}(1.5)=1.5\)，输出单元的输入是 \(0+1.5-1.5=0\)，所以 \(\hat y=\sigma(0)=0.5\)。`] }
   ]
 });
 
@@ -1543,28 +1743,37 @@ DECK.slides.push({
   id: 'trainable', part: 'beyond', vis: 'schedule', minutes: 2, optional: true,
   title: 'Reshape the landscape instead of fighting it',
   kicker: 'Initialization, normalization, skip connections and a learning-rate schedule turn a hostile loss surface into one that gradient methods can walk.',
-  exam: 'AI notes Module 06 (sections 6.1 and 6.2: Xavier and He initialization, dropout, BatchNorm and LayerNorm, ResNet), Module 04 (weight decay and early stopping).',
+  ai: {
+    level: 'core',
+    where: R`Module 06 sections 6.1 and 6.2 (Xavier and He initialization, inverted dropout, BatchNorm versus LayerNorm, ResNet), Module 04 section 4.2 (weight decay, early stopping), Module 09 section 9.1 (gradient clipping). Learning-rate schedules are not in the AI notes.`,
+    asks: [
+      [R`Choose and compute an initialization, Xavier or He, for a given layer.`, R`为给定的层选择并计算初始化（Xavier 或 He）。`],
+      [R`Compare BatchNorm and LayerNorm, including what happens at test time.`, R`比较 BatchNorm 与 LayerNorm，包括测试时的行为。`],
+      [R`Explain the degradation problem and how a skip connection removes it.`, R`解释“退化”问题，以及跳连如何消除它。`],
+      [R`Explain weight decay, dropout and early stopping as regularizers.`, R`把权重衰减、Dropout、早停作为正则化手段来解释。`]
+    ]
+  },
   say: R`Nobody found a better optimizer for deep networks than noisy gradient descent. What changed is the terrain. Initialization puts the walker somewhere gradients are healthy. Normalization and skip connections smooth the surface and keep gradients flowing through a hundred layers. And the step size is no longer a constant: it warms up, peaks, and decays. Pick the schedules on the right; the last one is what trains GPT.`,
   idea: [
     [R`Initialization. Weights are drawn at random to break symmetry, with a variance chosen so that signals neither die nor blow up from layer to layer: Xavier initialization for tanh and sigmoid, He initialization for ReLU.`,
-     R`初始化：权重随机抽取以打破对称，方差的选取让信号逐层传播时既不消失也不爆炸——tanh/sigmoid 用 Xavier，ReLU 用 He。`],
+     R`初始化：权重随机抽取以打破对称，方差的选取让信号逐层传播时既不消失也不爆炸——tanh/sigmoid 用 Xavier，ReLU 用 He。`, 'ai'],
     [R`Normalization. Batch normalization standardizes each channel over the mini-batch and is the norm in convolutional networks; layer normalization standardizes over the features of one example and is the norm in Transformers. Both keep activations in a well-scaled range, which in the language of this talk improves the conditioning of the problem.`,
-     R`归一化：BatchNorm 在小批量上对每个通道标准化，是卷积网络的常规做法；LayerNorm 在单个样本的特征上标准化，是 Transformer 的常规做法。两者都把激活值保持在合适的尺度——用这场报告的话说，就是改善了问题的条件数。`],
+     R`归一化：BatchNorm 在小批量上对每个通道标准化，是卷积网络的常规做法；LayerNorm 在单个样本的特征上标准化，是 Transformer 的常规做法。两者都把激活值保持在合适的尺度——用这场报告的话说，就是改善了问题的条件数。`, 'ai'],
     [R`Skip connections. A residual block computes \(y=x+\mathcal F(x)\), so \(\partial y/\partial x=I+\partial\mathcal F/\partial x\). The identity term gives the gradient a direct path to early layers. Before ResNet, very deep plain networks had higher training error than shallower ones: a failure of optimization, not overfitting.`,
-     R`跳连：残差块计算 \(y=x+\mathcal F(x)\)，于是 \(\partial y/\partial x=I+\partial\mathcal F/\partial x\)，恒等项给梯度留了一条直达前层的通路。ResNet 之前，很深的普通网络训练误差反而比浅的高——那是优化失败，不是过拟合。`],
+     R`跳连：残差块计算 \(y=x+\mathcal F(x)\)，于是 \(\partial y/\partial x=I+\partial\mathcal F/\partial x\)，恒等项给梯度留了一条直达前层的通路。ResNet 之前，很深的普通网络训练误差反而比浅的高——那是优化失败，不是过拟合。`, 'ai'],
     [R`Learning-rate schedules. A warm-up phase raises the step size from near zero, because early gradients are large and Adam's variance estimates are still unreliable. A decay phase, often a cosine, lowers it again so that the noise of SGD stops preventing convergence. Gradient clipping caps the norm of an occasional huge gradient.`,
      R`学习率调度：预热阶段把步长从接近零逐渐抬高，因为早期梯度大、Adam 的方差估计还不可靠；衰减阶段（常用余弦）再把它降下来，让 SGD 的噪声不再妨碍收敛。梯度裁剪则给偶尔出现的超大梯度的范数封顶。`],
-    [R`Regularization lives inside the optimization. Weight decay shrinks the weights at every step. Dropout trains a random sub-network at every step. Early stopping halts when the validation loss turns upward, and acts as an implicit \(L_2\) penalty.`,
-     R`正则化就藏在优化过程里：权重衰减每步都收缩权重；Dropout 每步训练一个随机子网络；早停在验证损失开始回升时停止，相当于隐式的 \(L_2\) 惩罚。`]
+    [R`Regularization lives inside the optimization. Weight decay shrinks the weights at every step. Dropout zeroes each hidden unit with probability \(p\) during training; in its inverted form the survivors are divided by \(1-p\), so nothing has to be rescaled at test time. Early stopping halts when the validation loss turns upward, and acts as an implicit \(L_2\) penalty.`,
+     R`正则化就藏在优化过程里：权重衰减每步都收缩权重；Dropout 训练时以概率 \(p\) 把每个隐藏单元置零，“反向 Dropout”再把保留下来的除以 \(1-p\)，测试时就无需任何缩放；早停在验证损失开始回升时停止，相当于隐式的 \(L_2\) 惩罚。`, 'ai']
   ],
   formulas: [
     [R`\text{Xavier: }\operatorname{Var}(W)=\frac{2}{n_{\text{in}}+n_{\text{out}}},\qquad\text{He: }\operatorname{Var}(W)=\frac{2}{n_{\text{in}}}`,
-     R`Variance-preserving initializations.`, R`保持方差的初始化。`],
+     R`Variance-preserving initializations.`, R`保持方差的初始化。`, 'ai'],
     [R`\eta_t=\eta_{\min}+\tfrac12\big(\eta_{\max}-\eta_{\min}\big)\Big(1+\cos\frac{\pi t}{T}\Big)`,
      R`Cosine decay from \(\eta_{\max}\) at \(t=0\) to \(\eta_{\min}\) at \(t=T\).`, R`余弦衰减：从 \(t=0\) 的 \(\eta_{\max}\) 降到 \(t=T\) 的 \(\eta_{\min}\)。`],
     [R`g\leftarrow g\cdot\min\!\Big(1,\;\frac{c}{\lVert g\rVert}\Big)`,
-     R`Gradient clipping by norm: the direction is kept, the length is capped at \(c\).`, R`按范数裁剪梯度：方向不变，长度不超过 \(c\)。`],
-    [R`\theta_{t+1}=(1-\eta\lambda)\,\theta_t-\eta\,\nabla\mathcal L(\theta_t)`, R`Weight decay under plain SGD, equivalent to an \(L_2\) penalty \(\tfrac\lambda2\lVert\theta\rVert^2\).`, R`普通 SGD 下的权重衰减，等价于 \(L_2\) 惩罚 \(\tfrac\lambda2\lVert\theta\rVert^2\)。`]
+     R`Gradient clipping by norm: the direction is kept, the length is capped at \(c\).`, R`按范数裁剪梯度：方向不变，长度不超过 \(c\)。`, 'ai'],
+    [R`\theta_{t+1}=(1-\eta\lambda)\,\theta_t-\eta\,\nabla\mathcal L(\theta_t)`, R`Weight decay under plain SGD, equivalent to an \(L_2\) penalty \(\tfrac\lambda2\lVert\theta\rVert^2\).`, R`普通 SGD 下的权重衰减，等价于 \(L_2\) 惩罚 \(\tfrac\lambda2\lVert\theta\rVert^2\)。`, 'ai']
   ],
   example: {
     title: 'Reading a schedule',
@@ -1573,21 +1782,23 @@ DECK.slides.push({
   },
   traps: [
     [R`Batch normalization behaves differently at test time: it uses running averages instead of batch statistics. Layer normalization is the same in training and testing.`,
-     R`BatchNorm 在测试时行为不同：用的是滑动平均而不是当前批的统计量；LayerNorm 训练和测试完全一样。`],
+     R`BatchNorm 在测试时行为不同：用的是滑动平均而不是当前批的统计量；LayerNorm 训练和测试完全一样。`, 'ai'],
     [R`If a deeper network has higher training error, the cause is optimization, not overfitting. Overfitting shows as low training error and high validation error.`,
-     R`更深的网络训练误差反而更高，原因是优化问题而不是过拟合；过拟合的表现是训练误差低而验证误差高。`]
+     R`更深的网络训练误差反而更高，原因是优化问题而不是过拟合；过拟合的表现是训练误差低而验证误差高。`, 'ai'],
+    [R`Gradient clipping cures exploding gradients only. It does nothing for vanishing gradients, which need a change of architecture: ReLU, residual connections, or gated units such as the LSTM.`,
+     R`梯度裁剪只治梯度爆炸，对梯度消失无能为力；后者要靠结构上的改变：ReLU、残差连接，或 LSTM 这类门控单元。`, 'ai']
   ],
   quiz: [
-    { type: 'num', q: R`He initialization for a ReLU layer with \(n_{\text{in}}=200\) inputs: what standard deviation should the weights have?`, answer: 0.1, tol: 0.002,
+    { ai: true, type: 'num', q: R`He initialization for a ReLU layer with \(n_{\text{in}}=200\) inputs: what standard deviation should the weights have?`, answer: 0.1, tol: 0.002,
       why: [R`\(\sqrt{2/200}=\sqrt{0.01}=0.1\).`, R`\(\sqrt{2/200}=0.1\)。`] },
-    { type: 'mc', q: R`A linear warm-up reaches \(3\times10^{-4}\) at step \(1000\). What is the learning rate at step \(250\)?`,
+    { keep: true, type: 'mc', q: R`A linear warm-up reaches \(3\times10^{-4}\) at step \(1000\). What is the learning rate at step \(250\)?`,
       options: [R`\(3\times10^{-4}\)`, R`\(1.5\times10^{-4}\)`, R`\(7.5\times10^{-5}\)`, R`\(1.2\times10^{-3}\)`], answer: 2,
       why: [R`A quarter of the way up a straight line: \(0.25\times3\times10^{-4}\).`, R`直线走了四分之一：\(0.25\times3\times10^{-4}\)。`] },
-    { type: 'mc', q: R`A 56-layer plain network has higher training error than a 20-layer one. What is the most likely cause, and the standard fix?`,
+    { ai: true, type: 'mc', q: R`A 56-layer plain network has higher training error than a 20-layer one. What is the most likely cause, and the standard fix?`,
       options: ['Overfitting; add dropout', 'An optimization difficulty; add residual connections', 'Too little data; collect more', 'Too large a batch size; reduce it'], answer: 1,
       why: [R`Overfitting cannot raise the training error. This degradation is an optimization failure, and identity skip connections were introduced to remove it.`,
             R`过拟合不会让训练误差升高。这种“退化”是优化失败，恒等跳连就是为消除它而提出的。`] },
-    { type: 'mc', q: R`A gradient of norm \(8\) is clipped at threshold \(1\). What happens to it?`,
+    { ai: true, type: 'mc', q: R`A gradient of norm \(8\) is clipped at threshold \(1\). What happens to it?`,
       options: ['Each component is set to 1', 'It is scaled by 1/8, keeping its direction', 'It is discarded', 'Only its largest component is kept'], answer: 1,
       why: [R`Clipping by norm rescales the whole vector to length \(1\). The direction of the step is preserved.`, R`按范数裁剪是把整个向量缩放到长度 1，方向不变。`] }
   ]
@@ -1600,26 +1811,37 @@ DECK.slides.push({
   kicker: 'Predict the next token, measure the surprise, backpropagate, take an AdamW step. Repeat.',
   formula: R`\mathcal L(\theta)=-\frac1T\sum_{t=1}^{T}\log p_\theta\big(x_t\mid x_{<t}\big)`,
   credit: 'Transformer 2017, GPT 2018, GPT-3 2020',
-  exam: 'AI notes Module 09 (Transformers, decoding and perplexity, LoRA, scaling laws), Module 05 (softmax and cross-entropy gradient).',
+  ai: {
+    level: 'part',
+    where: R`Module 09 sections 9.2 and 9.3 (attention, decoding and perplexity, LoRA) and Module 05 section 5.1 (softmax and cross-entropy).`,
+    asks: [
+      [R`Write scaled dot-product attention and explain the division by \(\sqrt{d_k}\).`, R`写出缩放点积注意力，并解释为什么要除以 \(\sqrt{d_k}\)。`],
+      [R`Compute a perplexity from a loss, or the number of trainable parameters of a LoRA adapter.`, R`由损失计算困惑度，或计算 LoRA 的可训练参数量。`]
+    ],
+    seen: [R`2023 spring asked for a definition of attention.`, R`2023 春季回忆卷考过注意力机制的定义。`]
+  },
   say: R`Here is the end of the trail. A large language model is trained by exactly the loop we have been building: a mini-batch of text goes in, the model assigns a probability to every possible next token, cross-entropy measures how surprised it was, backpropagation returns the gradient, and AdamW takes a step under a warm-up and cosine schedule. The box on the right runs that loop on a toy model with twenty-two characters. GPT-3 ran it on a hundred and seventy-five billion parameters. Nothing in the loop is new; the scale is.`,
   idea: [
     [R`The objective is maximum likelihood again. A language model factorizes the probability of a text into next-token predictions, and training minimizes the average negative log-probability of the token that actually came next. That is the cross-entropy of slide two with the vocabulary as the set of classes. Its exponential is the perplexity.`,
-     R`目标仍然是最大似然：语言模型把一段文本的概率分解为逐个“下一个 token”的预测，训练就是最小化真实下一个 token 的平均负对数概率——正是第二页的交叉熵，只不过类别集合是整个词表。它取指数就是困惑度（perplexity）。`],
+     R`目标仍然是最大似然：语言模型把一段文本的概率分解为逐个“下一个 token”的预测，训练就是最小化真实下一个 token 的平均负对数概率——正是第二页的交叉熵，只不过类别集合是整个词表。它取指数就是困惑度（perplexity）。`, 'ai'],
     [R`The model is a Transformer, a deep non-convex network, so we are far past the divide. Every tool from the last slides is in use: backpropagation for the gradient, mini-batches for scale, Adam with decoupled weight decay, warm-up and cosine decay, gradient clipping, layer normalization and residual connections in every block.`,
      R`模型是 Transformer——一个深层非凸网络，早已越过分水岭。前面几页的工具全部在用：反向传播求梯度、小批量应对规模、带解耦权重衰减的 Adam、预热加余弦衰减、梯度裁剪，以及每个模块里的 LayerNorm 和残差连接。`],
     [R`The numbers for GPT-3, as reported in its paper (Brown et al., 2020): 175 billion parameters in 96 layers, trained on about 300 billion tokens, with Adam (\(\beta_1=0.9\), \(\beta_2=0.95\)), gradient clipping at \(1.0\), a linear warm-up followed by cosine decay, and weight decay \(0.1\).`,
      R`GPT-3 论文（Brown 等，2020）给出的数字：96 层、1750 亿参数，训练约 3000 亿 token；优化器是 Adam（\(\beta_1=0.9,\ \beta_2=0.95\)），梯度裁剪阈值 1.0，线性预热后接余弦衰减，权重衰减 0.1。`],
     [R`Where convexity still shows up. Given the features of the last layer, the loss is a convex function of the output logits: the final layer is a softmax regression. And fine-tuning with LoRA freezes the trained weights \(W\) and optimizes only a low-rank update \(BA\), which shrinks the search space by orders of magnitude.`,
-     R`凸性还在哪里露面：给定最后一层的特征，损失对输出 logits 是凸函数——最后一层就是一个 softmax 回归。用 LoRA 微调时冻结训练好的 \(W\)，只优化一个低秩增量 \(BA\)，搜索空间缩小好几个数量级。`]
+     R`凸性还在哪里露面：给定最后一层的特征，损失对输出 logits 是凸函数——最后一层就是一个 softmax 回归。用 LoRA 微调时冻结训练好的 \(W\)，只优化一个低秩增量 \(BA\)，搜索空间缩小好几个数量级。`, 'ai']
   ],
   formulas: [
     [R`\text{perplexity}=\exp\big(\mathcal L\big)`, R`With the loss in nats per token. A model that guesses uniformly over a vocabulary of size \(V\) has loss \(\ln V\) and perplexity \(V\).`,
-     R`损失以“每 token 的奈特数”计。对大小为 \(V\) 的词表均匀乱猜的模型，损失为 \(\ln V\)、困惑度为 \(V\)。`],
-    [R`\frac{\partial\mathcal L}{\partial z_k}=p_k-y_k`, R`Gradient at the output logits: predicted distribution minus the one-hot target.`, R`输出 logits 处的梯度：预测分布减去 one-hot 目标。`],
-    [R`W'=W+BA,\qquad B\in\mathbb R^{d\times r},\;A\in\mathbb R^{r\times k},\qquad\text{trainable parameters}=r\,(d+k)`,
-     R`LoRA: a rank-\(r\) update in place of a full \(d\times k\) matrix.`, R`LoRA：用秩为 \(r\) 的增量代替完整的 \(d\times k\) 矩阵。`]
+     R`损失以“每 token 的奈特数”计。对大小为 \(V\) 的词表均匀乱猜的模型，损失为 \(\ln V\)、困惑度为 \(V\)。`, 'ai'],
+    [R`\frac{\partial\mathcal L}{\partial z_k}=p_k-y_k`, R`Gradient at the output logits: predicted distribution minus the one-hot target.`, R`输出 logits 处的梯度：预测分布减去 one-hot 目标。`, 'ai'],
+    [R`W'=W+\tfrac{\alpha}{r}BA,\qquad B\in\mathbb R^{d\times r},\;A\in\mathbb R^{r\times k},\qquad\text{trainable parameters}=r\,(d+k)`,
+     R`LoRA: a rank-\(r\) update in place of a full \(d\times k\) matrix. \(B\) starts at zero, so training begins from the pretrained model, and afterwards the update can be merged into \(W\) at no extra inference cost.`, R`LoRA：用秩为 \(r\) 的增量代替完整的 \(d\times k\) 矩阵。\(B\) 初始化为零，所以训练从预训练模型出发；训练完可以把增量并回 \(W\)，推理没有额外开销。`, 'ai'],
+    [R`\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V`,
+     R`Scaled dot-product attention, the building block of the Transformer: each token forms a weighted average of the values of the others, with weights given by the similarity of query and key. Dividing by \(\sqrt{d_k}\) keeps the variance of the scores at one, so the softmax does not saturate and its gradients do not vanish.`,
+     R`缩放点积注意力，Transformer 的基本构件：每个 token 按“查询—键”的相似度，对其他 token 的值做加权平均。除以 \(\sqrt{d_k}\) 让打分的方差保持为 1，softmax 不会饱和，梯度也就不会消失。`, 'ai']
   ],
-  example: {
+  example: { ai: true,
     title: 'Two sanity checks every practitioner uses',
     en: R`At random initialization a model with a vocabulary of \(50{,}257\) tokens should report a loss near \(\ln50257\approx10.82\); anything else points to a bug. And for LoRA on a \(4096\times4096\) weight matrix with rank \(16\): \(16\,(4096+4096)=131{,}072\) trainable parameters instead of \(16{,}777{,}216\), a reduction by a factor of \(128\).`,
     zh: R`两个常用的检查：词表 50,257、随机初始化时损失应接近 \(\ln50257\approx10.82\)，否则多半有 bug；对 \(4096\times4096\) 的矩阵做秩 16 的 LoRA，只训练 131,072 个参数，是原来的 1/128。`
@@ -1631,15 +1853,15 @@ DECK.slides.push({
      R`训练损失更低不一定模型更好；语言模型要在留出文本和下游任务上评估。`]
   ],
   quiz: [
-    { type: 'num', q: R`A model with a vocabulary of \(50{,}257\) tokens outputs a uniform distribution. What is its cross-entropy loss in nats? Give two decimals.`, answer: 10.82, tol: 0.02,
+    { ai: true, type: 'num', q: R`A model with a vocabulary of \(50{,}257\) tokens outputs a uniform distribution. What is its cross-entropy loss in nats? Give two decimals.`, answer: 10.82, tol: 0.02,
       why: [R`\(-\ln(1/50257)=\ln50257\approx10.82\).`, R`\(-\ln(1/50257)=\ln 50257\approx10.82\)。`] },
-    { type: 'num', q: R`LoRA with rank \(r=8\) on a \(4096\times4096\) matrix. How many trainable parameters?`, answer: 65536, tol: 1,
+    { ai: true, type: 'num', q: R`LoRA with rank \(r=8\) on a \(4096\times4096\) matrix. How many trainable parameters?`, answer: 65536, tol: 1,
       why: [R`\(8\,(4096+4096)=65{,}536\), which is \(1/256\) of the \(16{,}777{,}216\) entries of the full matrix.`, R`\(8\times(4096+4096)=65{,}536\)，是完整矩阵 16,777,216 个元素的 1/256。`] },
     { type: 'mc', q: R`Which statement about the training problem of a GPT model is correct?`,
       options: ['It is convex in all parameters because cross-entropy is convex', 'It is non-convex in the parameters, but convex in the output logits for fixed features', 'It is convex because AdamW is used', 'It has no stationary points'], answer: 1,
       why: [R`Cross-entropy with softmax is convex in the logits. The logits are a highly nonlinear function of the weights, so the problem as a whole is non-convex.`,
             R`softmax 交叉熵对 logits 是凸的；但 logits 是权重的高度非线性函数，所以整体问题非凸。`] },
-    { type: 'mc', q: R`A language model has an average loss of \(3.0\) nats per token. What is its perplexity?`,
+    { keep: true, ai: true, type: 'mc', q: R`A language model has an average loss of \(3.0\) nats per token. What is its perplexity?`,
       options: ['About 3', 'About 8', 'About 20', 'About 1000'], answer: 2,
       why: [R`\(e^{3}\approx20.1\): on average the model is as uncertain as if it chose uniformly among twenty tokens.`, R`\(e^3\approx20.1\)：平均而言，模型的不确定程度相当于在 20 个 token 里均匀选一个。`] }
   ]
@@ -1650,11 +1872,17 @@ DECK.slides.push({
   id: 'basin', part: 'basin', vis: 'timeline', minutes: 2,
   title: 'Three and a half centuries, one idea',
   kicker: 'Model the loss near where you stand, take a step, repeat. Convexity tells you what the answer is worth.',
-  exam: 'A map from this talk to the AI notes: Module 02 (local search, gradient and Newton), 04 (regression), 05 (logistic), 06 (backprop and optimizers), 07 (SVM), 08 (k-means), 09 (Transformers).',
+  ai: {
+    level: 'part',
+    where: R`A summary of the slides above. The slide list (G key) shows how the whole talk maps onto the 16 topics of the AI syllabus, including the topics it does not cover.`,
+    asks: [
+      [R`Choose a suitable method for a described problem and justify the choice.`, R`为题目描述的问题选择合适的方法并说明理由。`]
+    ]
+  },
   say: R`Look back along the trail. Newton modelled the loss with a parabola. Cauchy kept only the slope. Robbins and Monro showed a noisy slope is enough. Momentum and Adam repaired what a single step size gets wrong. Backpropagation made the slope affordable for networks, and GPT is that recipe at scale. Three things to take away: learning is optimization; on the convex side you can trust the answer, on the other side you trust the process; and every method here models, steps and repeats.`,
   idea: [
     [R`One sentence per method. Newton: second-order model, exact jump, too expensive at scale. Gradient descent: first-order model, cheap, slowed by ill-conditioning. SGD: a noisy gradient from a mini-batch, the only thing that scales to large data. Momentum and Adam: memory of past gradients to fix direction and scale. Annealing and local search: for landscapes with no gradient. Backpropagation: the gradient of a network at the cost of two passes.`,
-     R`每种方法一句话。牛顿法：二阶近似、精确跳跃、规模大了太贵。梯度下降：一阶近似、便宜、怕病态条件。SGD：用小批量得到带噪梯度，是唯一能扩展到大数据的办法。动量与 Adam：记住过去的梯度来修正方向和尺度。退火与局部搜索：对付没有梯度的地形。反向传播：用两趟传播的代价得到网络的梯度。`],
+     R`每种方法一句话。牛顿法：二阶近似、精确跳跃、规模大了太贵。梯度下降：一阶近似、便宜、怕病态条件。SGD：用小批量得到带噪梯度，是唯一能扩展到大数据的办法。动量与 Adam：记住过去的梯度来修正方向和尺度。退火与局部搜索：对付没有梯度的地形。反向传播：用两趟传播的代价得到网络的梯度。`, 'ai'],
     [R`What convexity buys, one last time. On a convex problem a zero gradient certifies the global optimum, the answer does not depend on initialization, and the rates above are theorems. On a non-convex problem the same algorithms return a stationary point, and its quality is an empirical question answered by validation data.`,
      R`最后再说一次凸性换来什么：凸问题里，梯度为零就证明到了全局最优，答案与初始化无关，上面的速率都是定理；非凸问题里，同样的算法只给出一个驻点，它好不好是经验问题，要靠验证数据回答。`]
   ],
@@ -1681,7 +1909,7 @@ DECK.slides.push({
       options: ['Newton with the exact Hessian', 'Batch gradient descent over all images per step', 'Mini-batch SGD with momentum, or AdamW, with a learning-rate schedule', 'The normal equation'], answer: 2,
       why: [R`The Hessian has about \(6\times10^{14}\) entries and one full-batch gradient costs a million backward passes. Mini-batch first-order methods are the only practical choice.`,
             R`Hessian 约有 \(6\times10^{14}\) 个元素，一次全批量梯度要做一百万次反向传播；只有小批量一阶方法可行。`] },
-    { type: 'mc', q: R`You must schedule 40 exams into rooms and time slots with no clashes. Which family of methods applies?`,
+    { ai: true, type: 'mc', q: R`You must schedule 40 exams into rooms and time slots with no clashes. Which family of methods applies?`,
       options: ['Gradient descent', 'Newton', 'Local search such as hill climbing with restarts or simulated annealing', 'The normal equation'], answer: 2,
       why: [R`The states are discrete assignments, so there is no gradient. Local search only needs a way to score a timetable and to change it slightly.`, R`状态是离散的分配方案，没有梯度；局部搜索只需要能给方案打分、能做小改动。`] },
     { type: 'tf', q: R`True or false: because training a neural network is a non-convex problem, gradient-based methods cannot be used for it.`, answer: false,
@@ -1691,6 +1919,29 @@ DECK.slides.push({
       why: [R`1669, 1847, 1951, 1986, 2014, 2017.`, R`依次是 1669、1847、1951、1986、2014、2017。`] }
   ]
 });
+
+/* ---------------------------------------------------------------- the talk against the AI WQE syllabus
+   One row per official syllabus topic. cover: 'yes', 'part' or 'no'. slides: ids of the slides that treat it.
+   recalled: where the topic appeared in the two recalled papers kept under reference_materials. */
+DECK.aiMap = [
+  { n: '1', topic: 'Intelligent agents and environments', cover: 'no', slides: [], note: '', study: 'Module 01, sections 1.1 to 1.3', recalled: '2023 spring, 2024 fall' },
+  { n: '2', topic: 'Uninformed search', cover: 'no', slides: [], note: '', study: 'Module 01, section 1.4', recalled: '2023 spring, 2024 fall' },
+  { n: '3', topic: 'Informed search: greedy, A*, admissibility', cover: 'no', slides: [], note: '', study: 'Module 02, section 2.1', recalled: '2023 spring, 2024 fall' },
+  { n: '4', topic: 'Hill climbing and simulated annealing', cover: 'yes', slides: ['anneal', 'gd', 'newton', 'nonconvex'], note: 'with local search in continuous spaces', study: 'Module 02, sections 2.2 and 2.3', recalled: '' },
+  { n: '5', topic: 'Minimax search', cover: 'no', slides: [], note: '', study: 'Module 03, section 3.1', recalled: '' },
+  { n: '6', topic: 'Alpha–beta pruning', cover: 'no', slides: [], note: '', study: 'Module 03, sections 3.1 to 3.3', recalled: '' },
+  { n: '7', topic: 'Linear classifiers', cover: 'part', slides: ['classics', 'sgd'], note: 'logistic and softmax regression, perceptron; not the comparison of discriminative and generative models', study: 'Module 05, section 5.1', recalled: '' },
+  { n: '8', topic: 'Model selection, precision and recall, AUC', cover: 'no', slides: [], note: '', study: 'Module 04, section 4.3', recalled: '' },
+  { n: '9', topic: 'Naive Bayes classifier', cover: 'no', slides: [], note: '', study: 'Module 05, section 5.2', recalled: '2023 spring, 2024 fall (18 marks)' },
+  { n: '10', topic: 'Linear regression, underfitting and overfitting', cover: 'part', slides: ['engine', 'classics', 'trainable'], note: 'OLS, ridge, lasso, MLE and MAP, weight decay, early stopping; not the bias–variance decomposition or polynomial regression', study: 'Module 04, sections 4.1 and 4.2', recalled: '' },
+  { n: '11', topic: 'Non-linear regression, neural networks and gradient descent', cover: 'yes', slides: ['gd', 'sgd', 'nonconvex', 'backprop'], note: '', study: 'Module 06, section 6.1', recalled: '2023 spring' },
+  { n: '12', topic: 'Deep learning', cover: 'part', slides: ['momentum', 'adam', 'trainable'], note: 'optimizers, initialization, normalization, dropout, ResNet', study: 'Module 06, section 6.2', recalled: '2023 spring (definitions)' },
+  { n: '13', topic: 'Convolutional neural networks', cover: 'no', slides: [], note: '', study: 'Module 06, section 6.3', recalled: '2024 fall' },
+  { n: '14', topic: 'Support vector machines', cover: 'yes', slides: ['kkt'], note: 'not support vector regression', study: 'Module 07, sections 7.1 and 7.2', recalled: '2023 spring, 2024 fall' },
+  { n: '15', topic: 'Decision trees and random forests', cover: 'no', slides: [], note: '', study: 'Module 07, sections 7.3 and 7.4', recalled: '2024 fall (ensembles)' },
+  { n: '16', topic: 'Unsupervised learning', cover: 'part', slides: ['engine', 'divide'], note: 'K-means as alternating minimization, with one worked iteration; not hierarchical clustering, PCA or k-NN', study: 'Module 08', recalled: '2023 spring (K-means), 2024 fall (k-NN)' },
+  { n: '+', topic: 'Frontier AI: Transformers, language models, generative models', cover: 'part', slides: ['gpt', 'engine'], note: 'training objective, perplexity, attention, LoRA, GAN as a minimax game', study: 'Module 09', recalled: '2023 spring (attention, GAN)' }
+];
 
 /* One interactive figure per slide. Each VIS.<name>(host, ctx) builds its figure inside host.
    ctx.go(id) jumps to a slide; ctx.onResize(fn) registers a redraw; ctx.first is true the first time a slide is shown. */
@@ -2413,7 +2664,7 @@ VIS.timeline = (host, ctx) => {
     set(k, v) { try { localStorage.setItem('ku-wqe-opt-' + k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable; the deck works without it */ } }
   };
   let cur = 0, notesOpen = false, indexOpen = false;
-  let showZh = store.get('zh', true), answers = store.get('answers', {});
+  let showZh = store.get('zh', true), aiOnly = store.get('aiOnly', false), answers = store.get('answers', {});
   const seen = new Set(), resizers = [];
   Anim.instant = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]instant\b/.test(location.search);
 
@@ -2482,23 +2733,41 @@ VIS.timeline = (host, ctx) => {
   /* ---------------------------------------------------------------- review page */
   const bi = (en, zh, tag) => h('div', { class: 'bi' }, h(tag || 'p', { class: 'en', html: mathify(en) }), zh ? h(tag || 'p', { class: 'zh', lang: 'zh-CN', html: mathify(zh) }) : null);
   const TABLE_TITLE = { divide: 'Who lives where', basin: 'Which method when' };
+  /* Items that are examinable in the AI WQE carry a trailing 'ai' (pairs) or ai: true (objects). */
+  const isAi = x => Array.isArray(x) ? x[x.length - 1] === 'ai' : !!(x && x.ai);
+  const blk = (el, on) => { el.classList.add('blk'); if (on) { el.classList.add('is-ai'); el.title = 'Examinable in the AI WQE'; } return el; };
+  const LEVEL = {
+    core: ['Core AI exam material', 'AI 必考重点', 'core'],
+    part: ['Partly on the AI exam', '部分内容属于 AI 考点', 'partly'],
+    background: ['Background for the AI exam, not examined directly', '背景知识，一般不直接考', 'background']
+  };
 
   function renderNotes() {
     const s = S[cur], body = $('#notes-body');
     $('#notes-title').textContent = s.title;
     $('#notes-where').textContent = `Slide ${cur + 1} of ${N}, ${DECK.parts[s.part].toLowerCase()}`;
     const read = h('article', { class: 'notes-read' });
-    const sec = (title, ...kids) => { read.append(h('section', {}, h('h3', { html: mathify(title) }), ...kids)); };
-    sec('The idea', s.idea.map(p => bi(p[0], p[1])));
-    if (s.formulas && s.formulas.length) sec('Formulas to know', s.formulas.map(f => h('div', { class: 'fx' }, h('div', { class: 'fx-math', html: tex(f[0], true) }), bi(f[1], f[2]))));
-    if (s.table) sec(TABLE_TITLE[s.id] || 'At a glance', h('div', { class: 'tw' }, h('table', { class: 'ledger ledger--notes' },
+    const sec = (title, ...kids) => { const el = h('section', {}, h('h3', { html: mathify(title) }), ...kids); read.append(el); return el; };
+    /* what the AI exam asks about this slide, first */
+    const lv = LEVEL[s.ai.level], only = h('input', { type: 'checkbox' }); only.checked = aiOnly;
+    only.addEventListener('change', () => setAiOnly(only.checked));
+    sec('In the AI exam',
+      h('p', { class: 'ai-level ai-level--' + s.ai.level }, h('i', { class: 'ai-dot' }), lv[0], h('span', { class: 'zh', lang: 'zh-CN' }, lv[1])),
+      h('p', { class: 'exam', html: 'In the AI notes: ' + mathify(s.ai.where) }),
+      h('ul', { class: 'asks' }, s.ai.asks.map(a => h('li', {}, bi(a[0], a[1])))),
+      s.ai.seen ? h('div', { class: 'seen' }, bi('Recalled papers. ' + s.ai.seen[0], s.ai.seen[1])) : null,
+      h('p', { class: 'ai-key' }, h('span', { class: 'ai-tag' }, 'AI'), ' marks what is examinable in the AI WQE. The rest belongs to the talk. ',
+        h('label', { class: 'ctl-check' }, only, h('span', {}, 'Show only the marked items')))).classList.add('sec-ai');
+    sec('The idea', s.idea.map(p => blk(bi(p[0], p[1]), isAi(p))));
+    if (s.formulas && s.formulas.length) sec('Formulas to know', s.formulas.map(f => blk(h('div', { class: 'fx' }, h('div', { class: 'fx-math', html: tex(f[0], true) }), bi(f[1], f[2])), isAi(f))));
+    if (s.table) sec(TABLE_TITLE[s.id] || 'At a glance', blk(h('div', { class: 'tw' }, h('table', { class: 'ledger ledger--notes' },
       h('thead', {}, h('tr', {}, s.table.head.map(c => h('th', {}, c)))),
-      h('tbody', {}, s.table.rows.map(r => h('tr', {}, r.map((c, j) => h(j ? 'td' : 'th', { scope: j ? null : 'row', html: mathify(c) }))))))));
-    if (s.example) sec('Worked example: ' + s.example.title, h('div', { class: 'eg' }, bi(s.example.en, s.example.zh)));
-    if (s.traps && s.traps.length) sec('Watch out', h('ul', { class: 'traps' }, s.traps.map(t => h('li', {}, bi(t[0], t[1])))));
-    sec('In the AI exam', h('p', { class: 'exam', html: s.exam }));
+      h('tbody', {}, s.table.rows.map(r => h('tr', {}, r.map((c, j) => h(j ? 'td' : 'th', { scope: j ? null : 'row', html: mathify(c) }))))))), isAi(s.table)));
+    if (s.example) sec('Worked example: ' + s.example.title, blk(h('div', { class: 'eg' }, bi(s.example.en, s.example.zh)), isAi(s.example)));
+    if (s.traps && s.traps.length) sec('Watch out', h('ul', { class: 'traps' }, s.traps.map(t => blk(h('li', {}, bi(t[0], t[1])), isAi(t)))));
     sec('What to say on this slide', h('p', { class: 'say', html: s.say }), h('p', { class: 'mins' }, `About ${s.minutes} ${s.minutes === 1 ? 'minute' : 'minutes'}` + (s.optional ? '. Skip this slide for the short version of the talk.' : '.')));
-    const quiz = h('aside', { class: 'notes-quiz', 'aria-label': 'Practice questions' }, h('h3', {}, 'Practice'), h('ol', { class: 'qs' }, s.quiz.map((q, k) => question(s, q, k))),
+    read.querySelectorAll('section:not(.sec-ai)').forEach(el => { if (!el.querySelector('.is-ai')) el.classList.add('sec-plain'); });
+    const quiz = h('aside', { class: 'notes-quiz', 'aria-label': 'Practice questions' }, h('h3', {}, 'Practice'), h('ol', { class: 'qs' }, s.quiz.map((q, k) => blk(question(s, q, k), isAi(q)))),
       h('p', { class: 'quiz-foot' }, h('button', { type: 'button', class: 'btn btn--quiet', onclick: () => { delete answers[s.id]; store.set('answers', answers); renderNotes(); } }, 'Clear my answers on this slide')));
     body.replaceChildren(read, quiz);
     $('#notes-prev').disabled = cur === 0; $('#notes-next').disabled = cur === N - 1;
@@ -2526,11 +2795,14 @@ VIS.timeline = (host, ctx) => {
     } else {
       const opts = q.type === 'tf' ? ['True', 'False'] : q.options, ans = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer;
       const list = h('div', { class: 'q-opts' + (q.type === 'tf' ? ' q-opts--tf' : '') });
+      /* Options are shown in a fixed shuffled order (the same on every visit), unless they form a sequence. */
+      const order = opts.map((_, j) => j);
+      if (q.type === 'mc' && !q.keep) { const r = rng(Array.from(s.id).reduce((a, c) => a * 31 + c.charCodeAt(0), 7 + k * 101)); for (let i = order.length - 1; i > 0; i--) { const j = r.int(i + 1); [order[i], order[j]] = [order[j], order[i]]; } }
       const mark = choice => {
-        Array.from(list.children).forEach((b, j) => { b.disabled = true; b.classList.toggle('is-answer', j === ans); b.classList.toggle('is-miss', j === choice && j !== ans); });
+        Array.from(list.children).forEach(b => { const j = +b.dataset.j; b.disabled = true; b.classList.toggle('is-answer', j === ans); b.classList.toggle('is-miss', j === choice && j !== ans); });
         reveal(choice === ans);
       };
-      opts.forEach((o, j) => list.append(h('button', { type: 'button', class: 'q-opt', html: mathify(o), onclick: () => { record(s, k, j === ans, { choice: j }); mark(j); } })));
+      order.forEach(j => list.append(h('button', { type: 'button', class: 'q-opt', 'data-j': j, html: mathify(opts[j]), onclick: () => { record(s, k, j === ans, { choice: j }); mark(j); } })));
       li.append(list, fb);
       if (saved) mark(saved.choice);
     }
@@ -2539,6 +2811,7 @@ VIS.timeline = (host, ctx) => {
   function openNotes() { notesOpen = true; notes.hidden = false; document.body.classList.add('is-reading'); renderNotes(); setHash(); $('#notes-close').focus({ preventScroll: true }); }
   function closeNotes(quiet) { notesOpen = false; notes.hidden = true; document.body.classList.remove('is-reading'); if (!quiet) { setHash(); const b = $('.btn--notes'); if (b) b.focus({ preventScroll: true }); resizers.forEach(fn => fn()); } }
   function setZh(on) { showZh = on; document.body.classList.toggle('no-zh', !on); $('#zh-toggle').checked = on; store.set('zh', on); }
+  function setAiOnly(on) { aiOnly = on; notes.classList.toggle('only-ai', on); store.set('aiOnly', on); }
 
   /* ---------------------------------------------------------------- index of slides */
   function openIndex() {
@@ -2548,8 +2821,20 @@ VIS.timeline = (host, ctx) => {
       const a = answers[s.id] || {}, right = Object.keys(a).filter(j => a[j].right).length;
       grid.append(h('li', {}, h('button', { type: 'button', class: 'ix' + (k === cur ? ' is-here' : ''), onclick: () => { closeIndex(); if (notesOpen) closeNotes(true); show(k); } },
         h('span', { class: 'ix-no' }, String(k + 1)), h('span', { class: 'ix-title' }, s.title),
-        h('span', { class: 'ix-meta' }, h('span', {}, `${s.minutes} min`), s.optional ? h('span', { class: 'ix-opt' }, 'optional') : null, h('span', { class: right === s.quiz.length ? 'ix-done' : '' }, `${right} of ${s.quiz.length} correct`)))));
+        h('span', { class: 'ix-meta' }, h('span', {}, `${s.minutes} min`), s.optional ? h('span', { class: 'ix-opt' }, 'optional') : null, h('span', { class: right === s.quiz.length ? 'ix-done' : '' }, `${right} of ${s.quiz.length} correct`),
+          h('span', { class: 'ix-ai ix-ai--' + s.ai.level }, 'AI exam: ' + LEVEL[s.ai.level][2])))));
     });
+    /* the talk against the 16 topics of the AI syllabus */
+    const M = DECK.aiMap, cnt = k => M.filter(r => r.cover === k).length, WORD = { yes: 'covered', part: 'in part', no: 'not covered' };
+    $('#index-map-lead').textContent = `The talk follows the optimization thread of the AI syllabus. Of its ${M.length - 1} topics and the frontier supplement, ${cnt('yes')} are covered, ${cnt('part')} are covered in part and ${cnt('no')} are not in the talk at all. Naive Bayes, search, and agents and environments carried the most marks in the recalled papers, and none of them is here: study those from the AI notes.`;
+    $('#index-map').replaceChildren(
+      h('thead', {}, h('tr', {}, ['', 'Syllabus topic', 'In this talk', 'In the AI notes', 'In recalled papers'].map(c => h('th', {}, c)))),
+      h('tbody', {}, M.map(r => h('tr', { class: 'map-' + r.cover },
+        h('td', { class: 'num' }, r.n), h('th', { scope: 'row' }, r.topic),
+        h('td', {}, h('span', { class: 'cover cover--' + r.cover }, WORD[r.cover]),
+          r.slides.length ? h('span', { class: 'map-slides' }, r.slides.map(id => { const k = S.findIndex(x => x.id === id); return h('button', { type: 'button', class: 'map-go', title: S[k].title, onclick: () => go(id) }, String(k + 1)); })) : null,
+          r.note ? h('span', { class: 'map-note' }, r.note) : null),
+        h('td', {}, r.study), h('td', {}, r.recalled || '')))));
     $('#index-time').textContent = `The full talk runs about ${total} minutes. Skipping the ${S.filter(s => s.optional).length} optional slides brings it to about ${core}.`;
     $('#index-close').focus({ preventScroll: true });
   }
@@ -2596,7 +2881,7 @@ VIS.timeline = (host, ctx) => {
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { resizers.forEach(fn => fn()); const f = $('.formula'); if (f) fitFormula(f); }, 120); });
   window.addEventListener('hashchange', () => { const [id, mode] = location.hash.slice(1).split('/'); const k = S.findIndex(s => s.id === id); if (k >= 0 && k !== cur) show(k, { keepHash: true }); if (mode === 'review' && !notesOpen) openNotes(); });
 
-  buildTrail(); setZh(showZh);
+  buildTrail(); setZh(showZh); setAiOnly(aiOnly);
   /* Start on the slide named in the address, or on the one the host page hands back after a reload. */
   const start = saved => {
     const [id0, mode0] = location.hash.slice(1).split('/');
