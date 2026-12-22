@@ -53,7 +53,7 @@ DECK.side.push({
      R`这里的方差是指同一个 \(x\) 处、换不同训练集时预测的波动，不是模型对不同输入的预测有多分散。`],
     [R`Polynomial regression is still linear regression, because it is linear in the weights. The normal equation applies unchanged to the features \(1,x,x^2,\dots\)`,
      R`多项式回归仍然是线性回归，因为它对权重是线性的；把 \(1,x,x^2,\dots\) 当作特征，正规方程照用。`],
-    [R`Very large neural networks can fit the training data perfectly and still do well on new data (double descent). The U-shaped curve describes models that are smaller than the data can pin down.`,
+    [R`Very large neural networks can fit the training data perfectly and still do well on new data (double descent). The U-shaped curve describes models with fewer parameters than the data can pin down.`,
      R`非常大的神经网络可以完全拟合训练数据，在新数据上依然表现良好（双下降现象）。U 形曲线描述的是参数量还没有超过数据所能确定的那类模型。`]
   ],
   quiz: [
@@ -151,8 +151,8 @@ DECK.side.push({
     seen: [R`Older recalled papers: the root chosen by Gini from a table with four features and twenty rows, the largest and smallest Gini for two classes, why an ID column should not be the root, and an information gain computed from counts.`, R`更早的回忆卷：由 4 个特征、20 行的表用基尼选根节点；二分类基尼的最大值与最小值；为什么 ID 列不该作为根节点；由计数求信息增益。`]
   },
   idea: [
-    [R`Growing a tree is a greedy recursion. At each node, try every feature and every threshold, keep the split with the largest gain, and repeat inside the two halves until the nodes are pure or a limit is reached. Finding the smallest correct tree is NP-hard, so nobody tries.`,
-     R`建树是贪心递归：在每个节点尝试所有特征和所有阈值，保留增益最大的划分，再在两半里重复，直到节点纯净或达到上限。求最小的正确决策树是 NP 难问题，所以没人这样做。`],
+    [R`Growing a tree is a greedy recursion. At each node, try every feature and every threshold, keep the split with the largest gain, and repeat inside the two halves until the nodes are pure or a limit is reached. Finding the smallest correct tree is NP-hard, which is why practical algorithms settle for the greedy one.`,
+     R`建树是贪心递归：在每个节点尝试所有特征和所有阈值，保留增益最大的划分，再在两半里重复，直到节点纯净或达到上限。求最小的正确决策树是 NP 难问题，所以实际算法都满足于贪心得到的树。`],
     [R`Two ways to measure doubt. Entropy is the average number of yes-or-no questions needed to learn the class: \(0\) for a pure node, \(1\) bit for an even mix of two classes. Gini is the chance of being wrong if you label a random example by drawing a class from the node's own proportions. They nearly always choose the same split, and Gini is cheaper because it needs no logarithm.`,
      R`衡量“不确定”的两种方法。熵是猜出类别平均需要多少个是非问题：纯节点为 0，两类各半为 1 比特。基尼是按节点自身的类别比例随机贴标签时贴错的概率。两者选出的划分几乎总是相同，基尼不用算对数，更快。`],
     [R`Beware of attributes with many values. An ID column splits the data into single examples, every branch is pure and the gain is maximal, yet the tree has learned nothing about new examples. C4.5 divides the gain by the split information to punish such attributes, and CART avoids the problem in part by always splitting in two.`,
@@ -260,8 +260,8 @@ DECK.side.push({
      R`每次更新后，刚被错分的样本恰好占总权重的一半，可以用来验算。`],
     [R`Bagging does not repair bias. Averaging a thousand stumps trained in parallel gives little more than one stump.`,
      R`Bagging 治不了偏差：并行训练一千个树桩再平均，比一个树桩好不了多少。`],
-    [R`Why not use a million trees? Not because of overfitting: the error of a forest levels off at \(\rho\sigma^2\) and does not rise again. But every tree costs training time, memory and prediction time, and after a few hundred the gain is close to nothing.`,
-     R`为什么不用一百万棵树？不是因为过拟合：森林的误差会在 \(\rho\sigma^2\) 处走平，不会回升。但每棵树都要花训练时间、内存和预测时间，几百棵之后收益就几乎为零。`]
+    [R`Why not use a million trees? Not because of overfitting: the variance of a forest levels off at \(\rho\sigma^2\) and the bias stays the same, so the error does not rise again. But every tree costs training time, memory and prediction time, and after a few hundred the gain is close to nothing.`,
+     R`为什么不用一百万棵树？不是因为过拟合：森林的方差会在 \(\rho\sigma^2\) 处走平，偏差又不变，所以误差不会回升。但每棵树都要花训练时间、内存和预测时间，几百棵之后收益就几乎为零。`]
   ],
   quiz: [
     { type: 'num', q: R`A weak learner has weighted error \(\varepsilon=0.1\). What is its AdaBoost weight \(\alpha\)? Give two decimals.`, answer: 1.10, tol: 0.006,
@@ -299,8 +299,8 @@ DECK.side.push({
     seen: [R`2024 fall: basics of CNNs: a feed-forward calculation, convolution, pooling, zero-shot, softmax, activation functions. 2023 spring: the definition of a CNN.`, R`2024 秋季回忆卷：CNN 基础，包括一次前向计算、卷积、池化、零样本、softmax、激活函数。2023 春季回忆卷：CNN 的定义。`]
   },
   idea: [
-    [R`The problem with fully connected layers is size. Connecting a \(224\times224\times3\) image to \(1000\) units takes \(150\) million weights, and a cat learned in one corner is unknown in the others. Sixty-four \(3\times3\) filters need \(1{,}792\) parameters and look for the same pattern everywhere.`,
-     R`全连接层的问题是太大：把 \(224\times224\times3\) 的图像连到 1000 个单元要 1.5 亿个权重，而且在一个角落学会的猫，换个角落就不认识。64 个 \(3\times3\) 卷积核只要 1792 个参数，并且到处寻找同一种模式。`],
+    [R`The problem with fully connected layers is size. Connecting a \(224\times224\times3\) image to \(1000\) units takes \(150\) million weights, and a cat learned in one corner is unknown in the others. Sixty-four \(3\times3\) filters need \(1{,}792\) parameters, and each of them looks for its own pattern everywhere in the image.`,
+     R`全连接层的问题是太大：把 \(224\times224\times3\) 的图像连到 1000 个单元要 1.5 亿个权重，而且在一个角落学会的猫，换个角落就不认识。64 个 \(3\times3\) 卷积核只要 1792 个参数，每个核都在整张图上寻找自己的那种模式。`],
     [R`What one filter does. At each position it multiplies its weights with the pixels underneath and adds up the results. The sum is large when the patch looks like the filter, so the output is a map of where the pattern occurs. Early layers find edges, later layers combine them into textures, parts and objects.`,
      R`一个卷积核做什么：在每个位置把权重和下方像素逐个相乘再求和。图像块越像这个卷积核，和就越大，所以输出就是“该模式出现在哪里”的地图。浅层找边缘，深层再把它们组合成纹理、部件和物体。`],
     [R`Three built-in assumptions. Local connectivity: nearby pixels belong together. Weight sharing: a useful pattern is useful everywhere, so shifting the input shifts the feature map (translation equivariance). Pooling: the exact position matters little, so small shifts hardly change the result (approximate translation invariance).`,
@@ -377,8 +377,8 @@ DECK.side.push({
   idea: [
     [R`K-means alternates two easy problems. With the centroids fixed, each point joins the nearest one. With the assignment fixed, the best centroid is the mean of its points. Both steps can only lower the SSE, and there are finitely many assignments, so the algorithm must stop.`,
      R`K-means 交替解决两个容易的问题：质心固定时，每个点归入最近的质心；分配固定时，最优质心就是簇内均值。两步都只会降低 SSE，而分配方式只有有限种，所以算法一定会停。`],
-    [R`It stops at a local minimum. A poor start can leave two centroids sharing one group while a third serves two groups. Use several starts and keep the lowest SSE, or K-means++, which picks each new centre with probability proportional to the squared distance from the centres already chosen.`,
-     R`它停在局部最小。起点不好时，可能两个质心挤在同一组里，另一个质心却要管两组。对策是多次随机启动取 SSE 最小的，或用 K-means++：按与已有中心的平方距离成比例的概率选下一个中心。`],
+    [R`It stops at a local minimum. A poor start can leave two centroids sharing one group while a third serves two groups. Use several starts and keep the lowest SSE, or K-means++, which picks each new centre from the data with probability proportional to the squared distance from the nearest centre already chosen.`,
+     R`它停在局部最小。起点不好时，可能两个质心挤在同一组里，另一个质心却要管两组。对策是多次随机启动取 SSE 最小的，或用 K-means++：从数据点里选下一个中心，概率与“到最近已有中心的距离的平方”成正比。`],
     [R`What K-means assumes without saying so: round groups of similar size and density, no outliers, a known \(K\), and features on the same scale. Its cells are convex, so it cuts the two moons in half, and one far point can pull a centroid away.`,
      R`K-means 没有明说的假设：簇是圆的，大小和密度相近，没有离群点，\(K\) 已知，特征尺度一致。它的每个区域都是凸的，所以会把两个月牙切成两半；一个远处的点就能把质心拽走。`],
     [R`Choosing \(K\). The SSE always falls as \(K\) grows and reaches zero at \(K=n\), so look for the elbow and not for the minimum. The silhouette compares the mean distance \(a\) to the point's own cluster with the mean distance \(b\) to the nearest other cluster. Values near \(1\) are good, values below \(0\) suggest a wrong cluster.`,
@@ -468,8 +468,8 @@ DECK.side.push({
     zh: R`均值 (3,3)，协方差矩阵 \(\frac13\begin{pmatrix}10&8\\8&10\end{pmatrix}\)，特征值 6 和 \(\frac23\)，第一主成分沿 (1,1) 方向，保留 90% 的方差。点 (1,2) 重构为 (1.5,1.5)；每个点的平方误差为 0.5，合计 2，正好等于 \((n-1)\lambda_2\)。`
   },
   traps: [
-    [R`Forgetting to center. The first direction then points from the origin to the mean and says nothing about the spread. Untick the box in the figure and look for the best axis again.`,
-     R`忘记中心化：第一个方向会从原点指向均值，与数据的散布无关。取消图中的勾选，再找一次最佳轴就能看到。`],
+    [R`Forgetting to center. The first direction is then drawn from the origin towards the mean and says little about the spread. Untick the box in the figure and look for the best axis again.`,
+     R`忘记中心化：第一个方向会被拉向“从原点到均值”的方向，不再反映数据的散布。取消图中的勾选，再找一次最佳轴就能看到。`],
     [R`Mixed units. The same length written in millimetres instead of metres has a million times the variance. Standardize, or the feature with the largest numbers becomes the first component.`,
      R`单位混用：同一个长度用毫米而不是米来记，方差会放大一百万倍。要先标准化，否则数值最大的特征就成了第一主成分。`],
     [R`The sign of an eigenvector is arbitrary: \(v\) and \(-v\) describe the same axis. And compute the mean and the axes on the training data only.`,

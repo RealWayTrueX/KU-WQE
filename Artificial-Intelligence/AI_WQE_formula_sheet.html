@@ -187,7 +187,7 @@ th { font-weight: 650; border-bottom: .6pt solid #000; }
 <p>\(P(c\mid x)=\frac1k\sum_{i\in N_k(x)}\mathbb 1[y_i=c]\) <span class="g"><b>Box side for a fraction r</b> \(r^{1/d}\)</span></p>
 <h2>Clustering</h2>
 <p><span class="g"><b>K-means</b> \(J=\sum_k\sum_{i\in C_k}\lVert x_i-\mu_k\rVert^2\)</span> \(\mu_k=\frac1{|C_k|}\sum_{i\in C_k}x_i\)</p>
-<p><span class="g"><b>K-means++</b> \(P(x)=D(x)^2\big/\textstyle\sum_{x'}D(x')^2\)</span> <span class="g"><b>Silhouette</b> \(s=\frac{b-a}{\max(a,b)}\)</span></p>
+<p><span class="g"><b>K-means++</b> \(P(x)=\frac{D(x)^2}{\sum_{x'}D(x')^2},\ D(x)=\min_k\lVert x-\mu_k\rVert\)</span> <span class="g"><b>Silhouette</b> \(s=\frac{b-a}{\max(a,b)}\)</span></p>
 <p><span class="g"><b>Single</b> \(\min d(a,b)\)</span> <span class="g"><b>Complete</b> \(\max d(a,b)\)</span> <span class="g"><b>Average</b> \(\frac1{|A||B|}\sum_{a,b}d(a,b)\)</span></p>
 <p><span class="g"><b>Ward</b> \(\Delta=\frac{n_An_B}{n_A+n_B}\lVert\mu_A-\mu_B\rVert^2\)</span></p>
 <p><span class="g"><b>GMM, E step</b> \(\gamma_{ik}=\frac{\pi_k\,\mathcal N(x_i\mid\mu_k,\Sigma_k)}{\sum_j\pi_j\,\mathcal N(x_i\mid\mu_j,\Sigma_j)}\)</span></p>
