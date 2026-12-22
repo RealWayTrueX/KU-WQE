@@ -1,0 +1,91 @@
+talk({
+  id: 'activations', track: 'deep', place: 'activate',
+  title: 'Activation functions after Leaky ReLU', zh: 'Leaky ReLU 之后的激活函数',
+  question: ['What does the shape of this small curve do to the optimizer?', '激活函数这条小曲线的形状，对优化有什么影响？'],
+  about: [
+    R`An activation function is one small curve, and it decides two things for the optimizer: whether the gradient reaches the early layers, and how far ahead a gradient can be trusted. The talk follows the gradient backwards through fifty layers, explains what was wrong with ReLU and what Leaky ReLU repaired, and then goes through the functions that came later: smooth, gated and learned. It ends inside a language model of today.`,
+    R`激活函数只是一条小曲线，却替优化器决定了两件事：梯度能不能传到前面的层，以及这里的梯度往前走多远还算数。这一讲先跟着梯度倒着穿过五十层，说明 ReLU 的问题在哪、Leaky ReLU 修了什么，再依次看后来的函数：平滑的、带门控的、可学习的，最后走进今天的语言模型。`],
+  glyph: () => G.svg(G.path('M4 46H92', 'dash'), G.path('M48 60V6', 'dash'), G.path('M4 46H48L88 6', 'thin'), G.path('M4 46C20 47 26 53 36 53C46 53 50 43 58 34L86 6', 'hot'), G.dot(36, 53, 3)),
+  needs: [
+    ['descent', R`A gradient step assumes that the slope at this point still holds a little further on. How fast the walk is depends on the condition number, steepest over flattest curvature.`]
+  ],
+  open: {
+    say: R`The activation function is the smallest part of a neural network. One number goes in, one number comes out, and most people choose it by copying somebody else's code. Today we look at it through the eyes of the optimizer. What does this small curve do to the gradient, and what does it do to the ground on which the optimizer has to walk?`,
+    place: R`In the training loop we are in the middle of every layer. The weights mix the inputs, and then each number passes through the activation. On the way back the gradient is multiplied by the slope of the same curve. So this box acts twice in every step, once going forward and once going back, and it does so in every single layer.`,
+    needs: R`We borrow two ideas from the talk on gradient descent. A step uses the slope at the present point and hopes that it is still about right a little further on. And the speed depends on the condition number, the ratio of the steepest to the flattest curvature. The activation function influences both, and we will see how.`,
+    plan: R`First we follow the gradient on its way back through fifty layers. We will find that a small imbalance per layer becomes enormous, which explains a good part of the history of deep learning. Then we look at what came after Leaky ReLU, and what each new shape was meant to improve. In the last part we open a language model of today and find a function there that is no longer a single curve.`
+  },
+  home: [
+    [R`On the way back, every layer multiplies the gradient by the slope of its activation. Only a factor close to one survives fifty layers.`, R`This is why sigmoid networks could not become deep and ReLU networks could. The optimizer can only work with the gradient that reaches it.`],
+    [R`The functions after Leaky ReLU keep the open right side and replace the corner by a smooth gate.`, R`The gate depends on the input itself. There is no corner any more, no completely dead half, and often a small dip on the left.`],
+    [R`Language models use a learned gate, SwiGLU. The gain is small and repeatable, and nobody can say exactly why it is there.`, R`This is a good example of the state of the field. We understand what goes wrong with bad activations. We do not yet understand why one good activation is slightly better than another.`]
+  ],
+  next: [
+    ['batchnorm', R`Resetting the scale in every layer. This is what makes the exact start unimportant.`]
+  ],
+  closeSay: R`One talk continues directly from here. We saw that the balance between a vanishing and an exploding gradient is a knife edge. Normalization solves the problem in a very direct way, by resetting the scale in every layer. This is why hardly anybody has to worry about the exact start today, and the talk on batch normalization explains what else it does.`,
+  discuss: [
+    [R`Your deep network does not learn, but the loss does fall a little. How do you find out whether the gradient vanishes?`, R`Print the size of the gradient for every layer after one backward pass. If it shrinks by a constant factor from layer to layer, the scale is wrong. Check the initialization, the normalization and the activation. The loss alone does not show it, because the last layers learn anyway.`],
+    [R`You have a vision network with ReLU that works. Would you change to SiLU or GELU?`, R`Not for the accuracy alone. The reported gains are often a fraction of one per cent, and ReLU is cheaper. It is worth a try if the training is unstable, or if you build something new. In a Transformer the gated forms are the standard.`],
+    [R`A network could learn its own activation functions. Why is that not done more often?`, R`Some do: PReLU, Swish with a trainable parameter, xIELU. The gains were small compared with what better data or a better learning rate bring. Simple functions also have very fast implementations, and a complicated curve is computed billions of times.`]
+  ],
+  read: [
+    { who: 'Glorot and Bengio', yr: 2010, t: 'Understanding the difficulty of training deep feedforward neural networks', at: 'AISTATS', why: [R`The paper that measured vanishing gradients layer by layer and proposed a balanced start.`, R`逐层测量梯度消失，并提出平衡初始化的论文。`] },
+    { who: 'Hendrycks and Gimpel', yr: 2016, t: 'Gaussian Error Linear Units (GELUs)', id: '1606.08415', why: [R`Short. The idea of a gate that depends on the input.`, R`很短，讲清“由输入自己决定的门”这个想法。`] },
+    { who: 'Ramachandran, Zoph and Le', yr: 2017, t: 'Searching for Activation Functions', id: '1710.05941', why: [R`How Swish was found by an automatic search, and how small the differences are.`, R`Swish 是怎样被自动搜索出来的，以及差别其实有多小。`] }
+  ]
+}, [
+  'The slope has to get through',
+  use('backprop', { vis: 'chain', min: 4, title: 'The slope of the activation is a factor', kicker: 'A network with one neuron per layer, small enough to follow every number.', formula: R`\frac{\partial\mathcal L}{\partial z}=\varphi'(z)\cdot\frac{\partial\mathcal L}{\partial a}`,
+    say: R`Before we compare activation functions, let us recall how the gradient travels. This is the smallest network one can draw, an input, a neuron with ReLU, a neuron with a sigmoid, and the loss at the end. All the numbers are visible, so you can check everything.`,
+    beats: [
+      { t: 'Forward: values', do: ui => { ui.press('Reset'); ui.press('Run the forward pass'); }, say: R`The input runs from left to right. The first neuron gets one, ReLU lets it pass unchanged, and the sigmoid at the end gives a prediction of one half. The target is one, so the loss is not zero.` },
+      { t: 'Backward: slopes', do: ui => ui.press('Run the backward pass'), say: R`Now we go back from right to left. At every node the gradient is multiplied by one local slope. Watch the two activations. ReLU passes the gradient on unchanged, because its slope at one is one. The sigmoid multiplies by its own slope, which is one quarter here, and that is the largest value it can have. If the input of the ReLU were negative, everything to the left would receive zero.` },
+      { t: 'One step', do: ui => ui.press('Take the SGD step'), say: R`The optimizer now moves the four parameters a little, and the loss gets smaller. This is one training step. In a real network it is the same, except that the gradient passes fifty or a hundred of these activations on its way. So what happens to a product with fifty factors?` }
+    ] }),
+  use('signal', { min: 4, title: 'Fifty factors in a row', kicker: 'The size of the gradient in every layer of a random network with fifty layers, relative to the last one.',
+    say: R`Here is a real random network with fifty layers. I send one gradient back through it and record how large it is in every layer. The scale is logarithmic, and layer fifty is on the right, where the gradient starts. An optimizer can only use the gradient it receives, so the question is whether anything arrives on the left.` }),
+  book('factor', 'Every activation needs its own start', { page: 'signal', min: 5, kicker: R`How the squared size of the gradient changes from one layer to the next. A weight has variance \(\sigma^2/n\).`,
+    say: R`We saw that the size of the weights matters, and that ReLU needs a different size than others. We can calculate which one.` }, [
+    [R`\delta^{(l)}=\big(W^\top\delta^{(l+1)}\big)\odot\varphi'(z),\quad\chi=\sigma^2\,\mathbb E\big[\varphi'(z)^2\big]`, R`Two factors per layer: the size of the weights, and the average squared slope of the activation.`, R`Going back through one layer means multiplying by the weights and by the slope of the activation. If we average over many neurons, the squared size of the gradient changes by the factor chi. It is the variance of the weights times the average squared slope.`],
+    [R`\text{ReLU: }\;\mathbb E[\varphi'^2]=\tfrac12\;\Rightarrow\;\sigma^2=2`, R`Half of the slopes are one and half are zero. So the weights have to be larger. This is He initialization.`, R`For ReLU the slope is one for half of the neurons and zero for the other half. The average is one half. To get a factor of one, the variance has to be two. This is what your library does when it says He or Kaiming initialization.`],
+    [R`\begin{aligned}\tanh&:\;\sigma^2\approx1\\\text{sigmoid}&:\;\varphi'\le\tfrac14\;\Rightarrow\;\sigma^2\ge16\end{aligned}`, R`For tanh one is right. For the sigmoid no usable size exists.`, R`Near zero the slope of tanh is one, so there a variance of one is right. The slope of the sigmoid is never larger than one quarter. Its square is one sixteenth, so we would need a variance of at least sixteen. But with weights that large the inputs become large too, and there the slope of the sigmoid is almost zero. So nothing helps.`],
+    [R`0.9^{49}\approx0.006,\qquad1.1^{49}\approx107`, R`Ten per cent per layer, after fifty layers.`, R`And how exact does this have to be? If the factor per layer is 0.9, about half a per cent of the gradient is left after fifty layers. If it is 1.1, the gradient is a hundred times too large. So the right start is a knife edge. Very deep networks became practical when people found ways to widen it, and normalization is the most important of them.`]
+  ]),
+  askOpen('signal', 0),
+  'After Leaky ReLU',
+  book('wishes', 'What an optimizer wants from an activation', { page: 'acts', min: 5, kicker: 'Three wishes, and what ReLU does about them.',
+    say: R`ReLU solved the problem of the sigmoid. Its slope is one on the right side, so the gradient gets through. Why did people go on looking? Because an optimizer has more than one wish.` }, [
+    [R`\begin{aligned}\text{wish: }&\varphi'(z)\ne0\;\text{ where the inputs are}\\\text{ReLU: }&\varphi'(z)=0\;\text{ for }z<0\end{aligned}`, R`No slope, no learning. A unit that is negative for every example is dead and stays dead.`, R`The first wish is a slope that does not vanish. If the input of a ReLU is negative for all the examples, the unit gets no gradient and never changes again. We call it dead. One step that is too large can kill many units at once. Leaky ReLU gives the left side a small slope, usually one hundredth, and leaves the door open.`],
+    [R`\begin{aligned}\text{wish: }&\mathbb E[\varphi(z)]\approx0\\\text{ReLU: }&\mathbb E[\varphi(z)]=\tfrac{1}{\sqrt{2\pi}}\approx0.4\end{aligned}`, R`The outputs should be centred. The output of ReLU is never negative, so its average is about 0.4 for normal inputs.`, R`The second wish is less obvious. The outputs should be centred around zero. The output of a ReLU is never negative, so on average it is positive, about 0.4 if the inputs are normally distributed.`],
+    [R`100\text{ units: }\;\frac{\lambda_{\max}}{\lambda_{\min}}=\frac{0.34+100\cdot0.4^2}{0.34}\approx48`, R`All the offsets add up along one direction of the weights. The next layer sees a condition number of about 48.`, R`Why does that matter? Look at the next layer with one hundred of these units as its input. Their individual variances are 0.34. But the offsets all point the same way, so along one direction they add up, and the loss is about fifty times steeper there than elsewhere. We know from the talk on gradient descent what a condition number of fifty means. ELU, from 2015, goes down to minus one on the left in order to pull the average towards zero.`],
+    [R`\begin{aligned}\text{wish: }&\varphi'\text{ is continuous}\\\text{ReLU: }&\varphi'\text{ jumps from }0\text{ to }1\end{aligned}`, R`Then the gradient here still says something about the gradient a little further on.`, R`The third wish is a slope without jumps. A gradient step assumes that the slope stays about the same on the way. With a corner, it can change suddenly. A single corner does no harm, but a network with ReLU has millions of them, and in the next figure we will see what the optimizer feels.`]
+  ]),
+  use('acts', { min: 4, steps: [1, 2, 3], title: 'Smooth, gated, learned', formula: R`\mathrm{SiLU}(z)=\frac{z}{1+e^{-z}}`,
+    say: R`On the left you see an activation function and its slope. On the right is what the optimizer feels. I take a tiny network, move its weights along a straight line, and plot the slope of the loss on the way.` }),
+  book('gate', 'A gate that depends on its own input', { page: 'acts', min: 4, kicker: 'GELU 2016, SiLU or Swish 2017, GoLU 2025.',
+    say: R`These functions look like a family, and they are one. All of them have the same construction.` }, [
+    [R`\varphi(z)=z\cdot g(z),\qquad g\text{ rises from }0\text{ to }1`, R`The input times a gate. For ReLU the gate is a step: closed below zero, open above.`, R`Write the function as the input times a gate, a number between zero and one that says how much is let through. ReLU is of this form as well. Its gate is either closed or open, and it switches at zero.`],
+    [R`g(z)=\Phi(z),\qquad\frac{1}{1+e^{-z}},\qquad e^{-e^{-z}}`, R`GELU, SiLU and GoLU differ only in the shape of the gate.`, R`Now let the gate open gradually. If it is the distribution function of the normal distribution, we get GELU. With the logistic function we get SiLU, which is also called Swish. And with an asymmetric curve called the Gompertz function we get GoLU, one of the latest proposals.`],
+    [R`z=-1:\quad-0.16,\qquad-0.27,\qquad-0.07`, R`Small negative inputs still get through, a little.`, R`What happens at minus one? ReLU returns zero. These three return small negative numbers. So the unit still has an output and a slope, and it can recover. And the average of the outputs moves a little closer to zero.`],
+    [R`\text{SiLU: minimum }-0.278\text{ at }z=-1.28,\quad\varphi'(0)=\tfrac12`, R`The function has a dip on the left. At the bottom of the dip the slope is zero, and further left it is negative.`, R`A strange detail is the dip. The function goes down before it comes back to zero, so on the far left its slope is negative. That sounds like a mistake. Nobody has a really convincing explanation of what it is good for, but functions with a dip often do slightly better in tests than those without.`]
+  ]),
+  askOpen('acts', 0, { optional: true }),
+  'Gates in language models',
+  use('acts', { id: 'swiglu', min: 3, steps: [4], title: 'One stream gates another', kicker: 'The feed-forward layer of most current language models.', init: (ui, fig) => fig.set('silu'),
+    say: R`In all these functions the input decides about its own gate. One can go a step further and let the gate be decided by something else. So let us ask what is inside the language models that people use today.` }),
+  book('width', 'Counting the weights', { page: 'acts', min: 3, kicker: 'Why the hidden layer of a Llama model has the odd width 11,008.',
+    say: R`If you look at the configuration of such a model, you find a strange number for the width of the hidden layer. We can now explain it.` }, [
+    [R`\text{ordinary: }\;d\to4d\to d\qquad 8d^2\text{ weights}`, R`Two matrices, one up and one down.`, R`An ordinary feed-forward layer has two matrices. The first one expands the vector to four times its width, and the second one brings it back. That makes eight times \(d\) squared weights.`],
+    [R`\text{gated: }\;\big(\mathrm{SiLU}(xW_1)\odot xW_2\big)W_3\qquad 3dh\text{ weights}`, R`Three matrices, because signal and gate each need their own.`, R`The gated version has three matrices, one for the gate, one for the signal and one for the way back. With hidden width \(h\) that is three times \(d\) times \(h\).`],
+    [R`3dh=8d^2\;\Rightarrow\;h=\tfrac83d=\tfrac23\cdot4d`, R`To compare fairly, the width is cut to two thirds.`, R`For a fair comparison both should have the same number of weights. So the hidden width has to be cut to two thirds of the usual one.`],
+    [R`d=4096:\;h=10{,}923\;\to\;11{,}008`, R`Rounded up to a multiple of 256, this is the number in Llama 7B.`, R`For a model width of 4096 this gives 10,923. Hardware likes multiples of 256, so it is rounded up to 11,008, and this is the number you find in the configuration of Llama with 7 billion weights.`]
+  ]),
+  grid('used', 'Which one is used where', { page: 'acts', min: 3, kicker: 'From ReLU to the latest proposals.',
+    say: R`Finally a look at practice. This is a list of functions with some well-known networks that use them.` }, [
+    [2, 'ReLU and GELU', R`ReLU is still very common in vision networks, because it is cheap and works well together with batch normalization. GELU came with the first large Transformers, BERT and GPT-2, and with the Vision Transformer.`],
+    [3, 'SiLU inside a gate', R`Since about 2023 most open language models use SwiGLU, the gated form with SiLU. The list is long, and it contains nearly every name that you know from the news.`],
+    [6, 'Exceptions and candidates', R`There are exceptions. Nemotron uses the square of ReLU. The Swiss model Apertus uses xIELU, whose shape is trained together with the weights. And GoLU is so far mostly found in papers. If you ask how much all of this matters, the honest answer is a small but repeatable amount. A wrong learning rate costs you far more.`]
+  ]),
+  askOpen('acts', 1)
+]);

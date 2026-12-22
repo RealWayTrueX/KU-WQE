@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization inside deep learning</title>
+<meta name="claude:search" content="/*{{SEARCH}}*/">
+<meta name="description" content="A seminar series on optimization and deep learning. Every talk is one topic for one speaker, 45 to 60 minutes, with live demos, derivations, a script and a presenter window.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Optimization inside deep learning: a seminar series">
+<meta property="og:description" content="Pick a topic. One talk is one topic for one speaker, 45 to 60 minutes, with slides, live demos and the script ready.">
+<meta property="og:url" content="https://realwaytruex.github.io/KU-WQE/series/">
+<!-- Built by tools/tutorial-series/build.py. Edit the talks in tools/tutorial-series/talks, not this file. -->
+<style>/*{{KATEX_CSS}}*/</style>
+<style>/*{{FONT_CSS}}*/</style>
+<style>/*{{APP_CSS}}*/</style>
+</head>
+<body>
+<div id="home" hidden></div>
+
+<div id="app" hidden>
+  <header id="bar">
+    <button id="go-home" type="button" class="btn btn--bar" title="The list of talks (H)">All talks</button>
+    <span id="bar-talk"></span>
+    <span id="bar-part"></span>
+    <span class="bar-gap"></span>
+    <span id="bar-count" aria-live="polite"></span>
+    <button id="open-guide" type="button" class="btn btn--bar" title="Plan of the talk and how to prepare it (G)">Talk guide</button>
+    <button id="open-presenter" type="button" class="btn btn--bar" title="Script, clock and next step in a second window (P)">Presenter view</button>
+    <button id="fullscreen" type="button" class="btn btn--bar" title="Full screen (F)">Full screen</button>
+  </header>
+  <main id="stage"></main>
+  <nav id="trail" aria-label="Slides">
+    <button id="prev" type="button" class="btn btn--step">Back</button>
+    <div id="trail-mid"></div>
+    <button id="next" type="button" class="btn btn--step"><span>Next</span><small id="next-sub"></small></button>
+  </nav>
+</div>
+
+<div id="notes" hidden role="dialog" aria-modal="true" aria-labelledby="notes-title">
+  <header class="notes-head">
+    <div>
+      <p id="notes-where"></p>
+      <h2 id="notes-title"></h2>
+    </div>
+    <div class="notes-tools">
+      <button id="notes-prev" type="button" class="btn">Previous</button>
+      <button id="notes-next" type="button" class="btn">Next</button>
+      <button id="notes-close" type="button" class="btn btn--go">Back to the slide</button>
+    </div>
+  </header>
+  <div id="notes-body">
+    <div id="notes-read"></div>
+    <aside id="notes-side" aria-label="Figure and script"><div id="notes-fig"></div><div id="notes-demo"></div></aside>
+  </div>
+</div>
+
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <header class="notes-head">
+    <div>
+      <p id="guide-where">Guide for the speaker</p>
+      <h2 id="guide-title"></h2>
+    </div>
+    <div class="notes-tools">
+      <button id="guide-start" type="button" class="btn">Start the talk</button>
+      <button id="guide-close" type="button" class="btn btn--go">Close</button>
+    </div>
+  </header>
+  <div id="guide-settings"></div>
+  <div id="guide-body"></div>
+</div>
+
+<p id="toast" role="status" hidden></p>
+
+<noscript><p style="padding:2rem;font:18px sans-serif">These talks are interactive and need JavaScript.</p></noscript>
+<script>/*{{KATEX_JS}}*/</script>
+<script>/*{{APP_JS}}*/</script>
+</body>
+</html>
