@@ -898,8 +898,8 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       </div>
       <div class="f-note">
         <div class="bi">
-          <span class="en">For <strong>minimization</strong> of energy/cost \(E\) (where a worse move has \(\Delta E = E_{\text{next}} - E_{\text{curr}} \gt 0\)), the exponent carries a minus sign: \(P = \exp(-\Delta E / T)\). As \(T \to \infty\), \(P \to 1\) (pure random walk, escapes local traps); as \(T \to 0^+\), \(P \to 0\) (reduces to greedy hill climbing). With a sufficiently slow cooling schedule, SA converges to the global optimum with probability approaching \(1\).</span>
-          <span class="zh">若为<strong>最小化</strong>能量/代价 \(E\)（劣解满足 \(\Delta E = E_{\text{next}} - E_{\text{curr}} \gt 0\)），指数必须带负号：\(P = \exp(-\Delta E / T)\)。当 \(T \to \infty\) 时 \(P \to 1\)（纯随机游走，轻松跳出局部极值）；当 \(T \to 0^+\) 时 \(P \to 0\)（退化为贪心爬山）。只要降温速率足够慢，模拟退火以趋近 \(1\) 的概率收敛至全局最优。</span>
+          <span class="en">For <strong>minimization</strong> of energy/cost \(E\) (where a worse move has \(\Delta E = E_{\text{next}} - E_{\text{curr}} \gt 0\)), the exponent carries a minus sign: \(P = \exp(-\Delta E / T)\). As \(T \to \infty\), \(P \to 1\) (pure random walk, escapes local traps); as \(T \to 0^+\), \(P \to 0\) (reduces to greedy hill climbing). With a sufficiently slow cooling schedule, SA converges to the global optimum with probability approaching \(1\). <strong>Textbook sign:</strong> AIMA Fig. 4.5 prints \(\Delta E = \text{VALUE}(\text{current}) - \text{VALUE}(\text{next})\) with \(e^{\Delta E/T}\), which is right only when VALUE is read as a cost.</span>
+          <span class="zh">若为<strong>最小化</strong>能量/代价 \(E\)（劣解满足 \(\Delta E = E_{\text{next}} - E_{\text{curr}} \gt 0\)），指数必须带负号：\(P = \exp(-\Delta E / T)\)。当 \(T \to \infty\) 时 \(P \to 1\)（纯随机游走，轻松跳出局部极值）；当 \(T \to 0^+\) 时 \(P \to 0\)（退化为贪心爬山）。只要降温速率足够慢，模拟退火以趋近 \(1\) 的概率收敛至全局最优。<strong>教材里的符号：</strong>AIMA 图 4.5 写的是 \(\Delta E = \text{VALUE}(\text{current}) - \text{VALUE}(\text{next})\) 配 \(e^{\Delta E/T}\)，只有把 VALUE 当成代价才成立。</span>
         </div>
       </div>
     </div>

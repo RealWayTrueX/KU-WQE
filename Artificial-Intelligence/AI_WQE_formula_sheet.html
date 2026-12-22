@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI WQE formula sheet (one A4 sheet, two sides)</title>
+<link rel="stylesheet" href="notes/assets/katex/katex.min.css">
+<style>
+/* One A4 sheet, front and back. The script at the end picks the largest type size that still fits each side.
+   Every formula sits in its own \( \) and never breaks inside; lines break between formulas. */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #d9dde3; }
+body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.side { position: relative; width: 210mm; height: 297mm; margin: 6mm auto; padding: 6mm 6.5mm 5.5mm; background: #fff; overflow: hidden; break-after: page; line-height: calc(1.2 + .1 * var(--air, 1)); }
+.side:last-of-type { break-after: auto; }
+.cols { height: 100%; columns: 3; column-gap: 3.6mm; column-rule: .3pt solid #9aa3af; column-fill: auto; }
+h2 { margin: calc(.5em * var(--air, 1)) 0 calc(.24em * var(--air, 1)); padding: .1em .4em; font-size: 1.05em; font-weight: 700; line-height: 1.25; background: #1f3a5f; color: #fff; break-after: avoid; }
+.cols > h2:first-child { margin-top: 0; }
+p { margin: calc(.2em * var(--air, 1)) 0; break-inside: avoid; }
+p.v { font-size: .94em; }
+b { font-weight: 650; margin-right: .25em; }
+.g { display: inline-block; max-width: 100%; }
+.katex { display: inline-block; padding: .1em 0; font-size: 1.07em; line-height: 1.15; white-space: nowrap; margin-right: .5em; }
+h2 .katex, td .katex, th .katex { margin-right: 0; }
+.d { display: block; margin: .24em 0 .1em .8em; }
+table { width: 100%; border-collapse: collapse; margin: .25em 0 .4em; break-inside: avoid; font-size: .93em; }
+th, td { padding: .1em .12em; border-bottom: .3pt solid #9aa3af; text-align: left; font-weight: 400; white-space: nowrap; }
+th { font-weight: 650; border-bottom: .6pt solid #000; }
+.cm td, .cm th { text-align: center; }
+@media print { html, body { background: #fff; } .side { margin: 0; } }
+@media screen and (max-width: 215mm) { .side { width: auto; height: auto; overflow: visible; margin: 0; padding: 14px; font-size: 14px !important; } .cols { columns: 1; height: auto; } p, table { overflow-x: auto; } }
+</style>
+</head>
+<body>
+
+<div class="side"><div class="cols">
+<h2>Uninformed search</h2>
+<p class="v">\(b\) branching factor, \(d\) depth of the shallowest goal, \(m\) maximum depth, \(\ell\) depth limit, \(C^*\) optimal cost, step cost \(c\ge\varepsilon\)</p>
+<table>
+<tr><th></th><th>Time</th><th>Space</th><th>Complete</th><th>Optimal</th></tr>
+<tr><td>BFS</td><td>\(O(b^d)\)</td><td>\(O(b^d)\)</td><td>\(b&lt;\infty\)</td><td>\(c\) equal</td></tr>
+<tr><td>UCS</td><td>\(O(b^{1+\lfloor C^*/\varepsilon\rfloor})\)</td><td>same</td><td>\(\varepsilon&gt;0\)</td><td>\(\varepsilon&gt;0\)</td></tr>
+<tr><td>DFS tree</td><td>\(O(b^m)\)</td><td>\(O(bm)\)</td><td>no</td><td>no</td></tr>
+<tr><td>DLS</td><td>\(O(b^\ell)\)</td><td>\(O(b\ell)\)</td><td>\(\ell\ge d\)</td><td>no</td></tr>
+<tr><td>IDS</td><td>\(O(b^d)\)</td><td>\(O(bd)\)</td><td>\(b&lt;\infty\)</td><td>\(c\) equal</td></tr>
+<tr><td>Bidirect.</td><td>\(O(b^{d/2})\)</td><td>\(O(b^{d/2})\)</td><td>\(b&lt;\infty\)</td><td>\(c\) equal</td></tr>
+</table>
+<p>\(N_{\text{BFS}}=b+b^2+\dots+b^d=\frac{b^{d+1}-b}{b-1}\)</p>
+<p>\(N_{\text{IDS}}=d\,b+(d-1)b^2+\dots+1\cdot b^d\)</p>
+<p>\(N_{\text{IDS}}/N_{\text{BFS}}\to\frac{b}{b-1}\) <span class="g"><b>Bidirectional UCS stop</b> \(g_F^{\min}+g_B^{\min}\ge\mu\)</span></p>
+<h2>Informed search</h2>
+<p><span class="g"><b>UCS</b> \(f=g\)</span> <span class="g"><b>Greedy</b> \(f=h\)</span> <span class="g"><b>A*</b> \(f(n)=g(n)+h(n)\)</span></p>
+<p><span class="g"><b>Weighted A*</b> \(f=g+W h,\;W\ge1\)</span> \(\Rightarrow\;C\le W\,C^*\)</p>
+<p><span class="g"><b>Admissible</b> \(0\le h(n)\le h^*(n)\)</span> <span class="g"><b>Consistent</b> \(h(n)\le c(n,a,n')+h(n')\)</span></p>
+<p>\(\text{consistent and }h(G)=0\;\Rightarrow\;\text{admissible}\)</p>
+<p>\(\text{consistent}\;\Rightarrow\;f(n')\ge f(n)\text{ on every path}\)</p>
+<p>\(\text{tree A*}:h\text{ admissible}\Rightarrow\text{optimal}\)</p>
+<p>\(\text{graph A*}:h\text{ consistent}\Rightarrow\text{optimal}\)</p>
+<p><span class="g"><b>Combine</b> \(h=\max(h_1,h_2)\)</span> <span class="g"><b>Dominance</b> \(h_2(n)\ge h_1(n)\;\forall n\)</span></p>
+<p><span class="g"><b>8-puzzle</b> \(h_1=\#\text{misplaced}\)</span> \(\le h_2=\sum_i(|\Delta x_i|+|\Delta y_i|)\)</p>
+<p><span class="g"><b>Effective branching factor</b> \(N+1=1+b^*+\dots+(b^*)^d\)</span></p>
+<p><span class="g"><b>Landmarks</b> \(h(n)=\max_{L}\big|C^*(n,L)-C^*(G,L)\big|\)</span></p>
+<p><span class="g"><b>A* expands</b> \(\text{all }f(n)&lt;C^*,\text{ no }f(n)&gt;C^*\)</span></p>
+<p><span class="g"><b>IDA* limit</b> \(\ell\leftarrow\min\{f(n):f(n)&gt;\ell\}\)</span></p>
+<h2>Local search</h2>
+<p><span class="g"><b>Annealing, maximize</b> \(\Delta E=V_{\text{next}}-V_{\text{cur}}\le0\)</span> \(P=e^{\Delta E/T}\)</p>
+<p><span class="g"><b>Annealing, minimize</b> \(\Delta E=E_{\text{next}}-E_{\text{cur}}&gt;0\)</span> \(P=e^{-\Delta E/T}\)</p>
+<p><span class="g"><b>Cooling</b> \(T_k=\alpha^kT_0,\;0&lt;\alpha&lt;1\)</span> <span class="g"><b>Random restarts</b> \(\mathbb E[\text{runs}]=1/p\)</span></p>
+<p><span class="g"><b>Genetic selection</b> \(p_i=f_i\big/\textstyle\sum_jf_j\)</span></p>
+<p><span class="g"><b>Gradient ascent (+), descent (−)</b> \(x\leftarrow x\pm\alpha\nabla f(x)\)</span></p>
+<p><span class="g"><b>Newton</b> \(x\leftarrow x-H_f^{-1}(x)\nabla f(x)\)</span> \(x\leftarrow x-\frac{f'(x)}{f''(x)}\)</p>
+<p>\(\nabla f=0:\) \(H\succ0\text{ min},\) \(H\prec0\text{ max},\) \(H\text{ indefinite: saddle}\)</p>
+<h2>Games</h2>
+<p><span class="g"><b>Minimax</b> \(V(s)=\begin{cases}\text{Utility}(s)&amp;\text{terminal}\\ \max_aV(\text{Result}(s,a))&amp;\text{MAX}\\ \min_aV(\text{Result}(s,a))&amp;\text{MIN}\end{cases}\)</span></p>
+<p><span class="g"><b>MAX node</b> \(\text{prune if }v\ge\beta\)</span> \(\alpha\leftarrow\max(\alpha,v)\) <span class="g"><b>Root</b> \(\alpha=-\infty\)</span></p>
+<p><span class="g"><b>MIN node</b> \(\text{prune if }v\le\alpha\)</span> \(\beta\leftarrow\min(\beta,v)\) <span class="g"><b>Root</b> \(\beta=+\infty\)</span></p>
+<p><span class="g"><b>Time</b> \(O(b^m)\)</span> <span class="g"><b>Space</b> \(O(bm)\)</span> \(\alpha\beta\text{: best }O(b^{m/2})\) \(\text{random }O(b^{3m/4})\)</p>
+<p><span class="g"><b>Evaluation</b> \(\text{Eval}(s)=\sum_iw_if_i(s)\)</span> <span class="g"><b>Chance</b> \(V(s)=\sum_rP(r)V(s_r)\)</span></p>
+<p>\(\mathbb E[aU+b]=a\,\mathbb E[U]+b\)</p>
+<h2>Linear regression</h2>
+<p>\(\hat y=X\theta\) \(J=\frac1n\lVert y-X\theta\rVert_2^2\) \(\nabla J=\frac2nX^\top(X\theta-y)\)</p>
+<p><span class="g"><b>Normal equation</b> \(\hat\theta=(X^\top X)^{-1}X^\top y\)</span></p>
+<p><span class="g"><b>One feature</b> \(\hat\theta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2}\)</span> \(\hat\theta_0=\bar y-\hat\theta_1\bar x\)</p>
+<p>\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\) \(R^2=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2}\)</p>
+<p><span class="g"><b>Polynomial</b> \(\phi(x)=[1,x,\dots,x^d]^\top\)</span> \(\hat\theta=(\Phi^\top\Phi)^{-1}\Phi^\top y\)</p>
+<p><span class="g"><b>Ridge</b> \(\lVert y-X\theta\rVert^2+\lambda\sum_{j\ge1}\theta_j^2\)</span><span class="d">\(\hat\theta=(X^\top X+\lambda I')^{-1}X^\top y\) \(I'=\operatorname{diag}(0,1,\dots,1)\)</span></p>
+<p><span class="g"><b>Lasso</b> \(\lVert y-X\theta\rVert^2+\lambda\sum_{j\ge1}|\theta_j|\)</span></p>
+<p>\(X^\top X=I:\) \(\hat\theta_j=\operatorname{sign}(\hat\theta_j^{\text{OLS}})\max\!\big(|\hat\theta_j^{\text{OLS}}|-\tfrac\lambda2,0\big)\)</p>
+<p><span class="g"><b>Elastic net</b> \(\lambda\big(\alpha\lVert\theta\rVert_1+(1-\alpha)\lVert\theta\rVert_2^2\big)\)</span></p>
+<p><span class="g"><b>MLE</b> \(\arg\max_\theta P(\mathcal D\mid\theta)\)</span> <span class="g"><b>MAP</b> \(\arg\max_\theta P(\mathcal D\mid\theta)P(\theta)\)</span></p>
+<p>\(\theta_j\sim\mathcal N(0,\tau^2):\;\lambda=\sigma^2/\tau^2\) \(\theta_j\sim\text{Laplace}(0,b):\;\lambda=2\sigma^2/b\)</p>
+<p><span class="g"><b>Weight decay</b> \(\theta\leftarrow(1-\eta\lambda)\theta-\eta\nabla J\)</span> <span class="g"><b>Scaling</b> \(z=\frac{x-\mu}{\sigma}\)</span></p>
+<h2>Generalization and validation</h2>
+<p><span class="g"><b>MSE</b> \(\frac1n\sum_i(y_i-\hat y_i)^2\)</span> <span class="g"><b>RMSE</b> \(\sqrt{\text{MSE}}\)</span> <span class="g"><b>MAE</b> \(\frac1n\sum_i|y_i-\hat y_i|\)</span></p>
+<p>\(\mathbb E\big[(y-\hat f)^2\big]=\underbrace{(\mathbb E\hat f-f)^2}_{\text{bias}^2}\) \(+\,\underbrace{\mathbb E\big[(\hat f-\mathbb E\hat f)^2\big]}_{\text{variance}}+\underbrace{\sigma_\varepsilon^2}_{\text{noise}}\)</p>
+<p>\(\text{Cost}(h)=\text{EmpLoss}(h)+\lambda\,\text{Complexity}(h)\)</p>
+<p><span class="g"><b>k-fold</b> \(E_{\text{CV}}=\frac1k\sum_{i=1}^kE_{\text{val}}^{(i)}\)</span> <span class="g"><b>LOOCV</b> \(k=n\)</span></p>
+<h2>Classification metrics</h2>
+<table class="cm">
+<tr><th></th><th>Predicted \(+\)</th><th>Predicted \(-\)</th></tr>
+<tr><td>Actual \(+\)</td><td>\(TP\)</td><td>\(FN\)</td></tr>
+<tr><td>Actual \(-\)</td><td>\(FP\)</td><td>\(TN\)</td></tr>
+</table>
+<p><span class="g"><b>Accuracy</b> \(\frac{TP+TN}{TP+TN+FP+FN}\)</span> <span class="g"><b>Precision</b> \(P=\frac{TP}{TP+FP}\)</span></p>
+<p><span class="g"><b>Recall = TPR</b> \(R=\frac{TP}{TP+FN}\)</span> <span class="g"><b>Specificity</b> \(\frac{TN}{TN+FP}\)</span></p>
+<p><span class="g"><b>FPR</b> \(\frac{FP}{FP+TN}=1-\text{specificity}\)</span></p>
+<p>\(F_1=\frac{2PR}{P+R}=\frac{2TP}{2TP+FP+FN}\) \(F_\beta=\frac{(1+\beta^2)PR}{\beta^2P+R}\)</p>
+<p><span class="g"><b>Macro</b> \(\frac1K\sum_kF_1^{(k)}\)</span> <span class="g"><b>Micro</b> \(\frac{2\sum TP_k}{2\sum TP_k+\sum FP_k+\sum FN_k}\)</span></p>
+<p><span class="g"><b>ROC-AUC</b> \(P(s^+&gt;s^-)=\sum_i\frac{(\text{TPR}_i+\text{TPR}_{i-1})(\text{FPR}_i-\text{FPR}_{i-1})}{2}\)</span></p>
+<p><span class="g"><b>Random classifier</b> \(\text{ROC-AUC}=0.5\)</span> \(\text{PR-AUC}=n_+/n\)</p>
+<p><span class="g"><b>Cost-based threshold</b> \(\text{predict}+\text{ if }\hat p\ge\frac{c_{FP}}{c_{FP}+c_{FN}}\)</span></p>
+<h2>Linear classifiers</h2>
+<p><span class="g"><b>Perceptron</b> \(y\in\{\pm1\}:\)</span> \(\text{if }y_i(w^\top x_i+b)\le0\)<span class="d">\(w\leftarrow w+\eta y_ix_i\) \(b\leftarrow b+\eta y_i\) \(\#\text{mistakes}\le(R/\gamma)^2\)</span></p>
+<p>\(y\in\{0,1\}:\;w\leftarrow w+\alpha\,(y-h_w(x))\,x\)</p>
+<p><span class="g"><b>Sigmoid</b> \(\sigma(z)=\frac1{1+e^{-z}}\)</span> \(\sigma'=\sigma(1-\sigma)\) \(\ln\frac{\hat p}{1-\hat p}=w^\top x\)</p>
+<p><span class="g"><b>Cross-entropy</b> \(\mathcal L=-\frac1n\sum_i\big[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\big]\)</span><span class="d">\(\nabla\mathcal L=\frac1nX^\top(\hat p-y)\) \(\nabla^2\mathcal L=\frac1nX^\top\!\operatorname{diag}(\hat p_i(1-\hat p_i))X\)</span></p>
+<p><span class="g"><b>Squared loss, h = σ(w·x)</b> \(w\leftarrow w+\alpha(y-h)h(1-h)x\)</span></p>
+<p><span class="g"><b>Softmax</b> \(p_k=\frac{e^{z_k}}{\sum_je^{z_j}}\)</span> \(\mathcal L=-\sum_ky_k\ln p_k\) \(\frac{\partial\mathcal L}{\partial z_k}=p_k-y_k\) \(\frac{\partial p_i}{\partial z_j}=p_i(\mathbb 1[i=j]-p_j)\)</p>
+<p>\(D_{\text{KL}}(P\Vert Q)=\sum_xP(x)\ln\frac{P(x)}{Q(x)}\) \(H(P,Q)=H(P)+D_{\text{KL}}(P\Vert Q)\)</p>
+<h2>Naive Bayes</h2>
+<p><span class="g"><b>Bayes</b> \(P(c\mid x)=\frac{P(x\mid c)P(c)}{\sum_{c'}P(x\mid c')P(c')}\)</span> \(P(x\mid c)=\prod_jP(x_j\mid c)\)</p>
+<p>\(\hat y=\arg\max_c\,P(c)\prod_jP(x_j\mid c)\) \(=\arg\max_c\big[\ln P(c)+\sum_j\ln P(x_j\mid c)\big]\)</p>
+<p><span class="g"><b>Counts</b> \(P(c)=\frac{n_c}n\)</span> \(P(x_j\mid c)=\frac{n_{jc}}{n_c}\) <span class="g"><b>Laplace</b> \(\frac{n_{jc}+1}{n_c+V_j}\)</span></p>
+<p><span class="g"><b>m-estimate</b> \(\frac{n_{jc}+m\,p}{n_c+m}\)</span> \(\text{Laplace: }p=\tfrac1{V_j},\;m=V_j\)</p>
+<p><span class="g"><b>Gaussian</b> \(P(x_j\mid c)=\frac1{\sqrt{2\pi}\,\sigma_{jc}}\exp\!\Big(-\frac{(x_j-\mu_{jc})^2}{2\sigma_{jc}^2}\Big)\)</span></p>
+<p>\(\sigma_{j1}=\sigma_{j0}:\;\ln\frac{P(1\mid x)}{P(0\mid x)}=w^\top x+w_0\) \(w_j=\frac{\mu_{j1}-\mu_{j0}}{\sigma_j^2}\)</p>
+<p><span class="g"><b>Parameters, d binary features</b> \((K-1)+Kd\)</span> \(\text{not }(K-1)+K(2^d-1)\)</p>
+<h2>Decision trees</h2>
+<p><span class="g"><b>Entropy</b> \(H(S)=-\sum_kp_k\log_2p_k\)</span> \(\log_2x=\ln x/\ln2\)</p>
+<p><span class="g"><b>Information gain</b> \(\text{IG}(S,A)=H(S)-\sum_v\frac{|S_v|}{|S|}H(S_v)\)</span></p>
+<p><span class="g"><b>Gain ratio</b> \(\text{IG}(S,A)\Big/\Big(-\sum_v\frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}\Big)\)</span></p>
+<p><span class="g"><b>Gini</b> \(1-\sum_kp_k^2\)</span> <span class="g"><b>Error</b> \(1-\max_kp_k\)</span> <span class="g"><b>Regression</b> \(\sum_i(y_i-\bar y)^2\)</span></p>
+<p><span class="g"><b>Two classes</b> \(B(q)=-q\log_2q-(1-q)\log_2(1-q)\)</span><span class="d">\(\text{Gain}(A)=B\big(\tfrac p{p+n}\big)-\sum_k\frac{p_k+n_k}{p+n}B\big(\tfrac{p_k}{p_k+n_k}\big)\)</span></p>
+<p><span class="g"><b>Pruning</b> \(R_\alpha(T)=R(T)+\alpha|T|\)</span></p>
+<p><span class="g"><b>Chi-square</b> \(\Delta=\sum_k\frac{(p_k-\hat p_k)^2}{\hat p_k}+\frac{(n_k-\hat n_k)^2}{\hat n_k}\)</span> \(\hat p_k=p\,\frac{p_k+n_k}{p+n}\)</p>
+</div></div>
+
+<div class="side"><div class="cols">
+<h2>Neural networks</h2>
+<p>\(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) \(a^{[l]}=g(z^{[l]})\) \(\delta^{[l]}=\partial\mathcal L/\partial z^{[l]}\)</p>
+<p>\(\delta^{[L]}=\frac{\partial\mathcal L}{\partial a^{[L]}}\odot g'(z^{[L]})\) \(\delta^{[l]}=\big(W^{[l+1]\top}\delta^{[l+1]}\big)\odot g'(z^{[l]})\)</p>
+<p>\(\delta^{[L]}=\hat y-y\text{ (sigmoid+BCE, softmax+CE)}\)</p>
+<p>\(\frac{\partial\mathcal L}{\partial W^{[l]}}=\delta^{[l]}a^{[l-1]\top}\) \(\frac{\partial\mathcal L}{\partial b^{[l]}}=\delta^{[l]}\) \(W\leftarrow W-\eta\frac{\partial\mathcal L}{\partial W}\)</p>
+<p><span class="g"><b>Dense layer</b> \((n_{\text{in}}+1)\,n_{\text{out}}\text{ parameters}\)</span> <span class="g"><b>Updates per epoch</b> \(\lceil n/B\rceil\)</span></p>
+<p>\(\sigma'=\sigma(1-\sigma)\le\tfrac14\) \(\tanh'=1-\tanh^2\le1\)</p>
+<p><span class="g"><b>ReLU</b> \(\max(0,z),\;g'=\mathbb 1[z&gt;0]\)</span> <span class="g"><b>Leaky</b> \(\max(\alpha z,z)\)</span> <span class="g"><b>GELU</b> \(z\,\Phi(z)\)</span></p>
+<p><span class="g"><b>Xavier</b> \(\operatorname{Var}(W)=\frac2{n_{\text{in}}+n_{\text{out}}}\)</span> <span class="g"><b>He</b> \(\operatorname{Var}(W)=\frac2{n_{\text{in}}}\)</span></p>
+<p><span class="g"><b>Inverted dropout</b> \(\tilde a=\frac{r\odot a}{1-p}\)</span> \(r_i\sim\text{Bernoulli}(1-p)\)</p>
+<p><span class="g"><b>Batch / layer norm</b> \(\hat u=\gamma\frac{u-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta\)</span></p>
+<p><span class="g"><b>ResNet</b> \(y=x+\mathcal F(x)\)</span> \(\frac{\partial y}{\partial x}=I+\frac{\partial\mathcal F}{\partial x}\)</p>
+<p><span class="g"><b>Distillation</b> \(\alpha\,\text{CE}(y,p_s)+(1-\alpha)T^2D_{\text{KL}}\big(p_t^{(T)}\,\Vert\,p_s^{(T)}\big)\)</span></p>
+<h2>Optimizers (\(g_t\) is the gradient)</h2>
+<p><span class="g"><b>Momentum</b> \(v_t=\beta v_{t-1}+g_t\)</span> \(\theta\leftarrow\theta-\eta v_t\)</p>
+<p><span class="g"><b>RMSProp</b> \(s_t=\rho s_{t-1}+(1-\rho)g_t^2\)</span> \(\theta\leftarrow\theta-\frac{\eta\,g_t}{\sqrt{s_t}+\epsilon}\)</p>
+<p><span class="g"><b>Adam</b> \(m_t=\beta_1m_{t-1}+(1-\beta_1)g_t\)</span> \(v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2\)<span class="d">\(\hat m_t=\frac{m_t}{1-\beta_1^t}\) \(\hat v_t=\frac{v_t}{1-\beta_2^t}\) \(\theta\leftarrow\theta-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\)</span></p>
+<p><span class="g"><b>AdamW</b> \(\theta\leftarrow(1-\eta\lambda)\theta-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\)</span></p>
+<h2>Convolutional networks</h2>
+<p><span class="g"><b>Output size</b> \(O=\Big\lfloor\frac{W-K+2P}S\Big\rfloor+1\)</span> <span class="g"><b>Same</b> \(P=\frac{K-1}2\;(S=1)\)</span></p>
+<p><span class="g"><b>Conv parameters</b> \((K_hK_wC_{\text{in}}+1)\,C_{\text{out}}\)</span> <span class="g"><b>Pooling</b> \(0\text{ parameters}\)</span></p>
+<p><span class="g"><b>Multiplications</b> \(K_hK_wC_{\text{in}}\,C_{\text{out}}\,O_hO_w\)</span> <span class="g"><b>Dilation</b> \(K_{\text{eff}}=D(K-1)+1\)</span></p>
+<p>\(Y_{ij}=\sum_m\sum_nX_{i+m,\,j+n}K_{mn}+b\)</p>
+<p><span class="g"><b>Receptive field</b> \(r_l=r_{l-1}+(K_l-1)\,j_{l-1}\)</span> \(j_l=j_{l-1}S_l\) \(r_0=j_0=1\)</p>
+<p>\(2\times(3{\times}3)\equiv5{\times}5:\;18C^2\text{ vs }25C^2\) \(3\times(3{\times}3)\equiv7{\times}7:\;27C^2\text{ vs }49C^2\)</p>
+<h2>Support vector machines</h2>
+<p>\(f(x)=w^\top x+b\) \(\hat y=\operatorname{sign}f(x)\) \(\text{margin}=\frac2{\lVert w\rVert}\) \(\text{distance}=\frac{|f(x)|}{\lVert w\rVert}\)</p>
+<p><span class="g"><b>Hard margin</b> \(\min\frac12\lVert w\rVert^2\)</span> \(\text{s.t. }y_i(w^\top x_i+b)\ge1\)</p>
+<p><span class="g"><b>Soft margin</b> \(\min\frac12\lVert w\rVert^2+C\sum_i\xi_i\)</span> \(\text{s.t. }y_if(x_i)\ge1-\xi_i,\;\xi_i\ge0\)</p>
+<p><span class="g"><b>Hinge form</b> \(\min\frac12\lVert w\rVert^2+C\sum_i\max\big(0,\,1-y_if(x_i)\big)\)</span></p>
+<p><span class="g"><b>Lagrangian</b> \(\frac12\lVert w\rVert^2-\sum_i\alpha_i\big[y_i(w^\top x_i+b)-1\big]\)</span></p>
+<p><span class="g"><b>Dual</b> \(\max_\alpha\sum_i\alpha_i-\frac12\sum_{i,j}\alpha_i\alpha_jy_iy_jk(x_i,x_j)\)</span><span class="d">\(0\le\alpha_i\le C\) \(\sum_i\alpha_iy_i=0\)</span></p>
+<p>\(w=\sum_i\alpha_iy_ix_i\) \(b=y_s-w^\top x_s\;(0&lt;\alpha_s&lt;C)\) \(f(x)=\sum_i\alpha_iy_ik(x_i,x)+b\)</p>
+<p><span class="g"><b>Two support vectors</b> \(w=\frac{2(x_+-x_-)}{\lVert x_+-x_-\rVert^2}\)</span> \(b=1-w^\top x_+\) \(\text{margin}=\lVert x_+-x_-\rVert\)</p>
+<p>\(\alpha_i=0:\;y_if_i\ge1\) \(0&lt;\alpha_i&lt;C:\;y_if_i=1\) \(\alpha_i=C:\;y_if_i\le1\)</p>
+<p>\(0&lt;\xi_i\le1:\text{ inside the margin}\) \(\xi_i&gt;1:\text{ misclassified}\)</p>
+<p><span class="g"><b>Kernels</b> \(x^\top x'\)</span> \((x^\top x'+c)^d\) \(\exp(-\gamma\lVert x-x'\rVert^2)\) <span class="g"><b>Mercer</b> \(K\succeq0\)</span></p>
+<p><span class="g"><b>SVR</b> \(L_\varepsilon=\max(0,|y-\hat y|-\varepsilon)\)</span> \(\hat y=\sum_i(\alpha_i-\alpha_i^*)k(x_i,x)+b\)</p>
+<h2>Ensembles</h2>
+<p><span class="g"><b>Out of bag</b> \(\big(1-\frac1n\big)^n\to e^{-1}\approx0.368\)</span> <span class="g"><b>Average of B trees</b> \(\rho\sigma^2+\frac{1-\rho}B\sigma^2\)</span></p>
+<p><span class="g"><b>Features per split</b> \(m\approx\sqrt p\text{ (classification)}\)</span> \(p/3\text{ (regression)}\)</p>
+<p><span class="g"><b>Majority vote error</b> \(\sum_{k&gt;B/2}\binom Bk\epsilon^k(1-\epsilon)^{B-k}\)</span></p>
+<p><span class="g"><b>AdaBoost</b> \(\varepsilon_t=\sum_{h_t(x_i)\ne y_i}w_i\)</span> \(\alpha_t=\frac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}\)<span class="d">\(w_i\leftarrow\frac{w_i\,e^{-\alpha_ty_ih_t(x_i)}}{Z_t}\) \(Z_t=2\sqrt{\varepsilon_t(1-\varepsilon_t)}\) \(H(x)=\operatorname{sign}\sum_t\alpha_th_t(x)\)</span></p>
+<p><span class="g"><b>Gradient boosting</b> \(r_i=-\frac{\partial\mathcal L(y_i,F(x_i))}{\partial F(x_i)}\)</span> \(F_m=F_{m-1}+\nu h_m\)</p>
+<h2>Distances and k-NN</h2>
+<p>\(\lVert x-x'\rVert_2=\sqrt{\textstyle\sum_j(x_j-x_j')^2}\) \(\lVert x-x'\rVert_1=\sum_j|x_j-x_j'|\)</p>
+<p><span class="g"><b>Minkowski</b> \(\big(\sum_j|x_j-x_j'|^q\big)^{1/q}\)</span> <span class="g"><b>Cosine</b> \(\frac{x^\top x'}{\lVert x\rVert\,\lVert x'\rVert}\)</span></p>
+<p>\(P(c\mid x)=\frac1k\sum_{i\in N_k(x)}\mathbb 1[y_i=c]\) <span class="g"><b>Box side for a fraction r</b> \(r^{1/d}\)</span></p>
+<h2>Clustering</h2>
+<p><span class="g"><b>K-means</b> \(J=\sum_k\sum_{i\in C_k}\lVert x_i-\mu_k\rVert^2\)</span> \(\mu_k=\frac1{|C_k|}\sum_{i\in C_k}x_i\)</p>
+<p><span class="g"><b>K-means++</b> \(P(x)=D(x)^2\big/\textstyle\sum_{x'}D(x')^2\)</span> <span class="g"><b>Silhouette</b> \(s=\frac{b-a}{\max(a,b)}\)</span></p>
+<p><span class="g"><b>Single</b> \(\min d(a,b)\)</span> <span class="g"><b>Complete</b> \(\max d(a,b)\)</span> <span class="g"><b>Average</b> \(\frac1{|A||B|}\sum_{a,b}d(a,b)\)</span></p>
+<p><span class="g"><b>Ward</b> \(\Delta=\frac{n_An_B}{n_A+n_B}\lVert\mu_A-\mu_B\rVert^2\)</span></p>
+<p><span class="g"><b>GMM, E step</b> \(\gamma_{ik}=\frac{\pi_k\,\mathcal N(x_i\mid\mu_k,\Sigma_k)}{\sum_j\pi_j\,\mathcal N(x_i\mid\mu_j,\Sigma_j)}\)</span></p>
+<p><span class="g"><b>M step</b> \(N_k=\sum_i\gamma_{ik}\)</span> \(\pi_k=\frac{N_k}n\) \(\mu_k=\frac1{N_k}\sum_i\gamma_{ik}x_i\)<span class="d">\(\Sigma_k=\frac1{N_k}\sum_i\gamma_{ik}(x_i-\mu_k)(x_i-\mu_k)^\top\)</span></p>
+<p><span class="g"><b>Fuzzy C-means</b> \(u_{ik}=\Big[\sum_j\Big(\frac{\lVert x_i-\mu_k\rVert}{\lVert x_i-\mu_j\rVert}\Big)^{\frac2{m-1}}\Big]^{-1}\)</span></p>
+<p><span class="g"><b>SOM</b> \(w_j\leftarrow w_j+\eta\,h_{j,\text{BMU}}\,(x-w_j)\)</span></p>
+<h2>PCA</h2>
+<p>\(\tilde X=X-\mathbf 1\bar x^\top\) \(S=\frac1{n-1}\tilde X^\top\tilde X\) \(Sv_j=\lambda_jv_j\) \(Z=\tilde XV_k\)</p>
+<p><span class="g"><b>Explained variance</b> \(\frac{\sum_{j\le k}\lambda_j}{\sum_j\lambda_j}\)</span> <span class="g"><b>SVD</b> \(\tilde X=U\Sigma V^\top\)</span> \(\lambda_j=\frac{\sigma_j^2}{n-1}\)</p>
+<p><span class="g"><b>Reconstruction</b> \(\hat X=ZV_k^\top+\mathbf 1\bar x^\top\)</span> \(\text{error}=(n-1)\sum_{j&gt;k}\lambda_j\)</p>
+<p>\(\begin{pmatrix}a&amp;b\\b&amp;c\end{pmatrix}:\;\lambda=\frac{a+c}2\pm\sqrt{\Big(\frac{a-c}2\Big)^2+b^2}\)</p>
+<h2>Sequence models and attention</h2>
+<p><span class="g"><b>RNN</b> \(h_t=\tanh(W_{hh}h_{t-1}+W_{xh}x_t+b_h)\)</span> \(P=d_h(d_h+d_x+1)\)</p>
+<p><span class="g"><b>LSTM (4P)</b> \(f_t,i_t,o_t=\sigma(W[h_{t-1},x_t]+b)\)</span> \(\tilde c_t=\tanh(W_c[h_{t-1},x_t]+b_c)\)<span class="d">\(c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t\) \(h_t=o_t\odot\tanh c_t\) <span class="g"><b>GRU</b> \(3P\)</span></span></p>
+<p><span class="g"><b>Clipping</b> \(\lVert g\rVert&gt;\tau:\;g\leftarrow\tau g/\lVert g\rVert\)</span></p>
+<p><span class="g"><b>Attention</b> \(\text{softmax}\!\Big(\frac{QK^\top+M}{\sqrt{d_k}}\Big)V\)</span> \(M_{ij}=-\infty\;(j&gt;i)\) \(O(n^2d)\)</p>
+<p><span class="g"><b>Multi-head</b> \(\text{Concat}(\text{head}_1,\dots,\text{head}_H)W_O\)</span> \(d_k=d/H\) \(4d^2\text{ weights}\)</p>
+<p><span class="g"><b>Block</b> \(x\leftarrow x+\text{MHA}(\text{LN}(x))\)</span> \(x\leftarrow x+\text{FFN}(\text{LN}(x))\)</p>
+<p><span class="g"><b>Position</b> \(\sin\frac t{10000^{2i/d}}\text{ (even)}\)</span> \(\cos\frac t{10000^{2i/d}}\text{ (odd)}\)</p>
+<p><span class="g"><b>KV cache</b> \(2\,L\,n_{kv}\,d_h\,S\cdot\text{bytes}\)</span> <span class="g"><b>LoRA</b> \(W_0+\frac\alpha rBA\)</span> \(r(d_{\text{in}}+d_{\text{out}})\)</p>
+<p><span class="g"><b>Temperature</b> \(p_i=\frac{e^{z_i/T}}{\sum_je^{z_j/T}}\)</span> <span class="g"><b>Perplexity</b> \(\exp\!\big(-\frac1N\sum_t\ln p(x_t\mid x_{&lt;t})\big)\)</span></p>
+<p><span class="g"><b>DPO</b> \(-\mathbb E\log\sigma\!\Big(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}-\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\Big)\)</span></p>
+<h2>Generative, vision and graph models</h2>
+<p><span class="g"><b>VAE</b> \(\mathbb E_{q}[\log p_\theta(x\mid z)]-D_{\text{KL}}\big(q_\phi(z\mid x)\,\Vert\,\mathcal N(0,I)\big)\)</span><span class="d">\(z=\mu+\sigma\odot\epsilon\) \(D_{\text{KL}}=\frac12\sum_j(\sigma_j^2+\mu_j^2-1-\ln\sigma_j^2)\)</span></p>
+<p><span class="g"><b>GAN</b> \(\min_G\max_D\,\mathbb E[\log D(x)]\)</span> \(+\,\mathbb E[\log(1-D(G(z)))]\)<span class="d">\(D^*(x)=\frac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)}\)</span></p>
+<p><span class="g"><b>Diffusion</b> \(x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon\)</span> \(\mathbb E\lVert\epsilon-\epsilon_\theta(x_t,t)\rVert^2\)</p>
+<p><span class="g"><b>Guidance</b> \((1+w)\,\epsilon_\theta(x_t,c)-w\,\epsilon_\theta(x_t,\varnothing)\)</span> <span class="g"><b>ViT</b> \(N=HW/P^2\)</span></p>
+<p><span class="g"><b>CLIP</b> \(-\frac1N\sum_i\log\frac{\exp(u_i^\top v_i/\tau)}{\sum_j\exp(u_i^\top v_j/\tau)}\)</span> <span class="g"><b>GCN</b> \(\sigma(\tilde D^{-\frac12}\tilde A\tilde D^{-\frac12}HW)\)</span></p>
+<h2>Probability and decisions</h2>
+<p><span class="g"><b>Bayes net</b> \(P(x_1,\dots,x_n)=\prod_iP(x_i\mid\text{Pa}(X_i))\)</span> <span class="g"><b>AC-3</b> \(O(cd^3)\)</span></p>
+<p><span class="g"><b>Bellman</b> \(V^*(s)=R(s)+\gamma\max_a\sum_{s'}P(s'\mid s,a)V^*(s')\)</span></p>
+<p><span class="g"><b>Q-learning</b> \(Q(s,a)\leftarrow Q(s,a)+\alpha\,\delta\)</span> \(\delta=r+\gamma\max_{a'}Q(s',a')-Q(s,a)\)</p>
+</div></div>
+
+<script src="notes/assets/katex/katex.min.js"></script>
+<script src="notes/assets/katex/contrib/auto-render.min.js"></script>
+<script>
+renderMathInElement(document.body, { delimiters: [{ left: '\\(', right: '\\)', display: false }], throwOnError: false });
+/* Largest type size at which every column of a side fits on the page and nothing is wider than its column;
+   what is left of the height goes into the space between the lines. */
+function fit() {
+  if (matchMedia('screen and (max-width: 215mm)').matches) return;
+  document.querySelectorAll('.side').forEach(side => {
+    const cols = side.querySelector('.cols'), items = [...side.querySelectorAll('.cols > *, .d')];
+    const col = (cols.clientWidth - 2 * parseFloat(getComputedStyle(cols).columnGap)) / 3;
+    const ok = () => cols.scrollWidth <= cols.clientWidth + 1 && items.every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().width <= col + 1);
+    const largest = (lo, hi, set) => { for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; set(mid); if (ok()) lo = mid; else hi = mid; } set(lo); return lo; };
+    side.dataset.pt = largest(4.5, 9, v => { side.style.fontSize = v.toFixed(3) + 'pt'; }).toFixed(2);
+    side.dataset.air = largest(1, 3, v => side.style.setProperty('--air', v.toFixed(3))).toFixed(2);
+  });
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fit(); document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>
