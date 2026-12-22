@@ -1082,7 +1082,7 @@ return i + 1</code></pre>
   <div class="bd">
     <div class="pl"><code>Step 1</code> — 选择底层数据结构（红黑树）。</div>
     <div class="pl"><code>Step 2</code> — 确定要维护的附加信息（如 \(x.\mathrm{size}\) 或 \(x.\mathrm{max}\)）。</div>
-    <div class="pl"><code>Step 3</code> — <b>验证附加信息可在所有基本修改（含旋转！）中高效维护</b>。<b>CLRS 定理 17.1</b>：若属性 \(f(x)\) <b>仅依赖 \(x\) 自身及其左右孩子的信息</b>，则可在不改变 \(O(\lg n)\) 渐近时间的前提下维护！</div>
+    <div class="pl"><code>Step 3</code> — <b>验证附加信息可在所有基本修改（含旋转！）中高效维护</b>。<b>CLRS 定理 17.1</b>：若属性 \(f(x)\) <b>仅依赖 \(x\) 自身及其左右孩子的信息</b>，且能在 \(O(1)\) 时间内算出，则可在不改变 \(O(\lg n)\) 渐近时间的前提下维护！</div>
     <div class="pl"><code>Step 4</code> — 设计新操作（均为 \(O(\lg n)\)）：
       <b>Order-Statistic Tree</b>：\(x.\mathrm{size} = x.\mathrm{left}.\mathrm{size} + x.\mathrm{right}.\mathrm{size} + 1\)，支持 <code>OS-SELECT(x, i)</code> 与 <code>OS-RANK(T, x)</code>；
       <b>Interval Tree</b>：按 \(i.\mathrm{low}\) 排序，\(x.\mathrm{max} = \max(x.\mathrm{int}.\mathrm{high},\; x.\mathrm{left}.\mathrm{max},\; x.\mathrm{right}.\mathrm{max})\)，<code>INTERVAL-SEARCH(T, i)</code> 在 <code>x.left != nil &amp;&amp; x.left.max &gt;= i.low</code> 时走左，否则走右。

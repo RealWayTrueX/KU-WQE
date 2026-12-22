@@ -486,7 +486,7 @@ figcaption{font-size:13px; color:var(--muted); margin-top:5px}
 </div>
 <ul>
   <li><b>CBC 高频安全细节</b>：① <b>不可预测 IV</b>：若 IV 可预测（如逐次加 1），选择明文攻击者（CPA）可构造 \(P' = P \oplus \text{IV}_1 \oplus \text{IV}_2\) 验证猜测明文（BEAST 攻击原理）；② <b>Padding Oracle 攻击</b>：若接收方在解密 CBC 填充（如 PKCS#7）失败时返回与 MAC 失败不同的错误提示或响应时延，攻击者可逐字节篡改 \(C_{i-1}\) 恢复全部明文 \(P_i\)（根治：采用 <b>Encrypt-then-MAC</b> 或 <b>AES-GCM</b>）。</li>
-  <li><b>流密码（Stream Ciphers）与 PRNG/CSPRNG 要求</b>：流密码以伪随机密钥流 \(S\) 逐位/逐字节异或明文（经典 <b>RC4</b> 因初始字节统计偏置已被禁用；现代标准为 <b>ChaCha20</b>）。密码学安全伪随机数生成器（CSPRNG）须满足三大要求：① <b>统计随机性</b>（均匀分布与独立性）；② <b>不可预测性</b>（含<b>前向不可预测 Forward Secrecy</b>：由先前输出无法推下一输出；以及<b>后向不可预测 Backward Secrecy</b>：即便当前内部状态泄露也无法反推历史输出）；③ <b>高熵保密种子</b>（由物理真随机数 TRNG 播种）。</li>
+  <li><b>流密码（Stream Ciphers）与 PRNG/CSPRNG 要求</b>：流密码以伪随机密钥流 \(S\) 逐位/逐字节异或明文（经典 <b>RC4</b> 因初始字节统计偏置已被禁用；现代标准为 <b>ChaCha20</b>）。密码学安全伪随机数生成器（CSPRNG）须满足三大要求：① <b>统计随机性</b>（均匀分布与独立性）；② <b>不可预测性</b>（Stallings 的两条：<b>前向不可预测 Forward unpredictability</b>——种子未知时，即使知道此前全部输出，也预测不了下一位；<b>后向不可预测 Backward unpredictability</b>——从任何已生成的输出都反推不出种子）；③ <b>高熵保密种子</b>（由物理真随机数 TRNG 播种）。</li>
 </ul>
 
 <h3 class="sh g">题目与解答</h3>
@@ -1073,7 +1073,7 @@ def get_file():
   <div class="bd">
     <div class="pl"><code>Exchange 1 · C ↔ AS（获取 TGT）</code> — (1) \(C \to AS\): \(ID_C \,\|\, ID_{\text{TGS}} \,\|\, TS_1\)；(2) \(AS \to C\): \(E_{K_C}\bigl[K_{C,\text{TGS}} \,\|\, ID_{\text{TGS}} \,\|\, TS_2 \,\|\, \text{Lifetime}_2 \,\|\, \text{Ticket}_{\text{TGS}}\bigr]\)，其中 \(\text{Ticket}_{\text{TGS}} = E_{K_{\text{TGS}}}[K_{C,\text{TGS}} \| ID_C \| AD_C \| ID_{\text{TGS}} \| TS_2 \| \text{Lifetime}_2]\)。客户端本地由用户口令派生密钥 \(K_C\) 解密（<b>明文口令永不入网！</b>）。</div>
     <div class="pl"><code>Exchange 2 · C ↔ TGS（换取服务票据）</code> — (3) \(C \to TGS\): \(ID_V \,\|\, \text{Ticket}_{\text{TGS}} \,\|\, \text{Authenticator}_C\)（\(\text{Authenticator}_C = E_{K_{C,\text{TGS}}}[ID_C \| AD_C \| TS_3]\)）；(4) \(TGS \to C\): \(E_{K_{C,\text{TGS}}}[K_{C,V} \| ID_V \| TS_4 \| \text{Ticket}_V]\)，其中 \(\text{Ticket}_V = E_{K_V}[K_{C,V} \| ID_C \| AD_C \| ID_V \| TS_4 \| \text{Lifetime}_4]\)。</div>
-    <div class="pl"><code>Exchange 3 · C ↔ V（访问服务 + 双向认证）</code> — (5) \(C \to V\): \(\text{Ticket}_V \,\|\, \text{Authenticator}_C'\)（含新鲜时间戳 \(TS_5\)，验证票据与认证器内 \(ID_C/AD_C\) 一致且 \(TS_5\) 在时钟容差窗口内，杜绝重放）；(6) \(V \to C\)（可选双向认证）: \(E_{K_{C,V}}[TS_5 + 1]\)，向客户端证明服务方确持有 \(K_V\)。</div>
+    <div class="pl"><code>Exchange 3 · C ↔ V（访问服务 + 双向认证）</code> — (5) \(C \to V\): \(\text{Ticket}_V \,\|\, \text{Authenticator}_C'\)（含新鲜时间戳 \(TS_5\)，验证票据与认证器内 \(ID_C/AD_C\) 一致且 \(TS_5\) 在时钟容差窗口内，杜绝重放）；(6) \(V \to C\)（可选双向认证）: \(E_{K_{C,V}}[TS_5 + 1]\)，向客户端证明服务方确持有 \(K_V\)（“加 1”是 v4 的写法；v5 直接把时间戳原样加密返回）。</div>
   </div>
 </div>
 

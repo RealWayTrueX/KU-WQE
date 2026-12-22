@@ -1117,12 +1117,12 @@ y.max = max(y.int.high, y.left.max, y.right.max)</code></pre>
 <h4>(c) 扩张定理（CLRS Theorem 17.1）：为何 <code>size/max</code> 可行而 <code>depth/rank</code> 不可行 [2.5 分]</h4>
 <div class="q"><span class="ql">题目</span>(1) State CLRS Theorem 17.1 (Augmenting a Red-Black Tree) precisely, and verify why both \(x.\mathrm{size}\) (Order-Statistic Tree) and \(x.\mathrm{max}\) (Interval Tree) satisfy its hypothesis.
 (2) Prove that augmenting every node \(x\) with either its <em>depth</em> \(x.\mathrm{depth}\) or its global in-order <em>rank</em> \(x.\mathrm{rank}\) <em>cannot</em> be maintained in \(O(\lg n)\) worst-case time per insertion or deletion, by exhibiting a concrete worst-case operation that forces \(\Omega(n)\) nodes' fields to change.</div>
-<div class="idea"><span class="il">思路</span>定理 17.1 的唯一前提是<b>“局部可计算性”</b>：\(x.f\) 仅是 \(x\)、\(x.\text{left}\)、\(x.\text{right}\) 信息（含 \(f\)）的函数。<code>depth</code> 依赖祖先（一次根旋转改变 \(\Omega(n)\) 个节点深度），<code>rank</code> 依赖全树更小键总数（插一个比所有现有键都小的键，全树 \(n\) 个旧节点的 <code>rank</code> 全部 \(+1\)！）。</div>
+<div class="idea"><span class="il">思路</span>定理 17.1 的前提是<b>“局部可计算性”</b>：\(x.f\) 只依赖 \(x\)、\(x.\text{left}\)、\(x.\text{right}\) 的信息（含 \(f\)），<b>而且能在 \(O(1)\) 时间内算出</b>（题目要求 state precisely，这半句别漏）。<code>depth</code> 依赖祖先（一次根旋转改变 \(\Omega(n)\) 个节点深度），<code>rank</code> 依赖全树更小键总数（插一个比所有现有键都小的键，全树 \(n\) 个旧节点的 <code>rank</code> 全部 \(+1\)！）。</div>
 <div class="ans">
 <span class="al">ANSWER</span>
 <div class="en">
 <p><b>(1) CLRS Theorem 17.1 (Augmenting a Red-Black Tree):</b></p>
-<p>Let \(f\) be an attribute augmenting a Red-Black Tree \(T\) of \(n\) nodes, and suppose that the value of \(f\) for any node \(x\) depends <b>only on the information stored in \(x\), \(x.\mathrm{left}\), and \(x.\mathrm{right}\)</b> (including \(x.\mathrm{left}.f\) and \(x.\mathrm{right}.f\)). Then we can maintain the values of \(f\) in all nodes of \(T\) during insertion and deletion without asymptotically affecting the \(O(\lg n)\) performance of these operations.</p>
+<p>Let \(f\) be an attribute augmenting a Red-Black Tree \(T\) of \(n\) nodes, and suppose that the value of \(f\) for any node \(x\) depends <b>only on the information stored in \(x\), \(x.\mathrm{left}\), and \(x.\mathrm{right}\)</b> (including \(x.\mathrm{left}.f\) and \(x.\mathrm{right}.f\)), <b>and that \(x.f\) can be computed from this information in \(O(1)\) time</b>. Then we can maintain the values of \(f\) in all nodes of \(T\) during insertion and deletion without asymptotically affecting the \(O(\lg n)\) performance of these operations.</p>
 <ul>
   <li><b><code>size</code> satisfies the theorem:</b> \(x.\mathrm{size} = x.\mathrm{left.size} + x.\mathrm{right.size} + 1\) (with \(T.\mathrm{nil.size} = 0\)) uses only \(x.\mathrm{left}\) and \(x.\mathrm{right}\).</li>
   <li><b><code>max</code> satisfies the theorem:</b> \(x.\mathrm{max} = \max(x.\mathrm{int.high}, x.\mathrm{left.max}, x.\mathrm{right.max})\) uses only \(x\), \(x.\mathrm{left}\), and \(x.\mathrm{right}\).</li>
@@ -1343,17 +1343,17 @@ y.max = max(y.int.high, y.left.max, y.right.max)</code></pre>
   <!-- Labels on curve -->
   <text x="152" y="118" text-anchor="end" font-size="11" font-weight="700" fill="#b42318">Φ = size/4</text>
   <text x="422" y="54" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">Φ = size (= num)</text>
-  <text x="196" y="148" font-size="10.5" fill="#8a5a00" font-weight="600">size/2 - num</text>
+  <text x="181" y="136" font-size="10.5" fill="#8a5a00" font-weight="600">size/2 - num</text>
   <text x="305" y="102" font-size="10.5" fill="#1d4ed8" font-weight="700">2·num - size</text>
 
   <!-- Reset arrows back to alpha=1/2 -->
   <path d="M 430 72 Q 355 155 258 185" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5,3"/>
   <polygon points="254,186 263,187 260,180" fill="#1d4ed8"/>
-  <text x="366" y="156" font-size="10.5" font-weight="700" fill="#1d4ed8">倍增后回 α≈1/2</text>
+  <text x="350" y="162" font-size="10.5" font-weight="700" fill="#1d4ed8">倍增后回 α≈1/2</text>
 
   <path d="M 164 134 Q 195 178 242 186" fill="none" stroke="#b42318" stroke-width="1.6" stroke-dasharray="5,3"/>
   <polygon points="246,187 238,182 239,189" fill="#b42318"/>
-  <text x="90" y="168" font-size="10.2" font-weight="700" fill="#b42318">减半后回 α≈1/2</text>
+  <text x="83" y="168" font-size="10.2" font-weight="700" fill="#b42318">减半后回 α≈1/2</text>
 
   <!-- Right summary card -->
   <rect x="500" y="48" width="265" height="162" rx="8" fill="#fff6e0" stroke="#e3a008" stroke-width="1.3"/>
@@ -1447,7 +1447,8 @@ y.max = max(y.int.high, y.left.max, y.right.max)</code></pre>
   <li><b>Case I2 (\(\alpha_{i-1} = 1\), triggers expansion):</b> \(n_{i-1} = s_{i-1}\), \(s_i = 2s_{i-1} = 2n_{i-1}\), \(n_i = n_{i-1}+1\), \(\alpha_i \gt 1/2\), \(c_i = n_{i-1} + 1\).
   \[
     \hat{c}_i = (n_{i-1} + 1) + \bigl(2(n_{i-1}+1) - 2n_{i-1}\bigr) - (2n_{i-1} - n_{i-1}) = (n_{i-1}+1) + 2 - n_{i-1} = \mathbf{3}.
-  \]</li>
+  \]
+  (The very first insertion is special: the table grows from size \(0\) to \(1\), \(c_1 = 1\), and \(\Phi\) goes from \(0\) to \(1\), so \(\hat{c}_1 = 2 \le 3\).)</li>
   <li><b>Case I3 (\(\alpha_{i-1} \lt 1/2\), no expansion):</b> \(s_i = s_{i-1}\), \(c_i = 1\).
     <ul>
       <li>Subcase \(\alpha_i \lt 1/2\): \(\hat{c}_i = 1 + (s_{i-1}/2 - (n_{i-1}+1)) - (s_{i-1}/2 - n_{i-1}) = \mathbf{0} \le 3\).</li>

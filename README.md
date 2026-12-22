@@ -31,10 +31,10 @@ Review notes, syllabus-spanning integrated problem guides, textbooks, syllabi, a
 |---|---|---|---|
 | Software Engineering (软件工程) | [SE_WQE_串讲精讲.pdf](Software-Engineering/SE_WQE_串讲精讲.pdf) (35 p.) | [SE_WQE_模拟卷2精讲.pdf](Software-Engineering/SE_WQE_模拟卷2精讲.pdf) (26 p.) | — |
 | Artificial Intelligence (人工智能) | [AI_WQE_串讲精讲.pdf](Artificial-Intelligence/AI_WQE_串讲精讲.pdf) (41 p.) | [AI_WQE_模拟卷2精讲.pdf](Artificial-Intelligence/AI_WQE_模拟卷2精讲.pdf) (25 p.) | [AI_WQE_模拟卷3精讲.pdf](Artificial-Intelligence/AI_WQE_模拟卷3精讲.pdf) (24 p.) |
-| Computer and Network Security (计算机与网络安全) | [Security_WQE_串讲精讲.pdf](Computer-and-Network-Security/Security_WQE_串讲精讲.pdf) (43 p.) | [Security_WQE_模拟卷2精讲.pdf](Computer-and-Network-Security/Security_WQE_模拟卷2精讲.pdf) (20 p.) | — |
+| Computer and Network Security (计算机与网络安全) | [Security_WQE_串讲精讲.pdf](Computer-and-Network-Security/Security_WQE_串讲精讲.pdf) (42 p.) | [Security_WQE_模拟卷2精讲.pdf](Computer-and-Network-Security/Security_WQE_模拟卷2精讲.pdf) (26 p.) | — |
 | Computer Architecture (计算机体系结构) | [CA_WQE_串讲精讲.pdf](Computer-Architecture/CA_WQE_串讲精讲.pdf) (32 p.) | [CA_WQE_模拟卷2精讲.pdf](Computer-Architecture/CA_WQE_模拟卷2精讲.pdf) (21 p.) | — |
 | Operating Systems (操作系统) | [OS_WQE_串讲精讲.pdf](Operating-Systems/OS_WQE_串讲精讲.pdf) (32 p.) | [OS_WQE_模拟卷2精讲.pdf](Operating-Systems/OS_WQE_模拟卷2精讲.pdf) (27 p.) | — |
-| Design and Analysis of Algorithms (算法设计与分析) | [Algorithms_WQE_串讲精讲.pdf](Algorithms/Algorithms_WQE_串讲精讲.pdf) (39 p.) | [Algorithms_WQE_模拟卷2精讲.pdf](Algorithms/Algorithms_WQE_模拟卷2精讲.pdf) (29 p.) | — |
+| Design and Analysis of Algorithms (算法设计与分析) | [Algorithms_WQE_串讲精讲.pdf](Algorithms/Algorithms_WQE_串讲精讲.pdf) (38 p.) | [Algorithms_WQE_模拟卷2精讲.pdf](Algorithms/Algorithms_WQE_模拟卷2精讲.pdf) (29 p.) | — |
 
 Open [index.html](index.html) or any subject's HTML file locally in a browser — all notes and problem guides work **100% offline** (KaTeX, highlight.js, and figures are bundled in `notes/`).
 

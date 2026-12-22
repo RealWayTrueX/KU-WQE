@@ -56,7 +56,7 @@ section.prob, section.cov, section.ref { border: 0 !important; border-radius: 0 
   background: none !important; box-shadow: none !important; break-inside: auto !important; }
 section.prob + section.prob { border-top: 0.8pt solid #9aa6b8 !important; padding-top: 2pt !important; }
 h2.ph, section.cov h2, section.ref h2 { margin: 8pt 0 6pt !important; padding: 0 0 3pt !important; font-size: 12.2pt !important;
-  line-height: 1.3 !important; border-bottom: 0.6pt solid #c9d3e6 !important; break-after: avoid; }
+  line-height: 1.3 !important; border-bottom: 0.6pt solid #c9d3e6 !important; break-after: avoid; break-inside: avoid; }
 h2.ph .pn { font-size: 8.2pt !important; padding: 1pt 5pt !important; }
 h2.ph .pm { font-size: 8.2pt !important; }
 .tags { margin: 0 0 5pt !important; gap: 3pt !important; break-after: avoid; }
@@ -78,6 +78,8 @@ code { font-size: .88em !important; padding: 0 2.5pt !important; overflow-wrap: 
 .idea { font-size: 8.8pt !important; margin: 4pt 0 !important; }
 .ans { padding: 6pt 9pt !important; margin: 4pt 0 5pt !important; break-inside: auto; }
 .ans .al { font-size: 7.4pt !important; padding: 1pt 5pt !important; margin-bottom: 3pt !important; }
+/* The label of an answer box must not be left alone at the foot of a page. */
+.ans > .al { display: table !important; break-after: avoid; }
 .ans .en { font-size: 9.2pt !important; display: block !important; }
 .ans::after { display: none !important; }
 .ln { margin: 2pt 0 !important; line-height: 1.55 !important; }

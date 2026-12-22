@@ -199,6 +199,47 @@ body.gloss-ed th > .zh { display: block !important; font-size: .88em !important;
 .glossary .cols span { color: #0b5f58; margin-left: 4pt; font-family: "Noto Sans CJK SC", "PingFang SC", sans-serif; }
 """
 
+# Every module starts on a new page. When its last page would hold only a few lines, the build sets that module
+# slightly tighter (spacing first, then at most 3% on the type) so that the lines fit on the page before.
+TIGHT_CSS = r"""
+section.tight-1 :is(p, li, .bi, .en, .zh) { line-height: 1.45 !important; }
+section.tight-2 :is(p, li, .bi, .en, .zh) { line-height: 1.41 !important; }
+section.tight-3 :is(p, li, .bi, .en, .zh) { line-height: 1.38 !important; }
+section:is(.tight-1, .tight-2, .tight-3) .katex-html :is(.en, .zh) { line-height: normal !important; }
+section:is(.tight-1, .tight-2, .tight-3) :is(.intuition, .formula-box, .example-box, .trap-box) { margin: 5pt 0 !important; padding: 5pt 9pt !important; }
+section:is(.tight-1, .tight-2, .tight-3) h3 { margin-top: 8pt !important; padding-top: 5pt !important; }
+section:is(.tight-2, .tight-3) table { line-height: 1.34 !important; }
+section:is(.tight-2, .tight-3) :is(.tw, figure, .svg-wrap) { margin-top: 4pt !important; margin-bottom: 6pt !important; }
+section.tight-3 { font-size: .97em !important; }
+"""
+SPILL_LINES = 7
+
+
+def spilling_modules(pdf, titles):
+    """Indices of the modules whose last page holds at most SPILL_LINES lines of text (needs pdftotext)."""
+    if not shutil.which('pdftotext'):
+        return []
+    pages = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True, text=True).stdout.split('\f')[:-1]
+    flat = [re.sub(r'\s+', '', t) for t in pages]
+    count = [len([ln for ln in t.split('\n') if ln.strip() and not re.search(r'\d+ / \d+\s*$', ln)]) for t in pages]
+    starts, pos = [], 0
+    for title in titles:
+        key = re.sub(r'\s+', '', title)
+        k = next((i for i in range(pos, len(flat)) if key in flat[i][:len(key) + 90]), None)
+        starts.append(k)
+        pos = pos if k is None else k + 1
+    out = []
+    for i, first in enumerate(starts):
+        if first is None:
+            continue
+        nxt = next((k for k in starts[i + 1:] if k is not None), None)
+        if nxt is None:                      # last module: ends at the glossary or at the end of the file
+            nxt = next((k for k in range(first + 1, len(flat)) if flat[k].startswith('Glossary')), len(flat))
+        if nxt - first > 1 and count[nxt - 1] <= SPILL_LINES:
+            out.append(i)
+    return out
+
+
 # ----------------------------------------------------------------------------- in-page preparation
 PREPARE_JS = r"""
 (cfg) => {
@@ -380,13 +421,32 @@ async def build(subjects, editions):
                                                            'g': load_glossary(key) if gloss else None})
                 await page.wait_for_timeout(300)
                 n_fit, wide = await page.evaluate(FIT_JS)
-                await page.pdf(path=out, format='A4', print_background=True, display_header_footer=True,
-                               header_template='<span></span>',
-                               footer_template=footer(name, 'English + 中文提示' if gloss else 'English edition'),
-                               margin={k: f'{v}mm' for k, v in MARGIN_MM.items()})
+
+                async def print_pdf():
+                    await page.pdf(path=out, format='A4', print_background=True, display_header_footer=True,
+                                   header_template='<span></span>',
+                                   footer_template=footer(name, 'English + 中文提示' if gloss else 'English edition'),
+                                   margin={k: f'{v}mm' for k, v in MARGIN_MM.items()})
+
+                await print_pdf()
+                titles = await page.evaluate("""() => [...document.querySelectorAll('main section.topic')].map(e => {
+                    const t = e.querySelector('h2 .en') || e.querySelector('h2'); return t ? t.textContent.trim() : ''; })""")
+                await page.add_style_tag(content=TIGHT_CSS)
+                level = {}
+                for _ in range(4):                          # pull back the last few lines of modules that spill over
+                    spill = spilling_modules(out, titles)
+                    if not spill:
+                        break
+                    for i in spill:
+                        level[i] = (level.get(i, 0) + 1) % 4  # 3 steps, then back to normal spacing
+                    await page.evaluate("""(lv) => [...document.querySelectorAll('main section.topic')].forEach((e, i) => {
+                        for (const k of [1, 2, 3]) e.classList.toggle('tight-' + k, lv[i] === k); })""", {str(k): v for k, v in level.items()})
+                    await print_pdf()
                 await page.close()
                 size = os.path.getsize(out) / 1e6
+                tight = ','.join(f'{i + 1}:{v}' for i, v in sorted(level.items()) if v)
                 print(f'{os.path.relpath(out, ROOT):62s} {size:5.1f} MB  glossed={n_gloss:4d}  formulas-shrunk={n_fit}'
+                      + (f'  tightened={tight}' if tight else '')
                       + (f'  STILL TOO WIDE: {wide}' if wide else ''))
         await browser.close()
 
