@@ -1,4 +1,4 @@
-/* Deck content, part 1 of 3: slides 1 to 6.
+/* Deck content, part 1: slides 1 to 6.
    Text conventions: math is written as \( inline \) and \[ display \] and rendered by KaTeX.
    Pairs are [English, 中文]. Slides are English only; the review page is bilingual. */
 const R = String.raw;
@@ -17,7 +17,7 @@ const DECK = {
 
 /* ---------------------------------------------------------------- 1 */
 DECK.slides.push({
-  id: 'trailhead', part: 'trailhead', vis: 'hero', minutes: 1,
+  id: 'trailhead', part: 'trailhead', vis: 'hero', height: 0.93, minutes: 1,
   title: 'Downhill, from Newton to GPT',
   kicker: 'Optimization is the engine of machine learning. Convexity tells you how far to trust it.',
   ai: {
@@ -28,7 +28,7 @@ DECK.slides.push({
       [R`Decide whether a small symmetric matrix is positive semidefinite, for example a kernel matrix under Mercer's condition.`, R`判断小矩阵是否半正定，例如 Mercer 条件下的核矩阵。`]
     ]
   },
-  say: R`Every learning algorithm in the AI course is an optimizer in disguise. In this talk we walk one trail, from Newton's method in 1669 to the optimizer that trains GPT, and the landmark we keep checking is convexity. Every red line on these maps is an algorithm walking downhill.`,
+  say: R`Almost every learning algorithm in the AI course is an optimizer in disguise. In this talk we walk one trail, from Newton's method in 1669 to the optimizer that trains GPT, and the landmark we keep checking is convexity. Every red line on these maps is an algorithm walking downhill.`,
   idea: [
     [R`The talk in three sentences. To learn is to minimize a loss. Every algorithm on the trail builds a cheap local model of that loss, steps to where the model says it is lower, and repeats. Convexity is the watershed: on the convex side any downhill path ends at the global minimum; on the other side the answer depends on where you start.`,
      R`整场报告就三句话：学习就是把损失函数降到最小；一路上的每个算法，都是先在当前位置给损失搭一个便宜的局部近似，朝近似说“更低”的地方走一步，然后重复；凸性是分水岭——凸的一侧怎么往下走都到全局最低点，另一侧走到哪取决于从哪出发。`],
@@ -70,7 +70,8 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 2 */
 DECK.slides.push({
-  id: 'engine', part: 'trailhead', vis: 'engine', minutes: 2,
+  id: 'engine', part: 'trailhead', vis: 'engine', height: 0.86, minutes: 2,
+  more: ['metrics', 'split'],
   title: 'Every learner is an optimizer',
   kicker: 'Choose a model and a loss. Training is the search for the parameters that make the loss smallest.',
   formula: R`\hat\theta=\arg\min_{\theta}\;\frac1n\sum_{i=1}^{n}\ell\big(f_\theta(x_i),\,y_i\big)+\lambda\,R(\theta)`,
@@ -136,7 +137,8 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 3 */
 DECK.slides.push({
-  id: 'divide', part: 'trailhead', vis: 'divide', minutes: 3,
+  id: 'divide', part: 'trailhead', vis: 'divide', height: 0.78, minutes: 3,
+  more: ['clusters'],
   title: 'Convexity is the watershed',
   kicker: 'On the convex side every downhill path reaches the same lowest point. Past the divide, where you finish depends on where you start.',
   ai: {
@@ -146,7 +148,7 @@ DECK.slides.push({
       [R`Say which methods have a guaranteed global optimum (OLS, logistic regression, SVM) and which only reach a local one (K-means, EM, neural networks).`, R`说出哪些方法有全局最优保证（OLS、逻辑回归、SVM），哪些只能到局部最优（K-means、EM、神经网络）。`],
       [R`Run one iteration of K-means by hand and explain why the result depends on the initial centroids.`, R`手算一轮 K-means，并解释结果为什么依赖初始质心。`]
     ],
-    seen: [R`2023 spring: one iteration of K-means from given centroids, the limitations of K-means, and names of soft clustering algorithms.`, R`2023 春季回忆卷：给定初始质心做一轮 K-means、K-means 的局限、软聚类算法的名称。`]
+    seen: [R`2023 spring: one iteration of K-means from given centroids. Older recalled papers: the limitations of K-means and the names of two soft clustering algorithms.`, R`2023 春季回忆卷：给定初始质心做一轮 K-means。更早的回忆卷：K-means 的局限、两种软聚类算法的名称。`]
   },
   say: R`A tempting slogan is that all of AI is convex optimization. It is not, and the difference is the most useful line on the map. Linear regression, logistic regression and the SVM live on the convex side, where the answer is guaranteed. Neural networks and GPT live on the other side. Click the map on both sides and watch where the paths end.`,
   idea: [
@@ -154,8 +156,8 @@ DECK.slides.push({
      R`机器学习全是优化，但只有一部分是凸优化。Rockafellar 在 1993 年的说法是：优化里真正的分水岭不在线性与非线性之间，而在凸与非凸之间。`],
     [R`On the convex side you get guarantees. Every local minimum is global, the result does not depend on the starting point, algorithms come with convergence rates, and duality lets you certify how close you are. Least squares, ridge, lasso, logistic and softmax regression, and the SVM all live here.`,
      R`凸的一侧有保证：局部最小就是全局最小，结果与起点无关，算法有收敛速率，还能用对偶来验证离最优有多近。最小二乘、岭回归、Lasso、逻辑/softmax 回归、SVM 都在这一侧。`, 'ai'],
-    [R`Past the divide the guarantees go, but the tools stay. Neural networks, GPT, k-means and Gaussian mixtures are non-convex: the outcome depends on initialization, step size and noise, and theory only promises a stationary point. In practice we still walk downhill with the same gradient methods.`,
-     R`过了分水岭，保证没了，工具还在。神经网络、GPT、k-means、高斯混合都是非凸的：结果取决于初始化、步长和噪声，理论上只保证到达驻点；但实践中用的仍然是同一套梯度方法。`, 'ai'],
+    [R`Past the divide the guarantees go, but the tools stay. Neural networks, GPT, k-means and Gaussian mixtures are non-convex: the outcome depends on initialization, step size and noise, and theory only promises a stationary point. In practice we still walk downhill: neural networks with the same gradient methods, k-means and mixtures by alternating two exact steps, neither of which can raise the objective.`,
+     R`过了分水岭，保证没了，工具还在。神经网络、GPT、k-means、高斯混合都是非凸的：结果取决于初始化、步长和噪声，理论上只保证到达驻点。实践中照样往下走：神经网络用的还是同一套梯度方法；k-means 和高斯混合则交替做两个精确的小步，每一步都不会让目标变大。`, 'ai'],
     [R`A third territory has no gradient at all. When states are discrete, as in 8-queens, the travelling salesman or exam timetabling, we use local search: hill climbing, random restarts, simulated annealing, genetic algorithms. Simulated annealing is not a convex-optimization method; it was invented because the landscape has traps.`,
      R`还有第三块地盘根本没有梯度：状态是离散的（八皇后、旅行商、排考表），只能用局部搜索——爬山、随机重启、模拟退火、遗传算法。模拟退火不是凸优化方法，它恰恰是为“有陷阱的地形”发明的。`, 'ai'],
     [R`Fine print. Non-convex does not always mean hard: PCA is a non-convex problem as written, yet an eigendecomposition solves it exactly. Convex does not always mean easy: a convex problem with a billion variables still needs a method that scales.`,
@@ -200,7 +202,7 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 4 */
 DECK.slides.push({
-  id: 'convex', part: 'convex', vis: 'chord', minutes: 3,
+  id: 'convex', part: 'convex', vis: 'chord', height: 0.6, minutes: 3,
   title: 'One valley, no traps',
   kicker: 'A function is convex when every chord lies on or above its graph. Then every local minimum is the global minimum.',
   formula: R`f\big(\theta x+(1-\theta)y\big)\;\le\;\theta f(x)+(1-\theta)f(y),\qquad \theta\in[0,1]`,
@@ -222,8 +224,8 @@ DECK.slides.push({
      R`为什么局部即全局：假设 \(x\) 是局部最小但存在 \(f(y)<f(x)\)。从 \(x\) 到 \(y\) 的线段上，函数值不超过 \(\theta f(y)+(1-\theta)f(x)<f(x)\)，而这些点可以任意接近 \(x\)，与局部最小矛盾。`, 'ai'],
     [R`Convexity is preserved by three operations: non-negative weighted sums, composition with an affine map, and pointwise maximum. That is enough to prove the classics convex. Squared error is the squared norm of an affine function, the logistic loss is a softplus of an affine function, the hinge loss is a maximum of affine functions, and adding \(\lambda\lVert w\rVert^2\) keeps all of them convex.`,
      R`三种运算保持凸性：非负加权求和、与仿射映射复合、逐点取最大。这足以证明经典模型都是凸的：平方误差是仿射函数的范数平方，逻辑损失是仿射函数的 softplus，合页损失是仿射函数取最大，再加 \(\lambda\lVert w\rVert^2\) 仍然凸。`],
-    [R`Two stronger versions matter for speed. Strict convexity gives a unique minimizer. Strong convexity, \(\nabla^2 f\succeq\mu I\) with \(\mu>0\), means the bowl is never flatter than a parabola, and that is what buys linear convergence for gradient descent. Ridge regularization makes least squares strongly convex.`,
-     R`两个更强的版本决定速度：严格凸保证最小点唯一；强凸（\(\nabla^2 f\succeq\mu I,\ \mu>0\)）表示碗不会比抛物线更平，梯度下降因此有线性收敛。岭正则让最小二乘变成强凸。`]
+    [R`Two stronger versions matter for speed. Strict convexity allows at most one minimizer. Strong convexity, \(\nabla^2 f\succeq\mu I\) with \(\mu>0\), means the bowl is never flatter than a parabola, and that is what buys linear convergence for gradient descent. Ridge regularization makes least squares strongly convex.`,
+     R`两个更强的版本决定速度：严格凸保证最小点至多一个；强凸（\(\nabla^2 f\succeq\mu I,\ \mu>0\)）表示碗不会比抛物线更平，梯度下降因此有线性收敛。岭正则让最小二乘变成强凸。`]
   ],
   formulas: [
     [R`f(y)\;\ge\;f(x)+\nabla f(x)^\top(y-x)\quad\text{for all }x,y`,
@@ -265,7 +267,7 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 5 */
 DECK.slides.push({
-  id: 'newton', part: 'convex', vis: 'newton', minutes: 3,
+  id: 'newton', part: 'convex', vis: 'newton', height: 0.48, minutes: 3,
   title: 'Newton: fit a parabola, jump to its bottom',
   kicker: 'Use slope and curvature. Near the minimum the number of correct digits doubles at every step.',
   formula: R`x_{k+1}=x_k-H(x_k)^{-1}\,\nabla f(x_k)`,
@@ -301,7 +303,7 @@ DECK.slides.push({
      R`The price of curvature. Gradient descent needs \(O(n)\) for both.`, R`用曲率的代价；梯度下降两项都只要 \(O(n)\)。`, 'ai']
   ],
   example: {
-    title: R`Five Newton steps on \(f(x)=\tfrac12x^2+e^{-x}\)`,
+    title: R`Four Newton steps on \(f(x)=\tfrac12x^2+e^{-x}\)`,
     en: R`Here \(f'(x)=x-e^{-x}\) and \(f''(x)=1+e^{-x}>0\), so \(f\) is strongly convex with minimizer \(x^\star\approx 0.567143\). From \(x_0=3\): \(x_1=3-\frac{2.9502}{1.0498}=0.1897\), \(x_2=0.5386\), \(x_3=0.56699\), \(x_4=0.5671433\). The errors are \(2.43,\;0.38,\;0.029,\;1.5\times10^{-4},\;4\times10^{-9}\): each is roughly the square of the one before, up to a constant.`,
     zh: R`误差依次约为 2.43、0.38、0.029、1.5×10⁻⁴、4×10⁻⁹，每一步大约是上一步的平方（差一个常数因子）——这就是“二次收敛”。`
   },
@@ -331,7 +333,8 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 6 */
 DECK.slides.push({
-  id: 'gd', part: 'convex', vis: 'gd', minutes: 3,
+  id: 'gd', part: 'convex', vis: 'gd', height: 0.39, minutes: 3,
+  more: ['forest'],
   title: 'Gradient descent: just walk downhill',
   kicker: 'Forget curvature and follow the slope. The step size is the one knob, and it decides everything.',
   formula: R`x_{k+1}=x_k-\eta\,\nabla f(x_k)`,

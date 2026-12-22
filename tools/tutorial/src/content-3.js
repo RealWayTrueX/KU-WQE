@@ -1,8 +1,8 @@
-/* Deck content, part 3 of 3: slides 13 to 18. */
+/* Deck content, part 3: slides 14 to 19. */
 
-/* ---------------------------------------------------------------- 13 */
+/* ---------------------------------------------------------------- 14 */
 DECK.slides.push({
-  id: 'nonconvex', part: 'beyond', vis: 'nonconvex', minutes: 3,
+  id: 'nonconvex', part: 'beyond', vis: 'nonconvex', height: 0.36, minutes: 3,
   title: 'Across the divide',
   kicker: 'Stack nonlinear layers and the single bowl breaks into many valleys, saddles and plateaus. The tools stay the same; the guarantee goes.',
   formula: R`\nabla f(\theta)=0\;\;\not\Rightarrow\;\;\theta\text{ is a global minimum}`,
@@ -22,8 +22,8 @@ DECK.slides.push({
      R`驻点有三种，用 Hessian 区分：特征值全正是局部极小，全负是局部极大，有正有负是鞍点。高维空间里鞍点远多于极小点——极小点要求上百万个方向全都向上弯。梯度方法在鞍点附近的平坦区域会变慢。`, 'ai'],
     [R`What survives the crossing. With a step size below \(2/L\), gradient descent still decreases the loss at every step, and the gradient norm still goes to zero. What is lost is the last line of the convex story: a zero gradient no longer certifies the global minimum. The result now depends on the starting point, the step size and the noise.`,
      R`过了分水岭还剩什么：步长小于 \(2/L\) 时，梯度下降仍然每步都让损失下降，梯度范数仍然趋于零。丢掉的是凸情形的最后一句话——梯度为零不再保证是全局最小。结果现在取决于起点、步长和噪声。`],
-    [R`Why it works anyway. Modern networks have far more parameters than training examples, so there are many settings that fit the data, and experiments suggest that most local minima reached in practice have loss close to the best. Good initialization, the noise of SGD and the architectural tricks two slides ahead do the rest. This is an empirical finding, not a theorem.`,
-     R`为什么仍然有效：现代网络的参数远多于训练样本，能拟合数据的参数配置很多；实验表明，实际到达的局部极小点，损失大多接近最好的水平。好的初始化、SGD 的噪声，加上后面两页要讲的结构技巧，补齐了剩下的部分。这是经验结论，不是定理。`]
+    [R`Why it works anyway. Modern networks have far more parameters than training examples, so there are many settings that fit the data, and experiments suggest that most local minima reached in practice have loss close to the best. Good initialization, the noise of SGD and the architectural tricks shown later in the talk do the rest. This is an empirical finding, not a theorem.`,
+     R`为什么仍然有效：现代网络的参数远多于训练样本，能拟合数据的参数配置很多；实验表明，实际到达的局部极小点，损失大多接近最好的水平。好的初始化、SGD 的噪声，加上后面会讲到的结构技巧，补齐了剩下的部分。这是经验结论，不是定理。`]
   ],
   formulas: [
     [R`H\succ0:\ \text{local minimum}\qquad H\prec0:\ \text{local maximum}\qquad H\text{ indefinite}:\ \text{saddle}`,
@@ -59,9 +59,10 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 14 */
+/* ---------------------------------------------------------------- 15 */
 DECK.slides.push({
-  id: 'anneal', part: 'beyond', vis: 'anneal', minutes: 3,
+  id: 'anneal', part: 'beyond', vis: 'anneal', height: 0.23, minutes: 3,
+  more: ['frontier', 'astar'],
   title: 'No gradient? Sometimes accept a worse step',
   kicker: 'Hill climbing stops in the first dip it finds. Simulated annealing starts hot and wanders, then cools into a deep valley.',
   formula: R`P(\text{accept})=\min\!\big(1,\;e^{-\Delta E/T}\big)`,
@@ -91,9 +92,9 @@ DECK.slides.push({
      R`还有两种“群体”方法。局部束搜索同时保留 \(k\) 个状态，生成它们的全部后继，再在整体里选最好的 \(k\) 个。它和 \(k\) 次独立重启不同：各条搜索之间共享信息，会一起涌向有希望的区域；随机束搜索则按概率抽取幸存者，以保持多样性。遗传算法再加上重组：按适应度比例选择、两个亲本交叉、随机变异。`, 'ai']
   ],
   formulas: [
-    [R`\text{Maximization (AIMA): }\Delta E=\text{value(next)}-\text{value(current)},\quad P=\begin{cases}1,&\Delta E>0\\ e^{\Delta E/T},&\Delta E\le0\end{cases}`,
-     R`The textbook writes the rule for maximization, so a worse move has negative \(\Delta E\) and the exponent has no minus sign. For minimization of a cost the exponent is \(-\Delta E/T\). Both say the same thing.`,
-     R`教材按“最大化”来写：变差的移动 \(\Delta E<0\)，指数里没有负号；若是最小化代价，指数是 \(-\Delta E/T\)。两种写法说的是同一件事。`, 'ai'],
+    [R`\text{Maximization: }\Delta E=\text{value(next)}-\text{value(current)},\quad P=\begin{cases}1,&\Delta E>0\\ e^{\Delta E/T},&\Delta E\le0\end{cases}`,
+     R`When a value is maximized, a worse move has negative \(\Delta E\) and the exponent has no minus sign. When a cost is minimized, a worse move has positive \(\Delta E\) and the exponent is \(-\Delta E/T\). AIMA (Figure 4.5) prints a third version, \(\Delta E=\text{VALUE(current)}-\text{VALUE(next)}\) with \(e^{\Delta E/T}\): it is correct when VALUE is read as a cost. All three say the same thing: a move that is worse by \(d\) is accepted with probability \(e^{-d/T}\).`,
+     R`最大化时，变差的移动 \(\Delta E<0\)，指数里没有负号；最小化代价时，变差的移动 \(\Delta E>0\)，指数是 \(-\Delta E/T\)。AIMA 图 4.5 印的是第三种写法：\(\Delta E=\text{VALUE(current)}-\text{VALUE(next)}\) 配 \(e^{\Delta E/T}\)，把 VALUE 理解成“代价”才成立。三种写法说的是同一件事：变差 \(d\) 的移动，以概率 \(e^{-d/T}\) 接受。`, 'ai'],
     [R`T_{k+1}=\alpha\,T_k,\qquad0<\alpha<1`, R`Geometric cooling schedule.`, R`几何降温计划。`, 'ai'],
     [R`\mathbb E[\text{number of restarts}]=\frac1p`, R`Random-restart hill climbing when one run succeeds with probability \(p\).`, R`单次成功概率为 \(p\) 时，随机重启爬山法的期望重启次数。`, 'ai']
   ],
@@ -122,9 +123,10 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 15 */
+/* ---------------------------------------------------------------- 16 */
 DECK.slides.push({
-  id: 'backprop', part: 'beyond', vis: 'backprop', minutes: 3,
+  id: 'backprop', part: 'beyond', vis: 'backprop', height: 0.31, minutes: 3,
+  more: ['cnn'],
   title: 'Backpropagation: every slope for the price of two passes',
   kicker: 'The chain rule, applied from the output backwards, reuses every intermediate result.',
   formula: R`\delta^{[l]}=\big(W^{[l+1]\top}\delta^{[l+1]}\big)\odot g'(z^{[l]}),\qquad\frac{\partial\mathcal L}{\partial W^{[l]}}=\delta^{[l]}\,a^{[l-1]\top}`,
@@ -137,12 +139,14 @@ DECK.slides.push({
       [R`Compute the gradients by backpropagation and take one SGD step.`, R`用反向传播求梯度，并走一步 SGD。`],
       [R`Explain why ReLU is preferred to the sigmoid, and what the dying-ReLU problem is.`, R`解释为什么 ReLU 优于 sigmoid，什么是 ReLU 死亡问题。`]
     ],
-    seen: [R`2023 spring: compute a network's output from given weights, and explain why ReLU is preferred to the sigmoid.`, R`2023 春季回忆卷：给定权重求网络输出；解释为什么 ReLU 优于 sigmoid。`]
+    seen: [R`2023 spring: compute a network's output from given weights, and explain why ReLU is preferred to the sigmoid. Another recalled paper: one-sentence definitions of a neural network, a feed-forward network, backpropagation and the learning rate.`, R`2023 春季回忆卷：给定权重求网络输出；解释为什么 ReLU 优于 sigmoid。另一份回忆卷：用一句话定义神经网络、前馈网络、反向传播和学习率。`]
   },
-  say: R`Deep learning chose gradients over blind search, so it needs the gradient of a function with millions of parameters. Backpropagation delivers it. Run the forward pass and every node stores its value. Run the backward pass and every node receives the derivative of the loss with respect to itself, computed from its successor by one multiplication. Then take the SGD step and watch the loss fall. The whole gradient costs about as much as two forward passes, whatever the number of weights.`,
+  say: R`Deep learning chose gradients over blind search, so it needs the gradient of a function with millions of parameters. Backpropagation delivers it. Run the forward pass and every node stores its value. Run the backward pass and every node receives the derivative of the loss with respect to itself, computed from its successor by one multiplication. Then take the SGD step and watch the loss fall. The whole gradient costs only a few times as much as one forward pass, whatever the number of weights.`,
   idea: [
     [R`A network is a composition of simple functions. The forward pass computes and stores \(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) and \(a^{[l]}=g(z^{[l]})\) layer by layer. The backward pass computes \(\delta^{[l]}=\partial\mathcal L/\partial z^{[l]}\) from the last layer to the first, each from the one after it. The gradient of every weight is then a product of two stored quantities.`,
      R`网络是简单函数的复合。前向传播逐层计算并保存 \(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) 和 \(a^{[l]}=g(z^{[l]})\)；反向传播从最后一层往前算 \(\delta^{[l]}=\partial\mathcal L/\partial z^{[l]}\)，每一层都由后一层得到。于是每个权重的梯度就是两个已保存量的乘积。`, 'ai'],
+    [R`Definitions to have ready. A neural network is a stack of layers of units; each unit adds up its weighted inputs and a bias and applies a nonlinear activation, and the weights are learned from data. It is feed-forward if information flows from input to output without loops. Backpropagation computes the gradient of the loss with respect to every weight. The learning rate is the size of the step taken along the negative gradient.`,
+     R`先备好几个定义。神经网络：由一层层单元组成，每个单元把加权输入与偏置相加，再经过非线性激活，权重从数据中学到。前馈网络：信息从输入流向输出，没有回路。反向传播：计算损失对每个权重的梯度。学习率：沿负梯度方向每一步走多远。`, 'ai'],
     [R`Why backwards. The loss is a single number that depends on millions of weights. Reverse-mode differentiation gets all the partial derivatives in one sweep at a cost of a small constant times the forward pass. Perturbing each weight in turn would need one forward pass per weight.`,
      R`为什么要“反向”：损失是一个数，却依赖上百万个权重。反向模式求导一趟就得到全部偏导，代价是前向传播的一个小常数倍；若逐个扰动权重，每个权重都要一次前向传播。`],
     [R`A convenient cancellation. With a sigmoid output and binary cross-entropy, or a softmax output and cross-entropy, the output error is simply \(\delta^{[L]}=\hat y-y\).`,
@@ -187,9 +191,10 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 16 */
+/* ---------------------------------------------------------------- 17 */
 DECK.slides.push({
-  id: 'trainable', part: 'beyond', vis: 'schedule', minutes: 2, optional: true,
+  id: 'trainable', part: 'beyond', vis: 'schedule', height: 0.17, minutes: 2, optional: true,
+  more: ['overfit', 'cnn'],
   title: 'Reshape the landscape instead of fighting it',
   kicker: 'Initialization, normalization, skip connections and a learning-rate schedule turn a hostile loss surface into one that gradient methods can walk.',
   ai: {
@@ -253,21 +258,22 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 17 */
+/* ---------------------------------------------------------------- 18 */
 DECK.slides.push({
-  id: 'gpt', part: 'beyond', vis: 'gpt', minutes: 3,
+  id: 'gpt', part: 'beyond', vis: 'gpt', height: 0.215, minutes: 3,
   title: 'GPT: the same loop at the scale of the internet',
   kicker: 'Predict the next token, measure the surprise, backpropagate, take an AdamW step. Repeat.',
   formula: R`\mathcal L(\theta)=-\frac1T\sum_{t=1}^{T}\log p_\theta\big(x_t\mid x_{<t}\big)`,
   credit: 'Transformer 2017, GPT 2018, GPT-3 2020',
   ai: {
     level: 'part',
-    where: R`Module 09 sections 9.2 and 9.3 (attention, decoding and perplexity, LoRA) and Module 05 section 5.1 (softmax and cross-entropy).`,
+    where: R`Module 09 sections 9.1 to 9.3 (RNN and LSTM, attention, decoding and perplexity, LoRA) and Module 05 section 5.1 (softmax and cross-entropy).`,
     asks: [
       [R`Write scaled dot-product attention and explain the division by \(\sqrt{d_k}\).`, R`写出缩放点积注意力，并解释为什么要除以 \(\sqrt{d_k}\)。`],
+      [R`Define an RNN and an LSTM, and say what attention does better.`, R`定义 RNN 和 LSTM，并说明注意力好在哪里。`],
       [R`Compute a perplexity from a loss, or the number of trainable parameters of a LoRA adapter.`, R`由损失计算困惑度，或计算 LoRA 的可训练参数量。`]
     ],
-    seen: [R`2023 spring asked for a definition of attention.`, R`2023 春季回忆卷考过注意力机制的定义。`]
+    seen: [R`2023 spring asked for the definition of an RNN, an older recalled paper for the attention mechanism, and another one for large language models.`, R`2023 春季回忆卷考过 RNN 的定义，更早的一份考过注意力机制，另一份考过大语言模型。`]
   },
   say: R`Here is the end of the trail. A large language model is trained by exactly the loop we have been building: a mini-batch of text goes in, the model assigns a probability to every possible next token, cross-entropy measures how surprised it was, backpropagation returns the gradient, and AdamW takes a step under a warm-up and cosine schedule. The box on the right runs that loop on a toy model with twenty-two characters. GPT-3 ran it on a hundred and seventy-five billion parameters. Nothing in the loop is new; the scale is.`,
   idea: [
@@ -275,6 +281,8 @@ DECK.slides.push({
      R`目标仍然是最大似然：语言模型把一段文本的概率分解为逐个“下一个 token”的预测，训练就是最小化真实下一个 token 的平均负对数概率——正是第二页的交叉熵，只不过类别集合是整个词表。它取指数就是困惑度（perplexity）。`, 'ai'],
     [R`The model is a Transformer, a deep non-convex network, so we are far past the divide. Every tool from the last slides is in use: backpropagation for the gradient, mini-batches for scale, Adam with decoupled weight decay, warm-up and cosine decay, gradient clipping, layer normalization and residual connections in every block.`,
      R`模型是 Transformer——一个深层非凸网络，早已越过分水岭。前面几页的工具全部在用：反向传播求梯度、小批量应对规模、带解耦权重衰减的 Adam、预热加余弦衰减、梯度裁剪，以及每个模块里的 LayerNorm 和残差连接。`],
+    [R`What came before. A recurrent neural network (RNN) reads a sequence one element at a time and carries a hidden state \(h_t=\tanh(W_{hh}h_{t-1}+W_{xh}x_t+b)\), with the same weights at every step. Backpropagation through time multiplies by \(W_{hh}\) again and again, so over long sequences the gradient vanishes or explodes. The LSTM adds a cell state that is updated by addition and controlled by a forget, an input and an output gate, which lets the gradient survive. Both must work step by step. Attention connects all positions at once, so it runs in parallel and reaches any distance in one step.`,
+     R`在它之前：循环神经网络（RNN）逐个读入序列元素，用每一步都相同的权重更新隐状态 \(h_t=\tanh(W_{hh}h_{t-1}+W_{xh}x_t+b)\)。随时间反向传播要反复乘 \(W_{hh}\)，序列一长，梯度就消失或爆炸。LSTM 增加了以加法更新的细胞状态，由遗忘门、输入门和输出门控制，梯度因此能保留下来。两者都只能一步一步地算；注意力一次连接所有位置，可以并行，任意距离都一步到达。`, 'ai'],
     [R`The numbers for GPT-3, as reported in its paper (Brown et al., 2020): 175 billion parameters in 96 layers, trained on about 300 billion tokens, with Adam (\(\beta_1=0.9\), \(\beta_2=0.95\)), gradient clipping at \(1.0\), a linear warm-up followed by cosine decay, and weight decay \(0.1\).`,
      R`GPT-3 论文（Brown 等，2020）给出的数字：96 层、1750 亿参数，训练约 3000 亿 token；优化器是 Adam（\(\beta_1=0.9,\ \beta_2=0.95\)），梯度裁剪阈值 1.0，线性预热后接余弦衰减，权重衰减 0.1。`],
     [R`Where convexity still shows up. Given the features of the last layer, the loss is a convex function of the output logits: the final layer is a softmax regression. And fine-tuning with LoRA freezes the trained weights \(W\) and optimizes only a low-rank update \(BA\), which shrinks the search space by orders of magnitude.`,
@@ -306,6 +314,10 @@ DECK.slides.push({
       why: [R`\(-\ln(1/50257)=\ln50257\approx10.82\).`, R`\(-\ln(1/50257)=\ln 50257\approx10.82\)。`] },
     { ai: true, type: 'num', q: R`LoRA with rank \(r=8\) on a \(4096\times4096\) matrix. How many trainable parameters?`, answer: 65536, tol: 1,
       why: [R`\(8\,(4096+4096)=65{,}536\), which is \(1/256\) of the \(16{,}777{,}216\) entries of the full matrix.`, R`\(8\times(4096+4096)=65{,}536\)，是完整矩阵 16,777,216 个元素的 1/256。`] },
+    { ai: true, type: 'mc', q: R`Why do gradients survive longer in an LSTM than in a plain RNN?`,
+      options: ['Its cell state is updated by addition, so the gradient is not multiplied by the same matrix at every step', 'It uses a smaller learning rate', 'It clips every gradient to length one', 'It reads the whole sequence at once'], answer: 0,
+      why: [R`Along the cell state the derivative is roughly the forget gate, which can stay close to one. Clipping helps against exploding gradients only, and reading everything at once is what attention does.`,
+            R`沿细胞状态求导，结果大约就是遗忘门的值，可以保持接近 1。裁剪只能对付梯度爆炸；一次读入整个序列的是注意力，不是 LSTM。`] },
     { type: 'mc', q: R`Which statement about the training problem of a GPT model is correct?`,
       options: ['It is convex in all parameters because cross-entropy is convex', 'It is non-convex in the parameters, but convex in the output logits for fixed features', 'It is convex because AdamW is used', 'It has no stationary points'], answer: 1,
       why: [R`Cross-entropy with softmax is convex in the logits. The logits are a highly nonlinear function of the weights, so the problem as a whole is non-convex.`,
@@ -316,9 +328,9 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 18 */
+/* ---------------------------------------------------------------- 19 */
 DECK.slides.push({
-  id: 'basin', part: 'basin', vis: 'timeline', minutes: 2,
+  id: 'basin', part: 'basin', vis: 'timeline', height: 0.05, minutes: 2,
   title: 'Three and a half centuries, one idea',
   kicker: 'Model the loss near where you stand, take a step, repeat. Convexity tells you what the answer is worth.',
   ai: {
@@ -373,21 +385,21 @@ DECK.slides.push({
    One row per official syllabus topic. cover: 'yes', 'part' or 'no'. slides: ids of the slides that treat it.
    recalled: where the topic appeared in the two recalled papers kept under reference_materials. */
 DECK.aiMap = [
-  { n: '1', topic: 'Intelligent agents and environments', cover: 'no', slides: [], note: '', study: 'Module 01, sections 1.1 to 1.3', recalled: '2023 spring, 2024 fall' },
-  { n: '2', topic: 'Uninformed search', cover: 'no', slides: [], note: '', study: 'Module 01, section 1.4', recalled: '2023 spring, 2024 fall' },
-  { n: '3', topic: 'Informed search: greedy, A*, admissibility', cover: 'no', slides: [], note: '', study: 'Module 02, section 2.1', recalled: '2023 spring, 2024 fall' },
-  { n: '4', topic: 'Hill climbing and simulated annealing', cover: 'yes', slides: ['anneal', 'gd', 'newton', 'nonconvex'], note: 'with local search in continuous spaces', study: 'Module 02, sections 2.2 and 2.3', recalled: '' },
-  { n: '5', topic: 'Minimax search', cover: 'no', slides: [], note: '', study: 'Module 03, section 3.1', recalled: '' },
-  { n: '6', topic: 'Alpha–beta pruning', cover: 'no', slides: [], note: '', study: 'Module 03, sections 3.1 to 3.3', recalled: '' },
-  { n: '7', topic: 'Linear classifiers', cover: 'part', slides: ['classics', 'sgd'], note: 'logistic and softmax regression, perceptron; not the comparison of discriminative and generative models', study: 'Module 05, section 5.1', recalled: '' },
-  { n: '8', topic: 'Model selection, precision and recall, AUC', cover: 'no', slides: [], note: '', study: 'Module 04, section 4.3', recalled: '' },
-  { n: '9', topic: 'Naive Bayes classifier', cover: 'no', slides: [], note: '', study: 'Module 05, section 5.2', recalled: '2023 spring, 2024 fall (18 marks)' },
-  { n: '10', topic: 'Linear regression, underfitting and overfitting', cover: 'part', slides: ['engine', 'classics', 'trainable'], note: 'OLS, ridge, lasso, MLE and MAP, weight decay, early stopping; not the bias–variance decomposition or polynomial regression', study: 'Module 04, sections 4.1 and 4.2', recalled: '' },
-  { n: '11', topic: 'Non-linear regression, neural networks and gradient descent', cover: 'yes', slides: ['gd', 'sgd', 'nonconvex', 'backprop'], note: '', study: 'Module 06, section 6.1', recalled: '2023 spring' },
-  { n: '12', topic: 'Deep learning', cover: 'part', slides: ['momentum', 'adam', 'trainable'], note: 'optimizers, initialization, normalization, dropout, ResNet', study: 'Module 06, section 6.2', recalled: '2023 spring (definitions)' },
-  { n: '13', topic: 'Convolutional neural networks', cover: 'no', slides: [], note: '', study: 'Module 06, section 6.3', recalled: '2024 fall' },
-  { n: '14', topic: 'Support vector machines', cover: 'yes', slides: ['kkt'], note: 'not support vector regression', study: 'Module 07, sections 7.1 and 7.2', recalled: '2023 spring, 2024 fall' },
-  { n: '15', topic: 'Decision trees and random forests', cover: 'no', slides: [], note: '', study: 'Module 07, sections 7.3 and 7.4', recalled: '2024 fall (ensembles)' },
-  { n: '16', topic: 'Unsupervised learning', cover: 'part', slides: ['engine', 'divide'], note: 'K-means as alternating minimization, with one worked iteration; not hierarchical clustering, PCA or k-NN', study: 'Module 08', recalled: '2023 spring (K-means), 2024 fall (k-NN)' },
-  { n: '+', topic: 'Frontier AI: Transformers, language models, generative models', cover: 'part', slides: ['gpt', 'engine'], note: 'training objective, perplexity, attention, LoRA, GAN as a minimax game', study: 'Module 09', recalled: '2023 spring (attention, GAN)' }
+  { n: '1', topic: 'Intelligent agents and environments', cover: 'no', slides: [], side: ['agents'], note: '', study: 'Module 01, sections 1.1 to 1.3', recalled: '2023 spring, 2024 fall, older papers' },
+  { n: '2', topic: 'Uninformed search', cover: 'no', slides: [], side: ['frontier'], note: '', study: 'Module 01, section 1.4', recalled: '2023 spring, 2024 fall, older papers' },
+  { n: '3', topic: 'Informed search: greedy, A*, admissibility', cover: 'no', slides: [], side: ['astar', 'frontier'], note: '', study: 'Module 02, section 2.1', recalled: '2023 spring, 2024 fall' },
+  { n: '4', topic: 'Hill climbing and simulated annealing', cover: 'yes', slides: ['anneal', 'gd', 'newton', 'nonconvex'], side: [], note: 'with local search in continuous spaces', study: 'Module 02, sections 2.2 and 2.3', recalled: '' },
+  { n: '5', topic: 'Minimax search', cover: 'no', slides: [], side: ['games'], note: '', study: 'Module 03, section 3.1', recalled: 'older papers' },
+  { n: '6', topic: 'Alpha–beta pruning', cover: 'no', slides: [], side: ['games'], note: '', study: 'Module 03, sections 3.1 to 3.3', recalled: '' },
+  { n: '7', topic: 'Linear classifiers', cover: 'part', slides: ['classics', 'sgd'], side: ['bayes'], note: 'logistic and softmax regression, perceptron and XOR', study: 'Module 05, section 5.1', recalled: 'older papers (XOR)' },
+  { n: '8', topic: 'Model selection, precision and recall, AUC', cover: 'no', slides: [], side: ['metrics', 'overfit'], note: '', study: 'Module 04, section 4.3', recalled: '' },
+  { n: '9', topic: 'Naive Bayes classifier', cover: 'no', slides: [], side: ['bayes'], note: '', study: 'Module 05, section 5.2', recalled: '2023 spring, 2024 fall (18 marks), older papers' },
+  { n: '10', topic: 'Linear regression, underfitting and overfitting', cover: 'part', slides: ['engine', 'classics', 'lasso', 'trainable'], side: ['overfit'], note: 'OLS, ridge, lasso, MLE and MAP, weight decay, early stopping', study: 'Module 04, sections 4.1 and 4.2', recalled: '' },
+  { n: '11', topic: 'Non-linear regression, neural networks and gradient descent', cover: 'yes', slides: ['gd', 'sgd', 'nonconvex', 'backprop'], side: [], note: '', study: 'Module 06, section 6.1', recalled: '2023 spring, older papers (definitions)' },
+  { n: '12', topic: 'Deep learning', cover: 'part', slides: ['momentum', 'adam', 'trainable', 'gpt'], side: ['cnn'], note: 'optimizers, initialization, normalization, dropout, ResNet, RNN and LSTM', study: 'Module 06, section 6.2, and Module 09, section 9.1', recalled: '2023 spring (definitions)' },
+  { n: '13', topic: 'Convolutional neural networks', cover: 'no', slides: [], side: ['cnn'], note: '', study: 'Module 06, section 6.3', recalled: '2023 spring (definition), 2024 fall' },
+  { n: '14', topic: 'Support vector machines', cover: 'yes', slides: ['kkt'], side: [], note: 'with kernels, soft margin and support vector regression', study: 'Module 07, sections 7.1 and 7.2', recalled: '2023 spring, 2024 fall, older papers' },
+  { n: '15', topic: 'Decision trees and random forests', cover: 'no', slides: [], side: ['split', 'forest'], note: '', study: 'Module 07, sections 7.3 and 7.4', recalled: '2024 fall (ensembles), older papers (Gini, ID column)' },
+  { n: '16', topic: 'Unsupervised learning', cover: 'part', slides: ['engine', 'divide'], side: ['clusters', 'pca', 'knn'], note: 'K-means as alternating minimization, with one worked iteration', study: 'Module 08', recalled: '2023 spring (K-means), 2024 fall (k-NN), older papers (soft clustering, SOM)' },
+  { n: '+', topic: 'Frontier AI: Transformers, language models, generative models', cover: 'part', slides: ['gpt', 'engine'], side: [], note: 'attention, perplexity, LoRA, GAN as a minimax game. VAE, diffusion, RAG and alignment are only in the notes', study: 'Module 09', recalled: '2023 spring (GAN), older papers (attention, language models)' }
 ];

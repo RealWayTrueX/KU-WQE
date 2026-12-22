@@ -27,7 +27,8 @@ OUT = ROOT / 'Artificial-Intelligence' / 'AI_Optimization_Tutorial.html'
 # GitHub Pages serves the docs/ folder of main, so the project page is this one file and nothing else in the repository.
 PAGES = ROOT / 'docs' / 'index.html'
 
-JS_ORDER = ['visuals-core.js', 'content-1.js', 'content-2.js', 'content-3.js', 'visuals-slides.js', 'app.js']
+JS_ORDER = ['visuals-core.js', 'content-1.js', 'content-2.js', 'content-3.js', 'content-side-1.js',
+            'content-side-2.js', 'visuals-slides.js', 'visuals-side-1.js', 'visuals-side-2.js', 'app.js']
 # KaTeX font families the deck never uses; leaving them out saves about 90 kB.
 KATEX_SKIP = ('Fraktur', 'SansSerif', 'Script', 'Typewriter')
 

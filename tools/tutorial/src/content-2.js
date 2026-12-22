@@ -1,8 +1,9 @@
-/* Deck content, part 2 of 3: slides 7 to 12. */
+/* Deck content, part 2: slides 7 to 13. */
 
 /* ---------------------------------------------------------------- 7 */
 DECK.slides.push({
-  id: 'conditioning', part: 'convex', vis: 'conditioning', minutes: 2, optional: true,
+  id: 'conditioning', part: 'convex', vis: 'conditioning', height: 0.33, minutes: 2, optional: true,
+  more: ['pca'],
   title: 'Narrow valleys make it zig-zag',
   kicker: 'The condition number sets the speed of gradient descent. Newton does not notice it.',
   formula: R`\kappa=\frac{\lambda_{\max}(H)}{\lambda_{\min}(H)},\qquad\text{error}_{k+1}\approx\frac{\kappa-1}{\kappa+1}\;\text{error}_k`,
@@ -55,7 +56,8 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 8 */
 DECK.slides.push({
-  id: 'classics', part: 'convex', vis: 'classics', minutes: 3,
+  id: 'classics', part: 'convex', vis: 'classics', height: 0.28, minutes: 3,
+  more: ['overfit', 'bayes', 'metrics'],
   title: 'Two classics from convex country',
   kicker: 'Least squares has a closed-form answer. Logistic regression is just as convex but has none, so it has to walk.',
   formula: R`\hat\theta=(X^\top X)^{-1}X^\top y\qquad\quad\nabla\mathcal L_{\text{logistic}}=\tfrac1n X^\top(\hat p-y)`,
@@ -76,8 +78,8 @@ DECK.slides.push({
      R`闭式解还是迭代？正规方程代价约 \(O(np^2+p^3)\)（\(n\) 个样本、\(p\) 个特征），梯度下降每遍 \(O(np)\)。几百个特征就直接解；特征上百万或数据放不进内存，就迭代。`],
     [R`Ridge and lasso. Ridge adds \(\lambda\lVert\theta\rVert_2^2\): still a quadratic, still closed form, and now strongly convex even when \(X^\top X\) is singular. Lasso adds \(\lambda\lVert\theta\rVert_1\): convex but not differentiable at zero, so it has no closed form and is solved by coordinate descent or proximal steps. That kink is what produces exact zeros. Seen as constrained problems, ridge keeps \(\theta\) inside a ball and lasso inside a diamond whose corners lie on the axes; the optimum tends to land on a corner, and that is where the zeros come from.`,
      R`岭回归与 Lasso：岭回归加 \(\lambda\lVert\theta\rVert_2^2\)，仍是二次、仍有闭式解，而且即使 \(X^\top X\) 奇异也是强凸的。Lasso 加 \(\lambda\lVert\theta\rVert_1\)，凸但在零点不可导，没有闭式解，要用坐标下降或近端方法；正是这个尖点带来了精确的零。从约束的角度看：岭回归把 \(\theta\) 限制在一个球内，Lasso 限制在一个顶点落在坐标轴上的菱形内；最优解容易落在顶点上，零就是这么来的。`, 'ai'],
-    [R`Logistic regression. The cross-entropy loss is convex in \(w\), so a global minimum is guaranteed. But the stationarity condition \(X^\top(\sigma(Xw)-y)=0\) is nonlinear in \(w\) and has no closed-form solution. We iterate: gradient descent with the gradient on the slide, or Newton's method, whose Hessian is \(\tfrac1nX^\top SX\) with \(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\).`,
-     R`逻辑回归：交叉熵对 \(w\) 是凸的，全局最小有保证；但驻点方程 \(X^\top(\sigma(Xw)-y)=0\) 对 \(w\) 是非线性的，没有闭式解，只能迭代——用幻灯片上的梯度做梯度下降，或用牛顿法（Hessian 为 \(\tfrac1nX^\top SX\)，\(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)）。`, 'ai']
+    [R`Logistic regression. The cross-entropy loss is convex in \(w\), so every minimum is global. (If the classes are linearly separable there is no finite minimum: the weights grow without bound, and an \(L_2\) penalty fixes that.) But the stationarity condition \(X^\top(\sigma(Xw)-y)=0\) is nonlinear in \(w\) and has no closed-form solution. We iterate: gradient descent with the gradient on the slide, or Newton's method, whose Hessian is \(\tfrac1nX^\top SX\) with \(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\).`,
+     R`逻辑回归：交叉熵对 \(w\) 是凸的，任何最小点都是全局最小。（若两类线性可分，则没有有限的最小点，权重会无限增大，加 \(L_2\) 惩罚即可解决。）但驻点方程 \(X^\top(\sigma(Xw)-y)=0\) 对 \(w\) 是非线性的，没有闭式解，只能迭代——用幻灯片上的梯度做梯度下降，或用牛顿法（Hessian 为 \(\tfrac1nX^\top SX\)，\(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)）。`, 'ai']
   ],
   formulas: [
     [R`\hat\theta_{\text{ridge}}=(X^\top X+\lambda I')^{-1}X^\top y`,
@@ -121,7 +123,79 @@ DECK.slides.push({
 
 /* ---------------------------------------------------------------- 9 */
 DECK.slides.push({
-  id: 'kkt', part: 'convex', vis: 'svm', minutes: 3, optional: true,
+  id: 'lasso', part: 'convex', vis: 'lasso', height: 0.262, minutes: 2, optional: true,
+  title: 'A valley with a crease',
+  kicker: 'The lasso penalty folds the landscape along the axes. The minimum settles in a fold, and a weight becomes exactly zero.',
+  formula: R`\theta\leftarrow S_{\eta\lambda}\big(\theta-\eta\nabla f(\theta)\big),\qquad S_t(z)=\operatorname{sign}(z)\max(|z|-t,\,0)`,
+  credit: 'Lasso: Tibshirani, 1996',
+  more: ['overfit'],
+  ai: {
+    level: 'core',
+    where: R`Module 04 section 4.1 (ridge against lasso, constraint geometry, MLE and MAP with Gaussian and Laplace priors, feature scaling).`,
+    asks: [
+      [R`Explain with a sketch why an \(L_1\) penalty gives sparse weights and an \(L_2\) penalty does not.`, R`画图说明为什么 \(L_1\) 惩罚会得到稀疏权重，而 \(L_2\) 不会。`],
+      [R`Compare ridge and lasso: closed form, sparsity, behaviour with correlated features, and the matching prior.`, R`比较岭回归与 Lasso：有无闭式解、稀疏性、特征相关时的表现，以及对应的先验。`]
+    ]
+  },
+  say: R`Every valley so far was smooth. Add the absolute values of the weights to the loss and the landscape gets a crease along each axis: look at how the contour lines bend where a weight is zero. Turn up lambda and the minimum slides into the crease and stays there, which is how the lasso switches features off. Ridge has no crease, so it shrinks every weight and removes none. To walk on a creased landscape we take a gradient step on the smooth part and then shrink the result, and that pair is called a proximal step.`,
+  idea: [
+    [R`Why the zeros are exact. The penalty \(\lambda|\theta_j|\) has slope \(+\lambda\) on one side of zero and \(-\lambda\) on the other. A weight sitting at zero therefore stays there as long as the data pull on it with a force weaker than \(\lambda\), that is \(|\partial f/\partial\theta_j|\le\lambda\). The ridge penalty \(\lambda\theta_j^2\) has slope zero at zero, so even the weakest pull moves the weight away.`,
+     R`为什么恰好等于零：惩罚项 \(\lambda|\theta_j|\) 在零的一侧斜率是 \(+\lambda\)，另一侧是 \(-\lambda\)。只要数据对这个权重的“拉力”不超过 \(\lambda\)（即 \(|\partial f/\partial\theta_j|\le\lambda\)），停在零的权重就不会离开。岭惩罚 \(\lambda\theta_j^2\) 在零点斜率为零，再弱的拉力也会把权重拉走。`, 'ai'],
+    [R`The same answer as a picture. Penalizing \(\lVert\theta\rVert_1\) is equivalent to minimizing the loss inside a diamond \(\lVert\theta\rVert_1\le s\), and penalizing \(\lVert\theta\rVert_2^2\) to minimizing it inside a disc. The optimum is where a contour of the loss first touches the region. A diamond has corners on the axes and contours tend to hit a corner first, whereas a disc has no corners to hit. Switch the figure to the constraint view to see both.`,
+     R`换成图来看：惩罚 \(\lVert\theta\rVert_1\) 等价于在菱形 \(\lVert\theta\rVert_1\le s\) 内最小化损失，惩罚 \(\lVert\theta\rVert_2^2\) 等价于在圆盘内最小化。最优解是损失等高线第一次碰到这个区域的地方。菱形的顶点落在坐标轴上，等高线往往先碰到顶点；圆盘没有顶点。把图切换到 Constraint 视图就能看到这两种情形。`, 'ai'],
+    [R`Choosing between them. Ridge has a closed form, keeps every feature and shares the weight among correlated ones, which makes it the safer default for prediction. Lasso selects features but has no closed form, and among strongly correlated features it keeps one more or less arbitrarily. The elastic net adds both penalties to get selection with some of ridge's stability.`,
+     R`怎么选：岭回归有闭式解，保留全部特征，并把权重分摊给相关的特征，用于预测时更稳妥；Lasso 能做特征选择，但没有闭式解，而且在强相关的特征里几乎是随机留下一个。弹性网把两种惩罚加在一起，既能选特征，又保留一部分岭回归的稳定性。`, 'ai'],
+    [R`Walking on a crease. Where the slope is undefined we use a subgradient: any \(g\) whose line stays below the function. The plain subgradient method converges, but only at \(O(1/\sqrt k)\) with shrinking steps, and it hops across the crease without landing on it. The proximal gradient method treats the two parts separately: a gradient step on the smooth loss, then the exact minimizer of the penalty near that point, which is the soft-threshold \(S\) on the slide. It keeps the \(O(1/k)\) rate of gradient descent, and adding Nesterov momentum (FISTA) improves it to \(O(1/k^2)\).`,
+     R`怎么在折痕上走：斜率没有定义的地方改用次梯度——任何一条始终在函数下方的直线的斜率 \(g\)。普通的次梯度法会收敛，但步长必须递减，速率只有 \(O(1/\sqrt k)\)，而且会在折痕两侧来回跳，落不到上面。近端梯度法把两部分分开处理：先对光滑的损失走一步梯度，再精确求解“惩罚项加上不许走远”的小问题，结果就是幻灯片上的软阈值 \(S\)。它保持了梯度下降的 \(O(1/k)\) 速率；再加上 Nesterov 动量（FISTA）可提高到 \(O(1/k^2)\)。`],
+    [R`Coordinate descent is the other standard solver. It updates one weight at a time while the rest stay fixed; each of these one-dimensional problems has a closed-form answer, again a soft-threshold. It suits the lasso because the penalty separates over the coordinates.`,
+     R`另一种标准解法是坐标下降：一次只更新一个权重，其余固定；每个一维小问题都有闭式解，同样是软阈值。它特别适合 Lasso，因为惩罚项可以按坐标拆开。`, 'ai']
+  ],
+  formulas: [
+    [R`X^\top X=I:\qquad\hat\theta^{\text{lasso}}_j=S_{\lambda/2}\big(\hat\theta^{\text{OLS}}_j\big),\qquad\hat\theta^{\text{ridge}}_j=\frac{\hat\theta^{\text{OLS}}_j}{1+\lambda}`,
+     R`With orthonormal features and the loss \(\lVert y-X\theta\rVert^2\), lasso subtracts a fixed amount and cuts at zero, while ridge divides by a fixed factor.`,
+     R`特征标准正交、损失为 \(\lVert y-X\theta\rVert^2\) 时：Lasso 减去一个固定值并在零处截断，岭回归除以一个固定倍数。`, 'ai'],
+    [R`f(y)\ge f(x)+g^\top(y-x)\ \text{ for all }y,\qquad\partial|x|=\begin{cases}\{1\}&x>0\\ [-1,1]&x=0\\ \{-1\}&x<0\end{cases}`,
+     R`Definition of a subgradient \(g\), and the subgradients of the absolute value. A point is a minimum of a convex function exactly when \(0\) is one of its subgradients.`,
+     R`次梯度 \(g\) 的定义，以及绝对值函数的次梯度。对凸函数，某点是最小点当且仅当 0 是它的一个次梯度。`],
+    [R`\operatorname{prox}_{t}(z)=\arg\min_\theta\ \tfrac12\lVert\theta-z\rVert^2+t\lVert\theta\rVert_1=S_t(z)`,
+     R`The proximal step for the \(L_1\) penalty is the soft-threshold, applied to each coordinate.`, R`\(L_1\) 惩罚的近端步就是逐坐标做软阈值。`]
+  ],
+  example: { ai: true,
+    title: 'Three weights under both penalties',
+    en: R`Take orthonormal features with least-squares weights \((3,\,-0.4,\,1.2)\) and \(\lambda=2\). Lasso subtracts \(\lambda/2=1\) from each magnitude and cuts at zero, which gives \((2,\,0,\,0.2)\): the second feature is gone. Ridge divides by \(1+\lambda=3\), which gives \((1,\,-0.13,\,0.4)\): all three features stay, only smaller.`,
+    zh: R`特征标准正交，最小二乘权重 \((3,-0.4,1.2)\)，\(\lambda=2\)。Lasso 把每个权重的绝对值减去 \(\lambda/2=1\) 并在零处截断，得到 \((2,0,0.2)\)，第二个特征被剔除；岭回归全部除以 3，得到 \((1,-0.13,0.4)\)，三个特征都在，只是变小了。`
+  },
+  traps: [
+    [R`Standardize the features first and leave the intercept out of the penalty. Both penalties compare weights with each other, and that is only fair when the features share a scale.`,
+     R`先做标准化，截距不参与惩罚。两种惩罚都在把权重放在一起比大小，只有特征尺度一致时才公平。`, 'ai'],
+    [R`The lasso problem is convex but not always strictly convex. With duplicated features, or more features than examples, several weight vectors can be optimal.`,
+     R`Lasso 是凸问题，但不一定严格凸。有重复特征，或特征比样本多时，最优的权重向量可能不止一个。`, 'ai'],
+    [R`A subgradient step can increase the loss, so do not use “the loss went up” as a sign of a bug here.`,
+     R`次梯度法的单步可能让损失上升，所以这里不能把“损失变大”当成程序出错的信号。`]
+  ],
+  quiz: [
+    { ai: true, type: 'mc', q: R`Why can the lasso set a weight to exactly zero while ridge regression cannot?`,
+      options: ['Its penalty has a kink at zero that can balance a whole range of pulls from the data', 'It always uses a larger penalty strength than ridge regression does', 'Its training problem is non-convex, so it stops at a corner', 'It removes features with small variance before it fits the model'], answer: 0,
+      why: [R`At zero the slope of \(\lambda|\theta|\) jumps from \(-\lambda\) to \(+\lambda\), so any pull weaker than \(\lambda\) is balanced there. The slope of \(\lambda\theta^2\) is zero at zero, so it balances nothing. Both problems are convex.`,
+            R`在零点，\(\lambda|\theta|\) 的斜率从 \(-\lambda\) 跳到 \(+\lambda\)，任何比 \(\lambda\) 弱的拉力都能被抵住；\(\lambda\theta^2\) 在零点斜率为零，什么都抵不住。两个问题都是凸的。`] },
+    { ai: true, type: 'mc', q: R`Orthonormal features, loss \(\lVert y-X\theta\rVert^2\), least-squares weights \((2,\,-0.3)\), \(\lambda=1\). What does the lasso return?`,
+      options: [R`\((1.5,\;0)\)`, R`\((1,\;-0.15)\)`, R`\((1.5,\;0.2)\)`, R`\((1,\;0)\)`], answer: 0,
+      why: [R`Subtract \(\lambda/2=0.5\) from each magnitude: \(2\to1.5\), and \(0.3-0.5<0\) is cut to \(0\). The option \((1,-0.15)\) is the ridge solution.`,
+            R`每个权重的绝对值减去 \(\lambda/2=0.5\)：\(2\to1.5\)；\(0.3-0.5<0\)，截断为 0。选项 \((1,-0.15)\) 是岭回归的解。`] },
+    { type: 'num', q: R`One proximal step in one dimension: \(f(\theta)=\tfrac12(\theta-3)^2\), \(\lambda=1\), \(\eta=0.5\), starting from \(\theta=0\). What is the new \(\theta\)?`, answer: 1, tol: 0.005,
+      why: [R`The gradient step gives \(0-0.5(0-3)=1.5\), and the soft-threshold with \(\eta\lambda=0.5\) gives \(1.5-0.5=1\). The minimizer is \(3-\lambda=2\).`,
+            R`梯度步得到 \(0-0.5(0-3)=1.5\)，再用 \(\eta\lambda=0.5\) 做软阈值，得 \(1.5-0.5=1\)。最小点是 \(3-\lambda=2\)。`] },
+    { ai: true, type: 'mc', q: R`Seen as MAP estimation with Gaussian noise, the lasso corresponds to which prior on the weights?`,
+      options: ['A Laplace prior centred at zero', 'A Gaussian prior centred at zero', 'A uniform prior', 'A Bernoulli prior'], answer: 0,
+      why: [R`The negative log of the Laplace density is \(|\theta|/b\) plus a constant, which is the \(L_1\) penalty. A Gaussian prior gives ridge, and a uniform prior gives plain least squares.`,
+            R`拉普拉斯密度取负对数是 \(|\theta|/b\) 加常数，正是 \(L_1\) 惩罚；高斯先验对应岭回归，均匀先验对应普通最小二乘。`] }
+  ]
+});
+
+/* ---------------------------------------------------------------- 10 */
+DECK.slides.push({
+  id: 'kkt', part: 'convex', vis: 'svm', height: 0.245, minutes: 3, optional: true,
+  more: ['pca', 'knn'],
   title: 'Constraints become prices',
   kicker: 'A Lagrange multiplier is the price of a constraint. In the SVM only the points on the margin pay.',
   formula: R`\min_{w,b}\;\tfrac12\lVert w\rVert^2\quad\text{s.t.}\quad y_i\,(w^\top x_i+b)\ge 1`,
@@ -135,7 +209,7 @@ DECK.slides.push({
       [R`Explain what happens when a point that is not a support vector is added or removed.`, R`解释增加或删除一个非支持向量会发生什么。`],
       [R`Explain the kernel trick, write the Gaussian (RBF) kernel, and describe the effect of \(C\) and \(\gamma\).`, R`解释核技巧，写出高斯（RBF）核，说明 \(C\) 和 \(\gamma\) 的作用。`]
     ],
-    seen: [R`2023 spring: boundary and margin from two points, a check with Lagrange multipliers, the number and type of constraints, the effect of adding points that are not support vectors. 2024 fall: the kernel trick and the Gaussian kernel.`, R`2023 春季回忆卷：两个点求边界和间隔、用拉格朗日乘子验证、约束的个数和类型、加入非支持向量的影响。2024 秋季回忆卷：核技巧与高斯核。`]
+    seen: [R`2023 spring: boundary and margin from two points, a check with Lagrange multipliers, the effect of adding points that are not support vectors. 2024 fall: SVM basics and how the Gaussian kernel works. Older recalled papers: the number and type of the constraints; whether given values of \(w\), \(b\) and \(x\) satisfy them, and what to do if they do not.`, R`2023 春季回忆卷：两个点求边界和间隔、用拉格朗日乘子验证、加入非支持向量的影响。2024 秋季回忆卷：SVM 基本概念、高斯核如何起作用。其他回忆卷：约束的个数和类型；给定 \(w,b,x\) 判断约束是否满足，不满足时怎么办。`]
   },
   say: R`So far nothing stopped us from walking anywhere. Real problems have constraints, and the convex answer is to give each constraint a price. The support vector machine is the cleanest example in the course: maximize the margin subject to every point being on the right side. Click the points. Only the ones touching the margin have a non-zero price, and they alone decide the boundary.`,
   idea: [
@@ -150,14 +224,18 @@ DECK.slides.push({
     [R`Kernels in the exam. A symmetric function is a valid kernel exactly when every Gram matrix \(K_{ij}=k(x_i,x_j)\) it produces is positive semidefinite (Mercer's condition). The Gaussian or RBF kernel is \(k(x,x')=\exp(-\gamma\lVert x-x'\rVert^2)\): it equals \(1\) when the points coincide, tends to \(0\) as they move apart, and corresponds to an infinite-dimensional feature space. A large \(\gamma\) makes each support vector's influence very local and overfits; a small \(\gamma\) gives a smooth, nearly linear boundary.`,
      R`考试里的核函数：对称函数是合法的核，当且仅当它生成的每个 Gram 矩阵 \(K_{ij}=k(x_i,x_j)\) 都半正定（Mercer 条件）。高斯（RBF）核 \(k(x,x')=\exp(-\gamma\lVert x-x'\rVert^2)\)：两点重合时为 1，相距越远越趋于 0，对应无限维的特征空间。\(\gamma\) 大，每个支持向量只影响很小的邻域，容易过拟合；\(\gamma\) 小，边界平滑、接近线性。`, 'ai'],
     [R`Linear programming is the other constrained family on the syllabus: a linear objective with linear constraints. The feasible region is a convex polytope, an optimum lies at one of its vertices, and the simplex and interior-point methods find it.`,
-     R`线性规划是考纲里另一类带约束的问题：目标和约束都是线性的。可行域是凸多面体，最优解在它的某个顶点上取到，用单纯形法或内点法求解。`, 'ai']
+     R`线性规划是考纲里另一类带约束的问题：目标和约束都是线性的。可行域是凸多面体，最优解在它的某个顶点上取到，用单纯形法或内点法求解。`, 'ai'],
+    [R`How interior-point methods walk. They replace each wall \(g_i(x)\le0\) by a smooth repulsion and minimize \(t\,f(x)-\sum_i\ln(-g_i(x))\) with Newton's method, then increase \(t\) and start again from the point just found. The iterates stay strictly inside the feasible region and follow a curve, the central path, to the constrained optimum; with \(m\) constraints the remaining error is at most \(m/t\). This is the standard way to solve linear and quadratic programs to high accuracy.`,
+     R`内点法怎么走：把每面“墙” \(g_i(x)\le0\) 换成一个光滑的排斥项，用牛顿法最小化 \(t\,f(x)-\sum_i\ln(-g_i(x))\)，再把 \(t\) 调大，从刚得到的点继续。迭代点始终严格在可行域内部，沿着一条叫“中心路径”的曲线走向约束最优解；有 \(m\) 个约束时，剩余误差不超过 \(m/t\)。这是高精度求解线性规划和二次规划的标准方法。`],
+    [R`The same machinery fits numbers instead of labels. Support vector regression looks for the flattest line for which errors up to \(\varepsilon\) cost nothing, using the loss \(\max(0,\,|y-\hat y|-\varepsilon)\). Complementary slackness again makes the solution sparse: points strictly inside the \(\varepsilon\)-tube have zero multipliers, and only points on or outside its edge are support vectors.`,
+     R`同一套机制也能拟合数值：支持向量回归寻找最平的直线，允许 \(\varepsilon\) 以内的误差不计代价，损失为 \(\max(0,\,|y-\hat y|-\varepsilon)\)。互补松弛同样带来稀疏性：严格落在 \(\varepsilon\) 管道内的点乘子为零，只有在管道边缘或之外的点才是支持向量。`, 'ai']
   ],
   formulas: [
     [R`\nabla f(x^\star)+\sum_i\lambda_i\nabla g_i(x^\star)=0,\quad g_i(x^\star)\le0,\quad\lambda_i\ge0,\quad\lambda_i\,g_i(x^\star)=0`,
      R`The four KKT conditions for inequality constraints.`, R`不等式约束下的四条 KKT 条件。`, 'ai'],
     [R`\max_{\alpha}\;\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jy_iy_j\,K(x_i,x_j)\quad\text{s.t.}\;\;0\le\alpha_i\le C,\;\;\sum_i\alpha_iy_i=0`,
      R`Soft-margin SVM dual. Concave objective, linear constraints.`, R`软间隔 SVM 的对偶：目标是凹的，约束是线性的。`, 'ai'],
-    [R`\alpha_i=0:\ \text{outside the margin}\qquad 0<\alpha_i<C:\ \text{on the margin}\qquad\alpha_i=C:\ \text{inside or misclassified}`,
+    [R`\begin{array}{rl}\alpha_i=0&\text{on or outside the margin}\\ 0<\alpha_i<C&\text{exactly on the margin}\\ \alpha_i=C&\text{on the margin, inside it or misclassified}\end{array}`,
      R`Reading the multipliers of a soft-margin SVM.`, R`软间隔 SVM 中乘子的含义。`, 'ai']
   ],
   example: { ai: true,
@@ -194,6 +272,10 @@ DECK.slides.push({
       options: [R`\(n\) equality constraints, one per training point`, R`\(n\) inequality constraints, one per training point`, R`One inequality constraint for each support vector only`, R`\(d+1\) constraints, one per parameter`], answer: 1,
       why: [R`Every point contributes \(y_i(w^\top x_i+b)\ge1\). The constraint is active, that is, holds with equality, for the support vectors, and inactive with \(\alpha_i=0\) for all other points.`,
             R`每个点贡献一个约束 \(y_i(w^\top x_i+b)\ge1\)。对支持向量，约束起作用（取等号）；对其余的点，约束不起作用，\(\alpha_i=0\)。`] },
+    { type: 'mc', ai: true, q: R`Given \(w=(1,1)\), \(b=-3\) and the training point \(x=(2,1.5)\) with \(y=+1\). Does it satisfy the hard-margin constraint, and what can be done if it does not?`,
+      options: ['No: the value is 0.5, less than 1. Solve the problem again for w and b, or allow a slack of 0.5', 'Yes: the point lies on the correct side of the boundary', 'Yes: the value 0.5 is positive', 'No: the point has to be removed from the training set'], answer: 0,
+      why: [R`\(y(w^\top x+b)=2+1.5-3=0.5\). The point is classified correctly but lies inside the margin, and the constraint asks for at least \(1\). Either \(w\) and \(b\) have to change, which is what the Lagrangian dual computes, or the soft margin pays for \(\xi=1-0.5=0.5\).`,
+            R`\(y(w^\top x+b)=0.5\)：点分类正确，但落在间隔之内，而约束要求至少为 1。要么改变 \(w\) 和 \(b\)（由拉格朗日对偶求出），要么用软间隔，付出松弛 \(\xi=0.5\)。`] },
     { type: 'mc', ai: true, q: R`For the Gaussian kernel \(k(x,x')=\exp(-\gamma\lVert x-x'\rVert^2)\), what happens to \(k(x,x')\) as the two points move far apart?`,
       options: [R`It tends to 1`, R`It grows without bound`, R`It tends to 0`, R`It tends to \(-1\)`], answer: 2,
       why: [R`The kernel measures similarity: \(1\) for identical points and close to \(0\) for distant ones, so a far-away training point has almost no influence on the prediction. A larger \(\gamma\) makes the fall-off faster and the boundary more irregular.`,
@@ -201,9 +283,9 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 10 */
+/* ---------------------------------------------------------------- 11 */
 DECK.slides.push({
-  id: 'sgd', part: 'scale', vis: 'sgd', minutes: 3,
+  id: 'sgd', part: 'scale', vis: 'sgd', height: 0.215, minutes: 3,
   title: 'SGD: do not read all the data before every step',
   kicker: 'A small random batch gives a noisy but unbiased gradient at a fraction of the cost.',
   formula: R`\theta_{t+1}=\theta_t-\eta_t\,\frac{1}{|B_t|}\sum_{i\in B_t}\nabla\ell_i(\theta_t)`,
@@ -264,13 +346,16 @@ DECK.slides.push({
     { type: 'mc', ai: true, q: R`Perceptron with \(w=(0,0)\), \(b=0\), \(\eta=1\). The next example is \(x=(2,1)\) with label \(y=-1\). What are \(w\) and \(b\) after processing it?`,
       options: [R`\(w=(2,1),\ b=1\)`, R`\(w=(0,0),\ b=0\)`, R`\(w=(-2,-1),\ b=0\)`, R`\(w=(-2,-1),\ b=-1\)`], answer: 3,
       why: [R`\(y(w^\top x+b)=0\le0\) counts as a mistake, so \(w\leftarrow w+\eta yx=(-2,-1)\) and \(b\leftarrow b+\eta y=-1\). A correctly classified example would leave the weights unchanged.`,
-            R`\(y(w^\top x+b)=0\le0\) 算分错，所以 \(w\leftarrow w+\eta yx=(-2,-1)\)，\(b\leftarrow b+\eta y=-1\)。如果分对了，权重保持不变。`] }
+            R`\(y(w^\top x+b)=0\le0\) 算分错，所以 \(w\leftarrow w+\eta yx=(-2,-1)\)，\(b\leftarrow b+\eta y=-1\)。如果分对了，权重保持不变。`] },
+    { type: 'tf', ai: true, q: R`True or false: a perceptron can learn XOR if it is trained for enough epochs.`, answer: false,
+      why: [R`False. XOR is not linearly separable: no straight line puts \((0,0)\) and \((1,1)\) on one side and \((0,1)\) and \((1,0)\) on the other, so the updates never stop. One hidden layer with a nonlinear activation, or the extra feature \(x_1x_2\), solves it.`,
+            R`错。XOR 线性不可分：没有一条直线能把 \((0,0)\)、\((1,1)\) 和 \((0,1)\)、\((1,0)\) 分在两侧，所以更新永远停不下来。加一个带非线性激活的隐藏层，或者加一个特征 \(x_1x_2\)，就能解决。`] }
   ]
 });
 
-/* ---------------------------------------------------------------- 11 */
+/* ---------------------------------------------------------------- 12 */
 DECK.slides.push({
-  id: 'momentum', part: 'scale', vis: 'momentum', minutes: 2,
+  id: 'momentum', part: 'scale', vis: 'momentum', height: 0.195, minutes: 2,
   title: 'Momentum: give the walker inertia',
   kicker: 'Averaging past gradients cancels the zig-zag across the valley and builds speed along it.',
   formula: R`v_{t+1}=\beta\,v_t+\nabla f(\theta_t),\qquad\theta_{t+1}=\theta_t-\eta\,v_{t+1}`,
@@ -325,9 +410,9 @@ DECK.slides.push({
   ]
 });
 
-/* ---------------------------------------------------------------- 12 */
+/* ---------------------------------------------------------------- 13 */
 DECK.slides.push({
-  id: 'adam', part: 'scale', vis: 'adam', minutes: 2, optional: true,
+  id: 'adam', part: 'scale', vis: 'adam', height: 0.18, minutes: 2, optional: true,
   title: 'Adam: every coordinate gets its own step size',
   kicker: 'Momentum chooses the direction. A running average of squared gradients sets the scale of each coordinate.',
   formula: R`\theta_t=\theta_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`,

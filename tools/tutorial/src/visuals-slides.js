@@ -322,7 +322,69 @@ VIS.classics = (host, ctx) => {
   ctx.onResize(() => { m.land.fit(); loop.draw(); inset(cur()); });
 };
 
-/* ================================================================ 9 svm */
+/* ================================================================ 9 lasso */
+VIS.lasso = (host, ctx) => {
+  const c = [2.3, 0.95], A = 1, B = 0.35, C = 0.9;             /* least-squares solution and Hessian of the smooth loss */
+  const f = (x, y) => { const u = x - c[0], v = y - c[1]; return 0.5 * (A * u * u + 2 * B * u * v + C * v * v); };
+  const grad = (x, y) => { const u = x - c[0], v = y - c[1]; return [A * u + B * v, B * u + C * v]; };
+  const soft = (z, t) => Math.sign(z) * Math.max(Math.abs(z) - t, 0);
+  const view = [-1.75, 3.6, -1.65, 2.07], start = [-1.25, 1.75], ETA = 0.16;
+  let kind = 'lasso', mode = 'penalty', lam = 1.3, plain = false;
+  const pen = (x, y) => kind === 'lasso' ? lam * (Math.abs(x) + Math.abs(y)) : lam * (x * x + y * y);
+  const F = (x, y) => f(x, y) + pen(x, y);
+  const prox = p => { const g = grad(p[0], p[1]), z = [p[0] - ETA * g[0], p[1] - ETA * g[1]]; return kind === 'lasso' ? z.map(v => soft(v, ETA * lam)) : z.map(v => v / (1 + 2 * ETA * lam)); };
+  const solve = () => { let p = start; for (let i = 0; i < 3000; i++) p = prox(p); return p; };
+  let sol = solve();
+  const spec = () => { const g = mode === 'penalty' ? F : f, lo = mode === 'penalty' ? F(sol[0], sol[1]) : 0; return Object.assign({ f: g, view }, autoLevels(g, view, { n: 15, power: 1.9, lo })); };
+  const m = makeMap(host, spec(), { aria: 'Contour map of a loss with a penalty on two weights. The contour lines bend sharply along both axes.' });
+  m.place(view[1] - 0.1, -0.16, 'θ₁', 'place--axis place--right'); m.place(0.1, view[3] - 0.14, 'θ₂', 'place--axis place--left');
+  const read = h('p', { class: 'read', 'aria-live': 'polite' });
+  const under = l => {
+    const g = l.ctx, line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(l.X(x1), l.Y(y1)); g.lineTo(l.X(x2), l.Y(y2)); g.stroke(); };
+    g.strokeStyle = 'rgba(22,36,43,.75)'; g.lineWidth = 1.1; line(view[0], 0, view[1], 0); line(0, view[2], 0, view[3]);
+    if (mode === 'constraint') {
+      const s = kind === 'lasso' ? Math.abs(sol[0]) + Math.abs(sol[1]) : Math.hypot(sol[0], sol[1]);
+      g.beginPath();
+      if (kind === 'lasso') { [[s, 0], [0, s], [-s, 0], [0, -s]].forEach((q, i) => i ? g.lineTo(l.X(q[0]), l.Y(q[1])) : g.moveTo(l.X(q[0]), l.Y(q[1]))); g.closePath(); }
+      else g.ellipse(l.X(0), l.Y(0), l.X(s) - l.X(0), l.Y(0) - l.Y(s), 0, 0, 7);
+      g.fillStyle = 'rgba(248,249,245,.62)'; g.fill(); g.strokeStyle = PAL.ink; g.lineWidth = 2; g.stroke();
+      /* the contour of the loss that just touches the region */
+      const v0 = f(sol[0], sol[1]); g.beginPath();
+      for (let i = 0; i <= 160; i++) { const t = i / 160 * 2 * Math.PI, dx = Math.cos(t), dy = Math.sin(t), r = Math.sqrt(2 * v0 / (A * dx * dx + 2 * B * dx * dy + C * dy * dy)), x = l.X(c[0] + r * dx), y = l.Y(c[1] + r * dy); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = PAL.trail; g.lineWidth = 2.2; g.stroke();
+    }
+    l.spot(c[0], c[1], 'no penalty');
+  };
+  const loop = walkerLoop(m.land, { ms: 45, under, over: l => { if (mode === 'constraint') { const g = l.ctx; g.beginPath(); g.arc(l.X(sol[0]), l.Y(sol[1]), 6, 0, 7); g.fillStyle = PAL.trail; g.fill(); g.strokeStyle = PAL.sheet; g.lineWidth = 1.8; g.stroke(); } } });
+  const say = steps => {
+    const z = sol.map(v => Math.abs(v) < 5e-7), name = kind === 'lasso' ? 'Lasso' : 'Ridge', where = `θ = (${fmt(sol[0])}, ${fmt(sol[1])})`;
+    if (lam === 0) { read.textContent = `No penalty: the minimum is the least-squares solution, ${where}.`; return; }
+    const what = kind === 'ridge' ? 'Both weights are smaller, and neither is zero.' : z[0] && z[1] ? 'The penalty is so strong that both weights are zero.' : z[1] || z[0] ? `The ${z[1] ? 'second' : 'first'} weight is exactly zero.` : 'Both weights are smaller. Raise λ until one of them reaches its crease.';
+    read.textContent = mode === 'constraint' ? `${name} as a constraint: the red contour is the lowest one that touches the region, at ${where}. ${kind === 'lasso' && (z[0] !== z[1]) ? 'It touches at a corner.' : what}`
+      : `${name}, λ = ${lam.toFixed(1)}: the minimum is ${where}${steps ? `, reached in ${stepsWord(steps)}` : ''}. ${what}` + (plain && kind === 'lasso' ? ' The dark path takes plain subgradient steps and keeps hopping over the crease.' : '');
+  };
+  const run = animate => {
+    loop.clear(); sol = solve(); m.land.set(spec()); loop.draw();
+    if (mode === 'constraint') { say(0); return; }
+    const w = { pts: [start.slice()], color: PAL.trail, max: 90, step: () => prox(w.pts[w.pts.length - 1]), stop: p => Math.hypot(p[0] - sol[0], p[1] - sol[1]) < 4e-3 };
+    const ws = [w];
+    if (plain && kind === 'lasso') {
+      const u = { pts: [start.slice()], color: PAL.ink, max: 45, style: { width: 1.8 }, step: () => { const p = u.pts[u.pts.length - 1], g = grad(p[0], p[1]); return [p[0] - ETA * (g[0] + lam * (Math.sign(p[0]) || 1)), p[1] - ETA * (g[1] + lam * (Math.sign(p[1]) || 1))]; } };
+      ws.unshift(u);
+    }
+    w.onDone = () => say(w.pts.length - 1);
+    if (animate) { read.textContent = 'Walking…'; loop.add(...ws); } else { loop.add(...ws); loop.finish(); }
+  };
+  const lamS = slider({ label: 'λ', aria: 'Penalty strength', min: 0, max: 3, step: 0.1, value: lam, format: v => v.toFixed(1), oninput: v => { lam = v; run(false); } });
+  host.append(h('div', { class: 'ctl' },
+    segmented('lassokind', [['lasso', 'Lasso'], ['ridge', 'Ridge']], kind, k => { kind = k; run(true); }), lamS,
+    segmented('lassoview', [['penalty', 'Penalty'], ['constraint', 'Constraint']], mode, k => { mode = k; run(false); }),
+    check('Compare plain subgradient steps', plain, v => { plain = v; run(true); })), read);
+  run(true);
+  ctx.onResize(() => { m.land.fit(); loop.draw(); });
+};
+
+/* ================================================================ 10 svm */
 VIS.svm = host => {
   const pts = [[3.5, 2.5, 1, .125], [2.5, 3.5, 1, .125], [4.6, 3.4, 1, 0], [3.8, 5.0, 1, 0], [5.3, 4.7, 1, 0], [5.6, 2.9, 1, 0],
                [1, 1, -1, .25], [0.1, 1.1, -1, 0], [1.7, -0.5, -1, 0], [-0.5, 2.1, -1, 0], [0.5, -0.3, -1, 0], [-0.6, 0.3, -1, 0]];
@@ -331,8 +393,8 @@ VIS.svm = host => {
   svg.append(sv('defs', {}, sv('clipPath', { id: 'svmclip' }, sv('rect', { x: 14, y: 14, width: 692, height: 512 })),
     sv('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, sv('path', { d: 'M0 0L10 5L0 10z', fill: PAL.ink }))));
   const g = sv('g', { 'clip-path': 'url(#svmclip)' }); svg.append(g);
-  const lineAt = c => [X(-2), Y(c + 2), X(8), Y(c - 8)];                    /* x + y = c */
-  const band = `M${X(-2)} ${Y(4)}L${X(8)} ${Y(-6)}L${X(8)} ${Y(-2)}L${X(-2)} ${Y(8)}Z`;
+  const lineAt = c => [X(-5), Y(c + 5), X(13), Y(c - 13)];                  /* x + y = c, drawn past the frame on both sides */
+  const band = `M${X(-5)} ${Y(7)}L${X(13)} ${Y(-11)}L${X(13)} ${Y(-7)}L${X(-5)} ${Y(11)}Z`;
   g.append(sv('path', { d: band, class: 'svm-band' }));
   for (const [c, cls] of [[4, 'svm-edge'], [6, 'svm-edge'], [2, 'svm-edge']]) { const l = lineAt(c); g.append(sv('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], class: cls })); }
   { const l = lineAt(4); g.append(sv('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], class: 'svm-line' })); }
@@ -357,7 +419,7 @@ VIS.svm = host => {
     h('div', { class: 'ctl' }, legend([[PAL.basin, 'class +1'], [PAL.ink, 'class −1', 'square'], [PAL.trail, 'support vector', 'ring']])), read);
 };
 
-/* ================================================================ 10 sgd */
+/* ================================================================ 11 sgd */
 VIS.sgd = (host, ctx) => {
   const D = regression(200, 11), m = makeMap(host, regSpec(D));
   const inset = regInset(m.box, D), start = [-1.7, -0.5], ETA = 0.12, PASSES = 5, SIZES = [1, 4, 16, 64, 200];
@@ -390,7 +452,7 @@ VIS.sgd = (host, ctx) => {
   ctx.onResize(() => { m.land.fit(); loop.draw(); inset(cur(), lastBatch); });
 };
 
-/* ================================================================ 11 momentum */
+/* ================================================================ 12 momentum */
 VIS.momentum = (host, ctx) => {
   const q = quad(1, 30), m = makeMap(host, quadSpec(q)), start = [-3.5, 1.2], ETA = 0.05;
   let beta = 0.7;
@@ -416,7 +478,7 @@ VIS.momentum = (host, ctx) => {
   ctx.onResize(() => { m.land.fit(); loop.draw(); });
 };
 
-/* ================================================================ 12 adam */
+/* ================================================================ 13 adam */
 VIS.adam = (host, ctx) => {
   const Bc = 6, U0 = [-3.3, 1.1], KAPPAS = [50, 150, 400, 1000, 2500], MAXS = 200;
   const KIND = [['gd', 'gradient descent', PAL.ink, { eta: 0.3 }], ['momentum', 'momentum', PAL.blue, { eta: 0.3, beta: 0.9 }], ['adam', 'Adam', PAL.trail, { eta: 0.15 }]];
@@ -446,7 +508,7 @@ VIS.adam = (host, ctx) => {
   ctx.onResize(() => { m.land.fit(); loop.draw(); });
 };
 
-/* ================================================================ 13 non-convex */
+/* ================================================================ 14 non-convex */
 VIS.nonconvex = (host, ctx) => {
   const spec = { f: fRange, view: LAB_VIEW, lo: -1.9, hi: 2.8, gamma: 0.85, levels: RANGE_LEVELS, indexEvery: 5 };
   const m = makeMap(host, spec, { aria: 'A loss landscape with four valleys of different depth.' });
@@ -476,7 +538,7 @@ VIS.nonconvex = (host, ctx) => {
   ctx.onResize(() => { m.land.fit(); loop.draw(); });
 };
 
-/* ================================================================ 14 annealing */
+/* ================================================================ 15 annealing */
 VIS.anneal = (host, ctx) => {
   const WL = [[0.55, 1.4, 0.45], [0.75, 3.3, 0.5], [1.45, 6.5, 0.6], [0.6, 8.7, 0.45]];
   const E = x => { let v = 1.7 + 0.025 * (x - 5) * (x - 5); for (const [A, c, s] of WL) v -= A * Math.exp(-(x - c) * (x - c) / (2 * s * s)); return v; };
@@ -538,7 +600,7 @@ VIS.anneal = (host, ctx) => {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 };
 
-/* ================================================================ 15 backprop */
+/* ================================================================ 16 backprop */
 VIS.backprop = host => {
   const INIT = { w1: 0.5, b1: 0, w2: 1, b2: -1 }, x = 2, y = 1, ETA = 0.2;
   let P = Object.assign({}, INIT), stage = 0, losses = [];
@@ -583,7 +645,7 @@ VIS.backprop = host => {
   draw();
 };
 
-/* ================================================================ 16 schedule */
+/* ================================================================ 17 schedule */
 VIS.schedule = host => {
   const PEAK = 3e-4, N = 10000, WARM = 600;
   const S = {
@@ -606,7 +668,7 @@ VIS.schedule = host => {
     kids.push(sv('text', { x: (L + Rr) / 2, y: B + 54, class: 'pl-label', 'text-anchor': 'middle' }, 'training step'), sv('text', { x: L, y: T - 10, class: 'pl-label' }, 'learning rate'));
     for (const k in S) if (k !== key) kids.push(sv('path', { d: pathOf(S[k][1]), class: 'pl-ghost' }));
     kids.push(sv('path', { d: pathOf(S[key][1]), class: 'pl-main' }));
-    if (key === 'warm') kids.push(sv('text', { x: X(WARM) + 10, y: Y(PEAK) - 10, class: 'pl-note' }, 'peak after the warm-up'), sv('text', { x: X(N) - 4, y: Y(PEAK * 0.1) + 19, class: 'pl-note', 'text-anchor': 'end' }, 'ends at 10% of the peak'));
+    if (key === 'warm') kids.push(sv('text', { x: X(WARM) + 10, y: Y(PEAK) - 10, class: 'pl-note' }, 'peak after the warm-up'), sv('text', { x: X(N) - 4, y: Y(PEAK * 0.29), class: 'pl-note', 'text-anchor': 'end' }, 'ends at 10% of the peak'));
     if (hover != null) { const v = S[key][1](hover); kids.push(sv('line', { x1: X(hover), x2: X(hover), y1: T, y2: B, class: 'pl-drop' }), sv('circle', { cx: X(hover), cy: Y(v), r: 6, class: 'pl-newton' })); }
     layer.replaceChildren(...kids);
     const t = hover == null ? null : Math.round(hover / 50) * 50;
@@ -619,7 +681,7 @@ VIS.schedule = host => {
   draw();
 };
 
-/* ================================================================ 17 gpt */
+/* ================================================================ 18 gpt */
 VIS.gpt = host => {
   const TEXT = 'the model predicts the next token. the loss measures the surprise. the gradient points uphill. the optimizer steps downhill. repeat. ';
   const chars = Array.from(new Set(TEXT)).sort(), V = chars.length, ix = {}; chars.forEach((c, i) => ix[c] = i);
@@ -689,7 +751,7 @@ VIS.gpt = host => {
   reset(); drawChart();
 };
 
-/* ================================================================ 18 timeline */
+/* ================================================================ 19 timeline */
 VIS.timeline = (host, ctx) => {
   const items = [
     ['1669', "Newton's method", 'newton'], ['1847', 'Gradient descent', 'gd'], ['1951', 'KKT conditions', 'kkt'], ['1951', 'Stochastic gradient', 'sgd'],

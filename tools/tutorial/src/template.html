@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Downhill, from Newton to GPT</title>
-<meta name="claude:search" content="An interactive slide deck that teaches optimization for machine learning, from Newton's method and gradient descent through SGD, momentum and Adam to backpropagation and the training of GPT. Each of the 18 slides has a live figure drawn as a contour map, and opens a review page in English with Chinese notes and practice questions. A tutorial, lecture or study deck on convex and non-convex optimization.">
+<meta name="claude:search" content="An interactive slide deck that teaches optimization for machine learning, from Newton's method and gradient descent through SGD, momentum and Adam to backpropagation and the training of GPT. Each of the 19 slides has a live figure and opens a review page in English with Chinese notes and practice questions. Side trails with live figures cover the rest of an AI qualifying exam: search, A*, alpha-beta, agents, naive Bayes, k-NN, decision trees, ensembles, metrics, overfitting, CNNs, clustering and PCA. A tutorial, lecture or study deck on convex and non-convex optimization.">
 <meta name="description" content="An interactive tutorial on optimization for machine learning, from Newton's method to the training of GPT. Each slide opens a bilingual review page with practice questions.">
 <!-- Built by tools/tutorial/build.py from tools/tutorial/src. Edit the sources, not this file. -->
 <style>/*{{KATEX_CSS}}*/</style>
@@ -16,10 +16,12 @@
   <header id="bar">
     <button id="bar-home" type="button" title="Back to the first slide">Downhill, from Newton to GPT</button>
     <span id="bar-part"></span>
+    <button id="to-talk" type="button" class="btn btn--bar" hidden>Back to the talk</button>
     <span class="bar-gap"></span>
     <span id="bar-count" aria-live="polite"></span>
-    <button id="open-index" type="button" class="btn btn--bar">All slides</button>
-    <button id="fullscreen" type="button" class="btn btn--bar">Full screen</button>
+    <button id="open-index" type="button" class="btn btn--bar" title="Slides, side trails and exam topics (G)">Contents</button>
+    <button id="open-presenter" type="button" class="btn btn--bar" title="Talk track, clock and next slide in a second window (P)">Presenter view</button>
+    <button id="fullscreen" type="button" class="btn btn--bar" title="Full screen (F)">Full screen</button>
   </header>
   <main id="stage"></main>
   <nav id="trail" aria-label="Slides">
@@ -47,18 +49,40 @@
 
 <div id="index" hidden role="dialog" aria-modal="true" aria-labelledby="index-title">
   <header class="notes-head notes-head--index">
-    <h2 id="index-title">All slides</h2>
-    <button id="index-close" type="button" class="btn btn--go">Close</button>
+    <h2 id="index-title">Contents</h2>
+    <div class="notes-tools">
+      <button id="open-drill" type="button" class="btn">Practice exam questions</button>
+      <button id="index-close" type="button" class="btn btn--go">Close</button>
+    </div>
   </header>
-  <p id="index-time"></p>
-  <ol id="index-grid"></ol>
+  <section class="index-part">
+    <h3>The talk</h3>
+    <p id="index-time"></p>
+    <p><label class="ctl-check"><input type="checkbox" id="short-toggle"><span>Short version: Next and Back pass over the optional slides</span></label></p>
+    <ol id="index-grid" class="ix-grid"></ol>
+  </section>
+  <section class="index-part">
+    <h3>Side trails for the AI exam</h3>
+    <p>These pages are not part of the talk. They cover what the AI exam asks and the talk leaves out, each with a live figure, a review page and practice questions.</p>
+    <ol id="index-side" class="ix-grid"></ol>
+  </section>
   <section class="index-map">
-    <h3>How the talk maps onto the AI exam</h3>
+    <h3>Where each exam topic is</h3>
     <p id="index-map-lead"></p>
     <div class="tw"><table id="index-map" class="ledger ledger--notes"></table></div>
   </section>
-  <p class="keys">Keyboard: the left and right arrows move between slides. R opens and closes the review page. G opens this list. C switches the Chinese notes on and off. F toggles full screen. Esc closes a page.</p>
+  <p class="keys">Keyboard: the left and right arrows move between slides, and so does a presentation remote. R opens and closes the review page, G opens this page, Q starts mixed practice, P opens the presenter view, C switches the Chinese notes on and off, F toggles full screen and Esc closes a page.</p>
 </div>
+
+<div id="drill" hidden role="dialog" aria-modal="true" aria-labelledby="drill-title">
+  <header class="notes-head notes-head--index">
+    <h2 id="drill-title">Practice exam questions</h2>
+    <button id="drill-close" type="button" class="btn btn--go">Close</button>
+  </header>
+  <div id="drill-body"></div>
+</div>
+
+<p id="toast" role="status" hidden></p>
 
 <noscript><p style="padding:2rem;font:18px sans-serif">This tutorial is interactive and needs JavaScript.</p></noscript>
 <script>/*{{KATEX_JS}}*/</script>

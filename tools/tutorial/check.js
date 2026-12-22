@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-/* Validate the tutorial's content: every formula must render in KaTeX strict mode, no TeX may sit outside
-   math delimiters, every review item needs its Chinese gloss, and every question needs a well-formed answer.
+/* Validate the tutorial's content, talk slides and side trails alike: every formula must render in KaTeX strict
+   mode, no TeX may sit outside math delimiters, every review item needs its Chinese gloss, every question needs
+   a well-formed answer, every figure and every link must exist, and the syllabus map must reach every topic.
 
        node tools/tutorial/check.js
 */
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..', '..');
 const katex = require(path.join(root, 'Artificial-Intelligence/notes/assets/katex/katex.min.js'));
-const src = ['content-1.js', 'content-2.js', 'content-3.js'].map(f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8')).join('\n');
-const DECK = new Function(src + '\nreturn DECK;')();
+const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
+const files = fs.readdirSync(path.join(__dirname, 'src')).sort();
+const DECK = new Function(files.filter(f => /^content-.*\.js$/.test(f)).map(read).join('\n') + '\nreturn DECK;')();
+const FIGURES = new Set(files.filter(f => /^visuals-.*\.js$/.test(f)).map(read).join('\n').match(/VIS\.\w+(?= = )/g).map(x => x.slice(4)));
 
 let math = 0, questions = 0, problems = 0;
 const fail = (where, msg) => { problems++; console.log(`${where}: ${msg}`); };
@@ -26,16 +29,19 @@ const scan = (str, where) => {
 };
 const pair = (p, where) => { if (!p[0] || !p[1]) fail(where, 'missing English or Chinese text'); p.forEach(t => scan(t, where)); };
 
-DECK.slides.forEach((s, i) => {
-  const w = `slide ${i + 1} (${s.id})`;
-  for (const k of ['id', 'part', 'vis', 'minutes', 'title', 'kicker', 'say', 'ai']) if (!s[k]) fail(w, `missing ${k}`);
+const SIDE = DECK.side || [], ALL = DECK.slides.concat(SIDE), ids = DECK.slides.map(s => s.id), all = ALL.map(s => s.id);
+ALL.forEach((s, i) => {
+  const side = i >= DECK.slides.length, w = side ? `side trail ${i + 1 - DECK.slides.length} (${s.id})` : `slide ${i + 1} (${s.id})`;
+  for (const k of ['id', 'vis', 'title', 'kicker', 'ai', 'idea', 'traps', 'quiz'].concat(side ? ['short', 'example'] : ['part', 'minutes', 'say', 'height'])) if (!s[k]) fail(w, `missing ${k}`);
+  if (!FIGURES.has(s.vis)) fail(w, `no figure called ${s.vis}`);
+  for (const id of s.more || []) if (!all.includes(id) || id === s.id) fail(w, `"more" points to ${id}`);
   if (s.ai) {
     if (!['core', 'part', 'background'].includes(s.ai.level)) fail(w, 'ai.level must be core, part or background');
     scan(s.ai.where, `${w} ai.where`); if (!s.ai.where) fail(w, 'ai.where is empty');
     if (!(s.ai.asks && s.ai.asks.length)) fail(w, 'ai.asks is empty'); else s.ai.asks.forEach(p => pair(p, `${w} ai.asks`));
     if (s.ai.seen) pair(s.ai.seen, `${w} ai.seen`);
   }
-  if (!DECK.parts[s.part]) fail(w, `unknown part ${s.part}`);
+  if (!side && !DECK.parts[s.part]) fail(w, `unknown part ${s.part}`);
   ['title', 'kicker', 'say'].forEach(k => scan(s[k], `${w} ${k}`));
   if (s.formula) render(s.formula, true, `${w} formula`);
   s.idea.forEach(p => pair(p, `${w} idea`));
@@ -53,18 +59,21 @@ DECK.slides.forEach((s, i) => {
     else if (!['mc', 'num', 'tf'].includes(q.type)) fail(wq, `unknown type ${q.type}`);
   });
 });
-const ids = DECK.slides.map(s => s.id);
+const reached = new Set();
 for (const r of DECK.aiMap || []) {
   if (!['yes', 'part', 'no'].includes(r.cover)) fail('aiMap ' + r.n, 'cover must be yes, part or no');
   for (const id of r.slides) if (!ids.includes(id)) fail('aiMap ' + r.n, `unknown slide ${id}`);
+  for (const id of r.side || []) { reached.add(id); if (!SIDE.some(s => s.id === id)) fail('aiMap ' + r.n, `unknown side trail ${id}`); }
+  if (r.cover !== 'yes' && !(r.side || []).length && !r.note) fail('aiMap ' + r.n, 'not fully covered, and neither a side trail nor a note says where to study it');
   if ((r.cover === 'no') !== (r.slides.length === 0)) fail('aiMap ' + r.n, 'a topic is "no" exactly when it lists no slides');
 }
+for (const s of SIDE) if (!reached.has(s.id)) fail('aiMap', `no row leads to the side trail ${s.id}`);
 if (!DECK.aiMap) fail('deck', 'missing aiMap');
-if (new Set(ids).size !== ids.length) fail('deck', 'duplicate slide ids');
+if (new Set(all).size !== all.length) fail('deck', 'duplicate slide ids');
 // the GitHub Pages copy (docs/index.html) must be the same build as the tutorial file
 const built = path.join(root, 'Artificial-Intelligence/AI_Optimization_Tutorial.html'), pages = path.join(root, 'docs/index.html');
 if (fs.existsSync(built) && fs.existsSync(pages) && !fs.readFileSync(built).equals(fs.readFileSync(pages)))
   fail('docs/index.html', 'differs from the built tutorial: run python3 tools/tutorial/build.py');
 const total = DECK.slides.reduce((a, s) => a + s.minutes, 0), core = DECK.slides.reduce((a, s) => a + (s.optional ? 0 : s.minutes), 0);
-console.log(`${DECK.slides.length} slides, ${math} formulas, ${questions} questions, ${total} minutes (${core} without the optional slides): ${problems ? problems + ' problem(s)' : 'all good'}`);
+console.log(`${DECK.slides.length} slides, ${SIDE.length} side trails, ${math} formulas, ${questions} questions, ${total} minutes (${core} without the optional slides): ${problems ? problems + ' problem(s)' : 'all good'}`);
 process.exit(problems ? 1 : 0);
