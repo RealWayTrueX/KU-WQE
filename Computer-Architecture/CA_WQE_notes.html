@@ -900,6 +900,35 @@ Global L2 miss rate on data references: \(m_{2,\text{global},D} = 0.06 \times 0.
 </ol>
 </details>
 </div>
+<h4><span class="en">Agree or Disagree? Memory Statements with Model Answers</span><span class="zh">“同意还是不同意”：存储层次判断题与参考答案</span></h4>
+<div class="tw">
+<table>
+<thead>
+<tr>
+<th><span class="en">Statement</span><span class="zh">说法</span></th>
+<th><span class="en">Verdict</span><span class="zh">判断</span></th>
+<th><span class="en">Reason, in the length an exam answer needs</span><span class="zh">理由（考场作答的长度）</span></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><div class="bi"><span class="en">A memory hierarchy is there to give the computer more storage.</span><span class="zh">存储层次的目的是增加存储容量。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Its purpose is speed at low cost. Because of locality, small fast caches serve most accesses, while the large cheap levels only supply capacity. The average access time comes close to that of the top level, and the cost per byte close to that of the bottom level.</span><span class="zh">目的是以低成本获得高速度。由于局部性，绝大多数访问由小而快的缓存满足，大而便宜的底层只负责提供容量；平均访问时间接近最高层，每字节成本接近最底层。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">The L2 cache is slower and smaller than the L1 cache.</span><span class="zh">L2 缓存比 L1 更慢、也更小。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">It is slower but larger. L2 catches what does not fit into L1, so an L1 miss costs a few cycles instead of a trip to main memory.</span><span class="zh">更慢，但更大。L2 收留 L1 装不下的块，因此 L1 缺失只需多花几个周期，不必去访问主存。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">On a multicore chip, write-back is preferable to write-through.</span><span class="zh">多核芯片上，写回优于写直达。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Agree</strong></span><span class="zh"><strong>同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Write-back sends a block to the shared bus only when it is evicted or when another core needs it, so the cores compete less for bandwidth. The price is a dirty bit and a coherence protocol such as MESI; write-back alone does not keep the caches coherent.</span><span class="zh">写回只在块被替换、或其他核需要该块时才占用共享总线，各核争抢带宽较少。代价是需要脏位和 MESI 之类的一致性协议；仅靠写回本身并不能保证一致性。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Adding another cache level always improves performance.</span><span class="zh">多加一级缓存总能提高性能。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Every level adds a lookup, area and power. It pays off only if the penalty it saves, weighted by how often it hits, is larger than the lookup time it adds to every access that gets that far.</span><span class="zh">每一级都会增加查找时间、面积和功耗。只有当它按命中率折算后省下的缺失代价，大于它给到达该级的每次访问增加的查找时间，才划算。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">The cache with the lowest miss rate gives the best performance.</span><span class="zh">缺失率最低的缓存性能最好。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Compare AMAT, not miss rates. With a miss penalty of \(25\) cycles, a small cache with hit time \(1\) and miss rate \(8\%\) has \(\text{AMAT} = 1 + 0.08 \cdot 25 = 3.0\). A medium one with \(1.5\) and \(5\%\) has \(\mathbf{2.75}\), and a large one with \(2.5\) and \(4\%\) has \(3.5\). The medium cache wins although its miss rate is not the lowest.</span><span class="zh">要比较 AMAT，而不是缺失率。设缺失代价为 \(25\) 拍：小缓存命中 \(1\) 拍、缺失率 \(8\%\)，AMAT \(= 3.0\)；中等缓存 \(1.5\) 拍、\(5\%\)，AMAT \(= \mathbf{2.75}\)；大缓存 \(2.5\) 拍、\(4\%\)，AMAT \(= 3.5\)。中等缓存胜出，尽管它的缺失率不是最低。</span></div></td></tr>
+</tbody>
+</table>
+</div>
 <div class="trap-box">
 <div class="box-head"><span class="en">Exam Traps &amp; Quick Checks</span><span class="zh">考场高频陷阱与自查</span></div>
 <ul>
@@ -1367,6 +1396,32 @@ Global L2 miss rate on data references: \(m_{2,\text{global},D} = 0.06 \times 0.
 \[S_{\max} = \frac{1}{1 - f} = \mathbf{7.00\times}, \qquad S(16) = \frac{1}{\frac{1}{7} + \frac{6/7}{16}} = \frac{56}{11} \approx \mathbf{5.091\times}\]</span>
 </div>
 </details>
+</div>
+<h4><span class="en">Agree or Disagree? Architecture Statements with Model Answers</span><span class="zh">“同意还是不同意”：体系结构判断题与参考答案</span></h4>
+<div class="tw">
+<table>
+<thead>
+<tr>
+<th><span class="en">Statement</span><span class="zh">说法</span></th>
+<th><span class="en">Verdict</span><span class="zh">判断</span></th>
+<th><span class="en">Reason, in the length an exam answer needs</span><span class="zh">理由（考场作答的长度）</span></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><div class="bi"><span class="en">Pipelining makes each instruction finish sooner.</span><span class="zh">流水线让每条指令更早完成。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">It raises throughput, not the speed of a single instruction. One instruction still passes through every stage, and the pipeline registers and stalls make its latency slightly longer.</span><span class="zh">它提高的是吞吐率，不是单条指令的速度。每条指令仍要经过所有流水级，级间寄存器和停顿还会让它的延迟略微变长。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Adding cores always makes a program run faster.</span><span class="zh">增加核数总能让程序跑得更快。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Amdahl’s law limits the speedup to \(1/(1-f)\) for a parallel fraction \(f\). Synchronization, coherence traffic and shared memory bandwidth can even make the program slower beyond some number of cores.</span><span class="zh">阿姆达尔定律把加速比限制在 \(1/(1-f)\)（\(f\) 为可并行比例）。核数超过一定程度后，同步、一致性流量和共享带宽甚至会让程序变慢。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">A CISC processor is the better choice for a low-power embedded system.</span><span class="zh">低功耗嵌入式系统更适合用 CISC 处理器。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Fixed-length RISC instructions need simpler decoders, which saves area and energy, and this is why ARM Cortex-M and RISC-V dominate the field. The instruction set alone does not decide the power, though: memory accesses, clock rate and sleep modes matter at least as much.</span><span class="zh">RISC 指令定长，译码器简单，省面积也省电，所以 ARM Cortex-M 和 RISC-V 是这个领域的主流。不过功耗并不只由指令集决定，访存次数、时钟频率和休眠模式至少同样重要。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">A processor that wins one benchmark will win on every program.</span><span class="zh">在某个基准测试中胜出的处理器，运行任何程序都更快。</span></div></td>
+<td><div class="bi"><span class="en"><strong>Disagree</strong></span><span class="zh"><strong>不同意</strong></span></div></td>
+<td><div class="bi"><span class="en">Performance depends on the instruction mix, the locality and the parallelism of the program. A chip with a fast floating-point unit gains nothing on integer code, so only a benchmark that resembles the real workload is a fair guide.</span><span class="zh">性能取决于程序的指令比例、局部性和并行度。浮点单元再快，对整数代码也没有帮助；只有与真实负载相似的基准测试才有参考价值。</span></div></td></tr>
+</tbody>
+</table>
 </div>
 <div class="trap-box">
 <div class="box-head"><span class="en">Exam Traps &amp; Quick Checks</span><span class="zh">考场高频陷阱与自查</span></div>
@@ -2000,6 +2055,16 @@ Undecoded middle bits: <code>A[13:8]</code> \(= 6\) don't-care bits \(\implies 2
 <span class="en"><strong>Deadlock (Coffman's 4 Necessary Conditions) &amp; Single-Lock Queue Trap:</strong> Deadlock requires all 4 simultaneously: <em>Mutual Exclusion</em>, <em>Hold and Wait</em>, <em>No Preemption</em>, and <em>Circular Wait</em> (broken cleanly by global lock ordering or PCP!). <strong>Exam Trap:</strong> a bounded queue using only a single mutex where a producer holds the mutex while busy-waiting <code>while(full);</code> deadlocks immediately because the consumer can never acquire the mutex to drain the queue—use counting semaphores (<code>P(empty)</code> <strong>before</strong> <code>P(mutex)</code>, NEVER reverse the order!).</span>
 <span class="zh"><strong>死锁四条件（Coffman）与单锁队列陷阱：</strong>死锁必须同时满足：<strong>互斥</strong>、<strong>占有并等待</strong>、<strong>不可剥夺</strong>与<strong>循环等待</strong>（按全局固定顺序加锁或采用 PCP 即可破除循环等待！）。<strong>考场陷阱：</strong>有界队列若只用一把互斥锁并在持锁状态下忙等 <code>while(full);</code>，将立即死锁（消费者拿不到锁无法取数据）——必须使用计数信号量，且严格遵循先 <code>P(empty)</code> <strong>再</strong> <code>P(mutex)</code>，顺序绝不可颠倒！</span>
 </div></li>
+<li><div class="bi">
+<span class="en"><strong>Reading a Semaphore Program:</strong> The initial value tells you the purpose. A semaphore that starts at \(0\) enforces an <em>order</em>; one that starts at \(1\) enforces <em>mutual exclusion</em>. Let <code>ready = 0</code> and <code>lock = 1</code>, and run on two cores:
+<br>• Task A: <code>wait(ready); wait(lock); A1; signal(lock); A2;</code>
+<br>• Task B: <code>B1; signal(ready); B2; wait(lock); B3; signal(lock);</code>
+<br>A1 can never start before B1 has finished, because only B signals <code>ready</code>. A1 and B2 may overlap, since B2 needs no lock. A1 and B3 may not, since both run while holding <code>lock</code>. A2 and B3 may, because A has already released it. The program cannot deadlock: neither task ever waits for one semaphore while holding another that its partner needs, so there is no circular wait.</span>
+<span class="zh"><strong>读懂信号量程序：</strong>初值说明用途：初值为 \(0\) 的信号量规定<strong>先后顺序</strong>，初值为 \(1\) 的保证<strong>互斥</strong>。设 <code>ready = 0</code>、<code>lock = 1</code>，两个任务在双核上运行：
+<br>• 任务 A：<code>wait(ready); wait(lock); A1; signal(lock); A2;</code>
+<br>• 任务 B：<code>B1; signal(ready); B2; wait(lock); B3; signal(lock);</code>
+<br>A1 不可能在 B1 完成之前开始，因为只有 B 会释放 <code>ready</code>。A1 与 B2 可以重叠，因为 B2 不需要锁；A1 与 B3 不能重叠，因为两者都在持有 <code>lock</code> 时执行；A2 与 B3 可以重叠，因为 A 此时已经放锁。程序不会死锁：没有任务在持有对方所需信号量的同时去等待另一个，不存在循环等待。</span>
+</div></li>
 </ul>
 <figure class="svg-wrap">
 <svg font-family="sans-serif" viewBox="0 0 820 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Priority Inversion vs PIP vs PCP Execution Timeline">
@@ -2077,6 +2142,30 @@ void ADC_IRQHandler(void) {
     xSemaphoreGiveFromISR(xAdcSem, &amp;xHigherPrioWoken);
     portYIELD_FROM_ISR(xHigherPrioWoken);         /* Immediate context switch if needed */
 }</code></pre>
+<ul>
+<li><div class="bi">
+<span class="en"><strong>Push Button with a Pull-Up:</strong> The pull-up resistor holds the input pin at \(1\) while the button is open. Pressing the button connects the pin to ground, so it reads \(0\). The test for “pressed” is therefore <code>if (digitalRead(pin) == 0)</code>. With a pull-down resistor and a button to the supply it is the other way round.</span>
+<span class="zh"><strong>带上拉电阻的按键：</strong>按键断开时，上拉电阻把输入引脚保持在 \(1\)；按下时引脚接地，读到 \(0\)。所以判断“按下”要写 <code>if (digitalRead(pin) == 0)</code>。若用下拉电阻、按键接电源，则正好相反。</span>
+</div></li>
+<li><div class="bi">
+<span class="en"><strong>Blinking an LED at a Given Frequency &amp; Duty Cycle:</strong> The period is \(T = 1/f\), the on-time \(D \cdot T\) and the off-time \((1-D) \cdot T\). For \(25\) Hz and \(40\%\), \(T = 40\) ms, so the LED is on for \(16\) ms and off for \(24\) ms. Write one task function and give each LED its own parameter record, as below. <strong>Toggles are not blinks:</strong> if a task merely inverts the pin once per loop, a full blink takes two passes, so a task that suspends itself after \(10\) passes has blinked \(5\) times.</span>
+<span class="zh"><strong>按给定频率和占空比闪烁 LED：</strong>周期 \(T = 1/f\)，亮的时间 \(D \cdot T\)，灭的时间 \((1-D) \cdot T\)。例如 \(25\) Hz、\(40\%\)：\(T = 40\) ms，亮 \(16\) ms、灭 \(24\) ms。写一个任务函数，每个 LED 各传一份参数即可（见下方代码）。<strong>翻转次数不等于闪烁次数：</strong>如果任务每次循环只把引脚取反一次，完整闪一下需要两次循环，所以循环 \(10\) 次后挂起的任务只闪了 \(5\) 下。</span>
+</div></li>
+</ul>
+<pre><code class="language-c">typedef struct { int pin; TickType_t on, off; } Blink_t;
+static Blink_t red   = { 6, pdMS_TO_TICKS(16), pdMS_TO_TICKS(24) };   /* 25 Hz, 40 % (1 ms tick) */
+static Blink_t green = { 5, pdMS_TO_TICKS(30), pdMS_TO_TICKS(70) };   /* 10 Hz, 30 % */
+
+void vBlink(void *pv) {
+    Blink_t *p = (Blink_t *)pv;                 /* one function, one record per LED */
+    for (;;) {
+        digitalWrite(p-&gt;pin, HIGH);  vTaskDelay(p-&gt;on);
+        digitalWrite(p-&gt;pin, LOW);   vTaskDelay(p-&gt;off);
+    }
+}
+/* in setup(): */
+xTaskCreate(vBlink, "red",   128, &amp;red,   1, NULL);
+xTaskCreate(vBlink, "green", 128, &amp;green, 1, NULL);</code></pre>
 <!-- Worked Example 4.1 -->
 <div class="example-box">
 <div class="box-head"><span class="en">Worked Example 4.1 · Feasible WCET, RM Bound vs. Exact RTA &amp; Constrained-Deadline DM</span><span class="zh">精讲例题 4.1 · 可行路径 WCET、RM 界 vs 精确 RTA 与受限截止期 DM 调度</span></div>
@@ -2173,6 +2262,45 @@ Liu–Layland bound for \(n=3\): \(U_{\text{RM}}(3) = 3(2^{1/3}-1) \approx \math
 </div></li>
 </ol>
 </details>
+</div>
+<h4><span class="en">RTOS &amp; Threading: Short Questions with Answers</span><span class="zh">RTOS 与线程：短问短答</span></h4>
+<div class="tw">
+<table>
+<thead>
+<tr>
+<th><span class="en">Question</span><span class="zh">问题</span></th>
+<th><span class="en">Short answer</span><span class="zh">简答</span></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><div class="bi"><span class="en">When does kernel code run?</span><span class="zh">内核代码什么时候运行？</span></div></td>
+<td><div class="bi"><span class="en">Only in response to system calls, interrupts and exceptions. The kernel is not a process that runs all the time.</span><span class="zh">只在系统调用、中断和异常发生时运行。内核不是一个一直在跑的进程。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">What do the scheduler and the dispatcher do?</span><span class="zh">调度器和分派器各做什么？</span></div></td>
+<td><div class="bi"><span class="en">The scheduler decides which ready task runs next. The dispatcher carries the decision out: it saves the old context, restores the new one and jumps to it. Some papers use “dispatcher” for both; then the answer is “chooses the thread that executes next”.</span><span class="zh">调度器决定下一个运行哪个就绪任务；分派器执行这个决定：保存旧上下文，恢复新上下文，再跳转过去。有些试卷用 dispatcher 统称两者，这时应选“决定下一个执行哪个线程”。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">How does a resumed task know which instruction comes next?</span><span class="zh">恢复运行的任务怎么知道下一条指令在哪里？</span></div></td>
+<td><div class="bi"><span class="en">Its program counter was saved with the other registers in the TCB or on the task’s stack, and the context switch loads it back.</span><span class="zh">它的程序计数器和其他寄存器一起保存在 TCB 或任务栈里，上下文切换时会重新装入。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Do threads need locks to protect their registers from each other?</span><span class="zh">线程需要加锁来保护各自的寄存器吗？</span></div></td>
+<td><div class="bi"><span class="en">No. Every thread has its own saved registers and its own stack. Locks protect what is shared: global data, the heap and devices.</span><span class="zh">不需要。每个线程都有自己保存的寄存器和自己的栈。锁保护的是共享的东西：全局数据、堆和设备。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Is synchronization needed only on machines with several CPUs?</span><span class="zh">只有多 CPU 的机器才需要同步吗？</span></div></td>
+<td><div class="bi"><span class="en">No. On a single core a task can be preempted between reading and writing a shared variable, and an update is lost.</span><span class="zh">不是。单核上，任务可能在读和写共享变量之间被抢占，造成更新丢失。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Can a task hold several mutexes?</span><span class="zh">一个任务可以同时持有多把互斥锁吗？</span></div></td>
+<td><div class="bi"><span class="en">Yes, and that is what makes deadlock possible. Acquiring the locks in one fixed global order rules it out.</span><span class="zh">可以，死锁也正是由此而来。所有任务按同一个固定顺序加锁即可避免。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Does round robin favour I/O-bound tasks?</span><span class="zh">时间片轮转偏向 I/O 密集型任务吗？</span></div></td>
+<td><div class="bi"><span class="en">No. An I/O-bound task blocks before its quantum is used up and then queues at the back again, so CPU-bound tasks receive more processor time.</span><span class="zh">不偏向。I/O 密集型任务用不完时间片就阻塞，回来又排到队尾，所以 CPU 密集型任务得到的处理器时间更多。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Are kernel-level threads cheaper to create and synchronize?</span><span class="zh">内核级线程的创建和同步开销更小吗？</span></div></td>
+<td><div class="bi"><span class="en">No. Every operation needs a system call. User-level threads avoid it, but in the pure user-level model one blocking call stops the whole process.</span><span class="zh">不是。每次操作都要系统调用。用户级线程省去了这一步，但在纯用户级模型里，一次阻塞调用会让整个进程停下。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">What is the difference between a preemptive and a non-preemptive kernel?</span><span class="zh">抢占式内核和非抢占式内核有什么区别？</span></div></td>
+<td><div class="bi"><span class="en">A preemptive kernel can take the CPU away as soon as a more important task becomes ready. A non-preemptive one waits until the running task blocks or yields. Real-time kernels are normally preemptive, because otherwise one long low-priority task could make an urgent one miss its deadline.</span><span class="zh">更重要的任务一就绪，抢占式内核就能立即收回 CPU；非抢占式内核要等当前任务阻塞或主动让出。实时内核通常是抢占式的，否则一个耗时长的低优先级任务就可能让紧急任务错过截止期。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Is fairness the aim of real-time scheduling?</span><span class="zh">实时调度追求公平吗？</span></div></td>
+<td><div class="bi"><span class="en">No. Meeting the deadlines comes first. A hard real-time system is also designed for bounded response times and therefore for little jitter.</span><span class="zh">不追求。首要目标是满足截止期。硬实时系统还要求响应时间有界，因此抖动也要小。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">How can two tasks on one CPU communicate?</span><span class="zh">同一个 CPU 上的两个任务怎样通信？</span></div></td>
+<td><div class="bi"><span class="en">Through shared memory protected by a mutex, or by messages such as queues, pipes and mailboxes. Neither needs special communication hardware, although the locks themselves rely on an atomic instruction or on briefly masking interrupts.</span><span class="zh">用互斥锁保护的共享内存，或者队列、管道、邮箱之类的消息传递。两者都不需要专门的通信硬件，但锁本身要依靠原子指令，或短暂关中断来实现。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Starvation or deadlock?</span><span class="zh">饥饿还是死锁？</span></div></td>
+<td><div class="bi"><span class="en">In starvation the resource keeps being granted, but always to others, so one task waits without end. In a deadlock a group of tasks wait for one another and none of them can continue.</span><span class="zh">饥饿是资源一直在分配，却总给别人，某个任务无限期等待；死锁是一组任务互相等待，谁都无法继续。</span></div></td></tr>
+<tr><td><div class="bi"><span class="en">Why do real-time systems usually avoid virtual memory?</span><span class="zh">实时系统为什么通常不用虚拟内存？</span></div></td>
+<td><div class="bi"><span class="en">A TLB miss or a page fault adds a delay that is hard to bound, which ruins the WCET analysis. Small microcontrollers have no MMU at all, only an MPU for protection.</span><span class="zh">TLB 缺失或缺页带来的延迟难以给出上界，会使 WCET 分析失效。小型微控制器根本没有 MMU，只有用于保护的 MPU。</span></div></td></tr>
+</tbody>
+</table>
 </div>
 <div class="trap-box">
 <div class="box-head"><span class="en">Exam Traps &amp; Quick Checks</span><span class="zh">考场高频陷阱与自查</span></div>

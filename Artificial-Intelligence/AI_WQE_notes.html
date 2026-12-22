@@ -958,6 +958,7 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       <ul>
         <li><div class="bi"><span class="en"><strong>Admissibility \(\neq\) Consistency:</strong> Never claim "admissible \(h\) makes Graph A* optimal without reopening." State explicitly: <em>admissible \(\implies\) Tree A* optimal; consistent \(\implies\) Graph A* optimal on first pop.</em></span><span class="zh"><strong>切忌混淆可采纳与一致：</strong>不能笼统说“可采纳就保证图 A* 最优”，必须写清：<strong>可采纳保证树 A* 最优，一致性保证不重开节点的图 A* 最优</strong>。</span></div></li>
         <li><div class="bi"><span class="en"><strong>Overestimating \(h(n)\) Breaks Optimality:</strong> Even overestimating \(h^*\) by \(1\) at a single state can make A* expand a suboptimal goal first (Weighted A* \(g+wh\) trades optimality for speed, bounding cost within \(w\cdot C^*\)).</span><span class="zh"><strong>哪怕单点高估 \(h^*\) 也可能破坏最优性：</strong>只要某节点 \(h(n) \gt h^*(n)\)，A* 就可能错失最优解（加权 A* 虽能加速，但仅保证解代价不超过 \(w\cdot C^*\)）。</span></div></li>
+        <li><div class="bi"><span class="en"><strong>Repairing a Heuristic Table:</strong> For every node, work out the true cheapest cost \(h^*(n)\) to the nearest goal, lower each value that exceeds it, and set \(h(G) = 0\). A goal node with \(h = 1\) is already an error.</span><span class="zh"><strong>改正启发值表的步骤：</strong>先算出每个节点到最近目标的真实最小代价 \(h^*(n)\)，把超过它的估计值降下来，再把目标节点设为 \(h(G)=0\)。目标节点标着 \(h=1\) 本身就是一处错误。</span></div></li>
         <li><div class="bi"><span class="en"><strong>SA Sign Trap:</strong> Always check whether the exam problem is <em>maximizing</em> value (\(\Delta E \lt 0\) is worse \(\implies e^{\Delta E/T}\)) or <em>minimizing</em> cost (\(\Delta E \gt 0\) is worse \(\implies e^{-\Delta E/T}\)); the probability of accepting a worse move must always lie in \((0, 1)\) — never \(\gt 1\)!</span><span class="zh"><strong>模拟退火正负号陷阱：</strong>先看清题目是<strong>最大化</strong>目标（劣步 \(\Delta E \lt 0 \implies e^{\Delta E/T}\)）还是<strong>最小化</strong>代价（劣步 \(\Delta E \gt 0 \implies e^{-\Delta E/T}\)），接受概率绝不可能大于 \(1\)！</span></div></li>
       </ul>
     </div>
@@ -1142,6 +1143,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
           <span class="zh"><strong>高频考点对比：</strong>Minimax / Alpha–Beta 只依赖大小顺序，因此对<strong>任意严格单调递增</strong>变换（如 \(u^3, e^u\)）均保持最优动作不变；而 <strong>Expectimax</strong> 计算线性期望，<strong>仅对正仿射变换</strong> \(f(u)=au+b\;(a\gt 0)\) 保持不变，非线性变换（如 \(u^3\)）会改变风险偏好并可能翻转决策！此外，无界效用下的 Expectimax <strong>无法剪枝</strong>，仅当叶节点效用已知严格有界 \([U_{\min}, U_{\max}]\) 时，才能用期望上下界进行有限剪枝。</span>
         </div>
       </div>
+    </div>
+
+    <div class="bi">
+      <span class="en"><strong>Which Games Need Which Algorithm?</strong> Chess, checkers, Go and tic-tac-toe contain no element of chance, so plain minimax with Alpha–Beta is enough. Backgammon and Monopoly roll dice, so their trees need chance nodes between the MAX and MIN levels (<strong>expectiminimax</strong>). Poker adds hidden cards: it is only partially observable, and averaging over the deal alone does not capture bluffing.</span>
+      <span class="zh"><strong>哪些游戏用哪种算法？</strong>国际象棋、跳棋、围棋、井字棋没有随机因素，用普通 Minimax 加 Alpha–Beta 即可。双陆棋、大富翁要掷骰子，MAX 层与 MIN 层之间必须加入机会节点，即<strong>期望极小极大（expectiminimax）</strong>。扑克还有隐藏的手牌，属于部分可观测，只对发牌取平均无法刻画虚张声势。</span>
     </div>
 
     <div class="example-box">
@@ -1480,6 +1486,22 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
 
     <h3><span class="en">5.2 Naïve Bayes Classifier, Smoothing &amp; Gaussian NB</span><span class="zh">5.2 朴素贝叶斯、平滑技术与高斯朴素贝叶斯</span></h3>
     <div class="formula-box">
+      <div class="f-title"><span class="en">Bayes' Theorem &amp; Its Four Terms</span><span class="zh">贝叶斯定理与四个术语</span></div>
+      <div class="f-math">
+        \[
+          \underbrace{P(c \mid x)}_{\text{posterior}} = \frac{\overbrace{P(x \mid c)}^{\text{likelihood}}\;\overbrace{P(c)}^{\text{prior}}}{\underbrace{P(x)}_{\text{evidence}}}, \qquad
+          P(x) = \sum_{c'} P(x \mid c')\,P(c')
+        \]
+      </div>
+      <div class="f-note">
+        <div class="bi">
+          <span class="en">The <strong>prior</strong> \(P(c)\) says how likely the class is before we look at the data. The <strong>likelihood</strong> \(P(x\mid c)\) says how probable the observed features are if the class is \(c\). The <strong>evidence</strong> \(P(x)\) is the overall probability of those features. It is the same for every class, so it can be left out when classes are only compared, and dividing by it makes the posteriors sum to \(1\). The <strong>posterior</strong> \(P(c\mid x)\) says how likely the class is once the features are known. <strong>Base-rate example:</strong> a fire breaks out on \(1\%\) of days, and the alarm sounds in \(95\%\) of fires but also on \(4\%\) of the other days. When it sounds, \(P(\text{fire}\mid\text{alarm}) = \frac{0.95 \cdot 0.01}{0.95 \cdot 0.01 + 0.04 \cdot 0.99} = \frac{0.0095}{0.0491} \approx \mathbf{0.19}\). Most alarms are false because the prior is so small.</span>
+          <span class="zh"><strong>先验</strong> \(P(c)\)：看数据之前，类别有多可能。<strong>似然</strong> \(P(x\mid c)\)：假如类别是 \(c\)，出现这些特征的概率。<strong>证据</strong> \(P(x)\)：这些特征总体上出现的概率；它对所有类别都一样，只比较类别时可以省去，除以它则保证各后验之和为 \(1\)。<strong>后验</strong> \(P(c\mid x)\)：知道特征之后，类别有多可能。<strong>基率例子：</strong>某天发生火灾的概率是 \(1\%\)；发生火灾时报警器有 \(95\%\) 的概率响，没有火灾时也有 \(4\%\) 的概率误响。报警器响了，\(P(\text{fire}\mid\text{alarm}) = \frac{0.0095}{0.0095+0.0396} \approx \mathbf{0.19}\)。先验太小，所以大多数警报都是误报。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-box">
       <div class="f-title"><span class="en">Naïve Bayes MAP Rule, Laplace / \(m\)-Estimate Smoothing &amp; Log-Space Trick</span><span class="zh">朴素贝叶斯 MAP 决策、拉普拉斯/\(m\)-估计平滑与对数防下溢</span></div>
       <div class="f-math">
         \[
@@ -1501,6 +1523,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
     <div class="bi">
       <span class="en"><strong>Gaussian Naïve Bayes (GNB) for Continuous Features:</strong> Models \(X_j \mid Y=c \sim \mathcal{N}(\mu_{jc}, \sigma_{jc}^2)\) using class-specific sample mean and variance. Examining the log-likelihood ratio \(\ln\frac{P(x\mid Y=1)P(Y=1)}{P(x\mid Y=0)P(Y=0)}\) reveals a classic WQE result: if both classes share <strong>equal variances</strong> (\(\sigma_{j,0}^2 = \sigma_{j,1}^2\)), the quadratic \(x_j^2\) terms cancel, yielding a <strong>linear decision boundary</strong> (identical functional form to Logistic Regression!); if variances differ (\(\sigma_{j,0}^2 \neq \sigma_{j,1}^2\)), the boundary is <strong>quadratic</strong>. Finally, even when features are correlated, Naïve Bayes often still ranks the top class accurately, though its raw posterior probabilities become poorly calibrated (pushed toward \(0\) or \(1\)).</span>
       <span class="zh"><strong>连续特征的高斯朴素贝叶斯（GNB）：</strong>假设 \(X_j \mid Y=c \sim \mathcal{N}(\mu_{jc}, \sigma_{jc}^2)\)。展开对数似然比可得高频考点结论：若各类<strong>方差相等</strong>（\(\sigma_{j,0}^2=\sigma_{j,1}^2\)），二次项 \(x_j^2\) 精确抵消，决策边界为<strong>线性超平面</strong>（与逻辑回归同形！）；若各类<strong>方差不等</strong>，决策边界为<strong>二次曲面</strong>。此外，即使特征相关，朴素贝叶斯通常仍能给出不错的分类排序，只是输出后验概率会过度自信地推向 \(0\) 或 \(1\)（校准度差）。</span>
+    </div>
+
+    <div class="bi">
+      <span class="en"><strong>Counting Points Around \(x\):</strong> Bayes' rule is also examined with coloured dots in a plane. Take the prior from all dots, and the likelihood from the share of each class that falls inside a circle around \(x\). With \(30\) green and \(20\) red dots, of which \(2\) and \(4\) lie in the circle, green scores \(\frac{30}{50}\cdot\frac{2}{30} = \frac{2}{50}\) and red scores \(\frac{20}{50}\cdot\frac{4}{20} = \frac{4}{50}\), so \(x\) is red with posterior \(\frac{4}{6} \approx \mathbf{0.67}\). The class totals cancel, which is why the answer equals the majority vote inside the circle: this is the \(k\)-NN rule (Section 8.2).</span>
+      <span class="zh"><strong>数 \(x\) 周围的点：</strong>贝叶斯公式也会用平面上的彩色点来考。先验取自全部点，似然取“该类有多大比例落在 \(x\) 周围的圆内”。设绿点 \(30\) 个、红点 \(20\) 个，圆内分别有 \(2\) 个和 \(4\) 个：绿色得分 \(\frac{30}{50}\cdot\frac{2}{30} = \frac{2}{50}\)，红色得分 \(\frac{20}{50}\cdot\frac{4}{20} = \frac{4}{50}\)，所以 \(x\) 判为红色，后验 \(\frac{4}{6} \approx \mathbf{0.67}\)。各类总数正好约掉，结果等于圆内的多数投票，也就是 \(k\)-NN 的规则（见 8.2 节）。</span>
     </div>
 
     <div class="example-box">
@@ -1595,6 +1622,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       </div>
     </div>
 
+    <div class="bi">
+      <span class="en"><strong>Definitions in One Sentence Each:</strong> A <strong>neural network</strong> is a stack of layers of units; each unit adds a bias to a weighted sum of its inputs and applies a nonlinear activation, and the weights are learned from data. It is <strong>feed-forward</strong> if information flows from input to output without loops, whereas a recurrent network has loops. <strong>Backpropagation</strong> applies the chain rule from the output backwards to obtain the gradient of the loss with respect to every weight. The <strong>learning rate</strong> \(\eta\) is the size of each step along the negative gradient: too large and training diverges, too small and it crawls.</span>
+      <span class="zh"><strong>一句话定义：</strong><strong>神经网络</strong>由一层层单元组成，每个单元把输入的加权和加上偏置，再经过非线性激活，权重从数据中学到。信息从输入流向输出、没有回路的是<strong>前馈网络</strong>，循环网络则有回路。<strong>反向传播</strong>从输出端开始往回应用链式法则，求出损失对每个权重的梯度。<strong>学习率</strong> \(\eta\) 是沿负梯度方向每一步的大小：太大会发散，太小则进展缓慢。</span>
+    </div>
+
     <div class="tw">
       <table>
         <thead>
@@ -1679,6 +1711,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
           <span class="zh"><strong>CNN 三大归纳偏置：</strong>（1）<strong>局部连接</strong>（感受野）；（2）<strong>空间权重共享</strong>（平移等变性，大幅削减参数量）；（3）<strong>空间池化</strong>（局部平移不变性与降采样，<strong>0 个可学习参数</strong>）。<strong>\(1\times 1\) 卷积</strong>在单像素处跨通道线性组合，用于廉价升维/降维（ResNet 瓶颈块核心）。<strong>两层 \(3\times 3\) 替代单层 \(5\times 5\)：</strong>拥有完全相同的 <strong>\(5\times 5\) 感受野</strong>，参数量却减少 <strong>\(28\%\)</strong>（\(18C^2\) 对 \(25C^2\)），且多夹一层非线性激活！（三层 \(3\times 3\) 等价 \(7\times 7\) 感受野，仅 \(27C^2\) 对 \(49C^2\)。）注：若 Conv 后紧接 BatchNorm，通常设 <code>bias=False</code>（省去 \(+1\)）。</span>
         </div>
       </div>
+    </div>
+
+    <div class="bi">
+      <span class="en"><strong>Zero-, One- &amp; Few-Shot Classification:</strong> In the zero-shot setting the classes had no labelled examples in training, so the model must use other knowledge about them. CLIP, for example, compares the image with one sentence per class, such as “a photo of a zebra”, and picks the closest (Section 9.5). One-shot and few-shot learning provide one or a handful of labelled examples per class.</span>
+      <span class="zh"><strong>零样本、单样本与少样本分类：</strong>零样本指这些类别在训练时没有任何带标签的样本，模型只能借助关于它们的其他知识。例如 CLIP 把图像与每个类别的一句描述（如 “a photo of a zebra”）作比较，选最接近的一个（见 9.5 节）。单样本和少样本则是每类给一个或几个带标签的例子。</span>
     </div>
 
     <figure class="svg-wrap">
@@ -1888,6 +1925,16 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
       <span class="zh"><strong>RBF SVM 超参数 \((C, \gamma)\) 权衡：</strong><strong>增大 \(C\)</strong> 严惩松弛违例 \(\implies\) 间隔变窄、<strong>高方差易过拟合</strong>；减小 \(C\) 允许宽容平滑边界（高偏差）。<strong>增大 \(\gamma\)</strong> 使高斯核变尖窄，模型只关注极近邻支持向量（<strong>严重过拟合</strong>）；减小 \(\gamma\) 使边界趋于平滑线性（欠拟合）。</span>
     </div>
 
+    <div class="bi">
+      <span class="en"><strong>Two Points by Hand:</strong> Take \(A=(1,1)\) with \(y=-1\) and \(B=(3,3)\) with \(y=+1\). With only two points the maximum-margin boundary is the perpendicular bisector of \(AB\): the line through \((2,2)\) whose normal points along \(B-A\). <strong>The Lagrange method confirms it.</strong> \(\sum_i\alpha_i y_i=0\) gives \(\alpha_A=\alpha_B=\alpha\), so \(w=\alpha(B-A)=\alpha(2,2)^\top\), and the dual \(2\alpha-\frac{1}{2}\lVert w\rVert^2 = 2\alpha-4\alpha^2\) is largest at \(\alpha=\frac{1}{4}\). Hence \(w=(\frac{1}{2},\frac{1}{2})^\top\) and \(b=1-w^\top B=-2\), which is the same line. The margin is \(\frac{2}{\lVert w\rVert}=2\sqrt{2}\), the distance between \(A\) and \(B\), and each point lies \(\sqrt{2}\) from the boundary. A new point outside the margin gets \(\alpha=0\) and changes nothing.</span>
+      <span class="zh"><strong>两个点手算：</strong>设 \(A=(1,1)\)、\(y=-1\)，\(B=(3,3)\)、\(y=+1\)。只有两个点时，最大间隔边界就是线段 \(AB\) 的垂直平分线，即过 \((2,2)\)、法向量沿 \(B-A\) 的直线。<strong>再用拉格朗日方法验证：</strong>由 \(\sum_i\alpha_i y_i=0\) 得 \(\alpha_A=\alpha_B=\alpha\)，于是 \(w=\alpha(2,2)^\top\)，对偶目标 \(2\alpha-4\alpha^2\) 在 \(\alpha=\frac{1}{4}\) 时最大，得 \(w=(\frac{1}{2},\frac{1}{2})^\top\)、\(b=1-w^\top B=-2\)，正是同一条直线。间隔 \(\frac{2}{\lVert w\rVert}=2\sqrt{2}\)，等于 \(A\)、\(B\) 的距离，每个点到边界的距离为 \(\sqrt{2}\)。再加入间隔之外的新点，其 \(\alpha=0\)，边界不变。</span>
+    </div>
+
+    <div class="bi">
+      <span class="en"><strong>Counting &amp; Checking Constraints:</strong> The hard-margin primal has \(n\) <strong>inequality</strong> constraints \(y_i(w^\top x_i+b)\ge 1\), one per training point, and they hold with <strong>equality</strong> for the support vectors. If a given \(w, b\) violates one of them, for example \(y_i(w^\top x_i+b)=0.5\), the point may still be classified correctly but lies inside the margin. Either solve the problem again for \(w\) and \(b\), or move to the soft margin and pay the slack \(\xi_i=1-0.5=0.5\).</span>
+      <span class="zh"><strong>约束的个数与检验：</strong>硬间隔原问题有 \(n\) 个<strong>不等式</strong>约束 \(y_i(w^\top x_i+b)\ge 1\)，每个训练点一个；对支持向量，约束取<strong>等号</strong>。若给定的 \(w,b\) 违反了某个约束，例如 \(y_i(w^\top x_i+b)=0.5\)，该点可能仍分类正确，只是落在间隔之内。这时要么重新求解 \(w,b\)，要么改用软间隔，付出松弛 \(\xi_i=1-0.5=0.5\)。</span>
+    </div>
+
     <h3><span class="en">7.2 Support Vector Regression (SVR · Lindholm Ch. 8.3)</span><span class="zh">7.2 支持向量回归（SVR · Lindholm 第 8.3 节）</span></h3>
     <div class="formula-box">
       <div class="f-title"><span class="en">\(\varepsilon\)-Insensitive Loss, SVR Primal QP &amp; Sparse Kernel Dual</span><span class="zh">\(\varepsilon\)-不敏感损失、SVR 原始二次规划与稀疏核对偶</span></div>
@@ -1965,6 +2012,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
           <span class="zh"><strong>随机森林为何优于普通 Bagging：</strong>平均 \(B\) 棵相关性为 \(\rho\) 的树时，方差下界卡在 \(\rho\sigma^2\)。随机森林在<strong>每次节点分裂</strong>仅随机抽取 \(m\approx\sqrt{p}\)（分类）或 \(p/3\)（回归）个特征，防止强特征垄断所有树根，直接压低树间相关性 \(\rho\)！同时约 \(36.8\%\) 未被抽中的<strong>袋外样本（OOB）</strong>天然充当免费验证集。<strong>GBDT</strong> 将 Boosting 推广到任意可微损失：每轮用浅回归树拟合损失对当前预测的<strong>负梯度（伪残差）</strong>并以小学习率 \(\nu\) 累加。</span>
         </div>
       </div>
+    </div>
+
+    <div class="bi">
+      <span class="en"><strong>Decision Stump &amp; Number of Trees:</strong> A <strong>decision stump</strong> is a tree with a single split, the usual weak learner in AdaBoost. In a random forest, adding trees does not cause overfitting: the error falls and then levels off at the floor \(\rho\sigma^2\). Too many trees are still a poor choice, because every tree costs training time, memory and prediction time while the improvement shrinks towards zero.</span>
+      <span class="zh"><strong>决策树桩与树的数量：</strong><strong>决策树桩</strong>是只有一次划分的树，AdaBoost 常用它作弱学习器。随机森林里增加树的数量不会造成过拟合：误差先下降，然后在下限 \(\rho\sigma^2\) 附近走平。但树太多也不划算，因为每棵树都要花训练时间、内存和预测时间，而改进已经趋近于零。</span>
     </div>
 
     <div class="tw">
@@ -2268,6 +2320,11 @@ figure.img-fig img { max-width: 100%; max-height: 380px; height: auto; border: 1
     </div>
 
     <h3><span class="en">9.2 Scaled Dot-Product Attention, MHA/GQA/MQA, BPE, RoPE &amp; KV Cache</span><span class="zh">9.2 缩放点积注意力、多头/分组注意力、BPE/RoPE 与 KV 缓存</span></h3>
+    <div class="bi">
+      <span class="en"><strong>Large Language Model (LLM):</strong> A very large neural network, today almost always a Transformer, that is trained on huge amounts of text to predict the next token. It is usually pre-trained once and then adapted to tasks by fine-tuning and alignment (Section 9.3).</span>
+      <span class="zh"><strong>大语言模型（LLM）：</strong>参数量极大的神经网络，如今几乎都是 Transformer，在海量文本上训练“预测下一个 token”。通常先统一预训练，再通过微调和对齐适配具体任务（见 9.3 节）。</span>
+    </div>
+
     <div class="formula-box">
       <div class="f-title"><span class="en">Scaled Dot-Product Attention (\(\sqrt{d_k}\) Proof) &amp; Generalized KV Cache Memory</span><span class="zh">缩放点积注意力（\(\sqrt{d_k}\) 方差证明）与通用 KV 缓存显存公式</span></div>
       <div class="f-math">

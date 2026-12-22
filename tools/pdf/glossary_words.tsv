@@ -1021,3 +1021,8 @@ liveness	活体（检测）	SEC
 procedural	流程性的	SEC
 reshuffle	重新打乱
 hover	徘徊；悬停
+bluff	虚张声势	AI
+dispatcher	分派器	CA
+crawl	缓慢前进	AI
+quantum	时间片	CA
+invert	取反	CA

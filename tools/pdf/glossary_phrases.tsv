@@ -494,3 +494,19 @@ data-level parallelism	数据级并行
 virtual memory	虚拟内存
 main memory	主存
 mini-batch	小批量	AI
+perpendicular bisector	垂直平分线	AI
+pull-up resistor	上拉电阻	CA
+pull-down resistor	下拉电阻	CA
+duty cycle	占空比	CA
+feed-forward	前馈（无回路）	AI
+zero-shot	零样本	AI
+few-shot	少样本	AI
+one-shot	单样本	AI
+kernel-level thread	内核级线程	CA
+user-level thread	用户级线程	CA
+large language model	大语言模型	AI
+base rate	基率	AI
+non-preemptive	非抢占式	CA
+program counter	程序计数器	CA
+majority vote	多数投票	AI
+instruction mix	各类指令的比例	CA
