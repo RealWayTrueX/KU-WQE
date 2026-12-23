@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization inside deep learning</title>
+<meta name="claude:search" content="/*{{SEARCH}}*/">
+<meta name="description" content="Unified interactive edition of Optimization inside deep learning: an 11-talk seminar directory (45–60 min each) seamlessly fused with the full two-part tutorial (Convex ground &amp; Deep water), 18 AI WQE exam side trails, 6-sitting self-study plan, and mixed AI exam practice.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Optimization inside deep learning — Unified Tutorial &amp; Seminar Series">
+<meta property="og:description" content="11 standalone 45–60 min talks as the interactive directory, seamlessly linked with the full two-part tutorial, 18 AI exam side trails, and mixed practice.">
+<meta property="og:url" content="https://realwaytruex.github.io/KU-WQE/unified/">
+<!-- Built by tools/tutorial-unified/build.py from tools/tutorial-dl and tools/tutorial-series. Single self-contained offline file. -->
+<style>/*{{KATEX_CSS}}*/</style>
+<style>/*{{FONT_CSS}}*/</style>
+<style>/*{{APP_CSS}}*/</style>
+</head>
+<body>
+<div id="home" hidden></div>
+
+<div id="app" hidden>
+  <header id="bar">
+    <button id="go-home" type="button" class="btn btn--bar" title="Talk series directory &amp; overview (H)">All talks</button>
+    <span id="bar-talk" hidden></span>
+    <nav id="parts" aria-label="Parts of the full deck" hidden>
+      <button class="part-tab part-tab--one" type="button"><b>Part 1</b> Convex ground</button>
+      <button class="part-tab part-tab--two" type="button"><b>Part 2</b> Deep water</button>
+    </nav>
+    <span id="bar-part"></span>
+    <button id="to-talk" type="button" class="btn btn--bar" hidden>Back to the talk</button>
+    <span class="bar-gap"></span>
+    <span id="bar-count" aria-live="polite"></span>
+    <button id="bar-switch" type="button" class="btn btn--bar btn--switch" hidden></button>
+    <button id="open-guide" type="button" class="btn btn--bar" title="Plan of the talk and how to prepare it (G)" hidden>Talk guide</button>
+    <button id="open-index" type="button" class="btn btn--bar" title="All slides, study plan and exam topics (G)">Contents</button>
+    <button id="open-presenter" type="button" class="btn btn--bar" title="Script, clock and next step in a second window (P)">Presenter view</button>
+    <button id="fullscreen" type="button" class="btn btn--bar" title="Full screen (F)">Full screen</button>
+  </header>
+  <main id="stage"></main>
+  <nav id="trail" aria-label="Slides">
+    <button id="prev" type="button" class="btn btn--step">Back</button>
+    <div id="trail-mid"></div>
+    <button id="next" type="button" class="btn btn--step"><span>Next</span><small id="next-sub"></small></button>
+  </nav>
+</div>
+
+<div id="notes" hidden role="dialog" aria-modal="true" aria-labelledby="notes-title">
+  <header class="notes-head">
+    <div>
+      <p id="notes-where"></p>
+      <h2 id="notes-title"></h2>
+    </div>
+    <div class="notes-tools">
+      <label class="ctl-check"><input type="checkbox" id="zh-toggle" checked><span lang="zh-CN">中文注释</span></label>
+      <button id="notes-prev" type="button" class="btn">Previous</button>
+      <button id="notes-next" type="button" class="btn">Next</button>
+      <button id="notes-close" type="button" class="btn btn--go">Back to the slide</button>
+    </div>
+  </header>
+  <div id="notes-body">
+    <div id="notes-read"></div>
+    <aside id="notes-side" aria-label="Live figure and script"><div id="notes-fig"></div><div id="notes-demo"></div></aside>
+  </div>
+</div>
+
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <header class="notes-head">
+    <div>
+      <p id="guide-where">Guide for the speaker</p>
+      <h2 id="guide-title"></h2>
+    </div>
+    <div class="notes-tools">
+      <button id="guide-home" type="button" class="btn">All talks</button>
+      <button id="guide-start" type="button" class="btn">Start the talk</button>
+      <button id="guide-close" type="button" class="btn btn--go">Close</button>
+    </div>
+  </header>
+  <div id="guide-settings"></div>
+  <div id="guide-body"></div>
+</div>
+
+<div id="index" hidden role="dialog" aria-modal="true" aria-labelledby="index-title">
+  <header class="notes-head notes-head--index">
+    <h2 id="index-title">Contents</h2>
+    <div class="ix-tabs" role="tablist" aria-label="Contents">
+      <button type="button" class="ix-tab" role="tab" data-tab="series">11 talks (45–60 min)</button>
+      <button type="button" class="ix-tab" role="tab" data-tab="one">Part 1: Convex ground</button>
+      <button type="button" class="ix-tab" role="tab" data-tab="two">Part 2: Deep water</button>
+      <button type="button" class="ix-tab" role="tab" data-tab="exam">AI exam</button>
+    </div>
+    <div class="notes-tools">
+      <button id="index-home" type="button" class="btn">Directory home</button>
+      <button id="index-close" type="button" class="btn btn--go">Close</button>
+    </div>
+  </header>
+  <div class="ix-settings">
+    <label class="ctl-check"><input type="checkbox" id="demo-toggle"><span>Next runs the demo steps before it turns the page</span></label>
+    <label class="ctl-check"><input type="checkbox" id="short-toggle"><span>Short version: skip the optional slides</span></label>
+  </div>
+  <div id="index-body"></div>
+  <p class="keys">Keyboard: the right and left arrows run the talk step by step, and so does a presentation remote; with Shift they turn the page at once. Number keys jump to a step. H opens the 11-talk directory, R opens the study page, G opens the talk guide or contents, P opens the presenter view, Q starts the mixed AI exam practice, C switches the Chinese notes, F toggles full screen and Esc closes a page or returns to the directory.</p>
+</div>
+
+<div id="drill" hidden role="dialog" aria-modal="true" aria-labelledby="drill-title">
+  <header class="notes-head notes-head--index">
+    <h2 id="drill-title">Practice exam questions</h2>
+    <button id="drill-close" type="button" class="btn btn--go">Close</button>
+  </header>
+  <div id="drill-body"></div>
+</div>
+
+<p id="toast" role="status" hidden></p>
+
+<noscript><p style="padding:2rem;font:18px sans-serif">This tutorial is interactive and needs JavaScript.</p></noscript>
+<script>/*{{KATEX_JS}}*/</script>
+<script>/*{{APP_JS}}*/</script>
+</body>
+</html>
